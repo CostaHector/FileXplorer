@@ -96,24 +96,55 @@ QString NameTool::ComposeNameWithinLimit(const QString& coreName, const QStringL
   return fullName.left(maximumActorsIndex) + suffix;
 }
 
+// d'alembert => D'Alembert
+// 80's
+// New Year's Eve
+// Let's dance
+// Don't bite
+// He Ain't Sick
+// I'm
+// He'd
+// Sailor's
 QString NameTool::CapitaliseFirstLetterKeepOther(const QString& sentence) {
   QStringList lines = sentence.split('\n');
   QStringList processedLines;
-  foreach (const QString& line, lines) {
-      // dont use Qt::SkipEmptyParts; " world" => we want this {" ","world"} instead {"world"}
-      QStringList words = line.split(' ');
-      for (QString& word : words) {
-          if (!word.isEmpty()) {
-              word[0] = word[0].toUpper();
-              // d'alembert => D'Alembert
-              int apostrophePos = word.indexOf('\'');
-              if (apostrophePos != -1 && apostrophePos + 1 < word.length()) {
-                  word[apostrophePos + 1] = word[apostrophePos + 1].toUpper();
-              }
-          }
+
+  for (const QString& line : lines) {
+    // 保留连续空格产生的空片段
+    QStringList words = line.split(' ');
+
+    for (QString& word : words) {
+      if (word.isEmpty()) {
+        continue;
       }
-      processedLines << words.join(' ');
+
+      // 首字母大写，其他字符保持原样
+      word[0] = word[0].toUpper();
+
+      const int apostrophePos = word.indexOf('\'');
+      if (apostrophePos != -1 && apostrophePos + 1 < word.length()) {
+        // 判断撇号后的后缀是否为常见缩写（不区分大小写）
+        const QString suffix = word.mid(apostrophePos + 1).toLower();
+        const bool isShortForm {
+            suffix == "s"  ||
+            suffix == "t"  ||
+            suffix == "re" ||
+            suffix == "d"  ||
+            suffix == "m"  ||
+            suffix == "ll" ||
+            suffix == "ve"
+        };
+
+        // 非缩写时，撇号后的首字母大写（D'ALEMBERT -> D'Alembert）
+        if (!isShortForm) {
+          word[apostrophePos + 1] = word[apostrophePos + 1].toUpper();
+        }
+      }
+    }
+
+    processedLines << words.join(' ');
   }
+
   return processedLines.join('\n');
 }
 
