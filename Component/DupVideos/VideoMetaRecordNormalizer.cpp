@@ -109,10 +109,7 @@ std::pair<bool, DuplicateVideoMetaInfo::DVInfo> VideoMetaRecordNormalizer::Parse
   QString fileName;
   int fileNameSlashIndex = seg0.lastIndexOf('/');
   if (fileNameSlashIndex == -1) {
-    if (segCnt == 1) {
-      LOG_D("line %d May be the new name of rename operation(%s)", lineNo, qPrintable(line));
-      return {false, {}};
-    }
+    // May be the new name of rename operation(%s)
     fileName = seg0;
   } else {
     fileName = seg0.mid(fileNameSlashIndex + 1);
