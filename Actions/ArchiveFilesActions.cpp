@@ -7,11 +7,11 @@ ArchiveFilesActions::ArchiveFilesActions(QObject* parent) : QObject{parent} {
   COMPRESSED_TO = new (std::nothrow) QAction{tr("Compressd to"), this};
 
   DECOMPRESSED_TO = new (std::nothrow) QAction{tr("Decompressd to"), this};
-  DECOMPRESSED_HERE = new (std::nothrow) QAction{QIcon{":img/EXTRACT_ITEM"}, tr("Decompressd here"), this};
+  DECOMPRESSED_HERE = new (std::nothrow) QAction{QIcon{":/TopSideToolBar/EXTRACT_ITEM"}, tr("Decompressd here"), this};
 
   COMPRESSED_IMAGES = new (std::nothrow) QAction{tr("Compress Images"), this};
 
-  ARCHIVE_PREVIEW = new (std::nothrow) QAction{QIcon(":img/COMPRESS_ITEM"), tr("Archive"), this};
+  ARCHIVE_PREVIEW = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/COMPRESS_ITEM"), tr("Archive"), this};
   ARCHIVE_PREVIEW->setToolTip("Open the selected .qz file");
   ARCHIVE_PREVIEW->setCheckable(true);
 

@@ -36,6 +36,9 @@ QVariant DuplicateVideoGroupsModel::data(const QModelIndex& index, int role) con
         case DVCriteriaE::SIZE_AND_DURATION: {
           return DataFormatter::formatFileSizeGMKB(grpsList.front().m_Size) + ", " + DataFormatter::formatDurationISO(grpsList.front().m_Duration);
         }
+        case DVCriteriaE::GROUP_ID: {
+          return grpsList.front().m_GroupId;
+        }
         default: {
           return {};
         }
@@ -95,6 +98,13 @@ int DuplicateVideoGroupsModel::SwapMemberCore(NewDataMember newDataMember) {
       afterRowCnt = rowCountHelper(newDurationGroupedLst);
       RowsCountBeginChange(beforeRowCnt, afterRowCnt);
       SwapGroupedVidLstArr(DVCriteriaE::SIZE_AND_DURATION, newDurationGroupedLst);
+      break;
+    }
+    case DVCriteriaE::GROUP_ID: {
+      auto newIDGroupedLst = getGroupIDDuplicateGroups(needAnalyzeVidLst);
+      afterRowCnt = rowCountHelper(newIDGroupedLst);
+      RowsCountBeginChange(beforeRowCnt, afterRowCnt);
+      SwapGroupedVidLstArr(DVCriteriaE::GROUP_ID, newIDGroupedLst);
       break;
     }
     default: {
@@ -251,4 +261,30 @@ GroupedDupVidList DuplicateVideoGroupsModel::getFuzzySizeDurationDuplicateGroups
 
   std::sort(result.begin(), result.end(), sortByListSizeEleCountDescending);
   return result;
+}
+
+GroupedDupVidList DuplicateVideoGroupsModel::getGroupIDDuplicateGroups(const DupVidMetaInfoList& plainList) {
+  if (plainList.isEmpty()) {
+    return {};
+  }
+  QMap<int, DupVidMetaInfoList> curMap;
+  for (auto it = plainList.cbegin(); it != plainList.cend(); ++it) {
+    int id = it->m_GroupId;
+    auto durIt = curMap.find(id);
+    if (durIt == curMap.end()) {
+      curMap.insert(id, {*it});
+      continue;
+    }
+    durIt.value().append(*it);
+  }
+
+  GroupedDupVidList sortByCnt2DList;
+  for (auto it = curMap.cbegin(); it != curMap.cend(); ++it) {
+    if (it.value().size() < 2) {
+      continue;
+    }
+    sortByCnt2DList.append(it.value());
+  }
+  std::sort(sortByCnt2DList.begin(), sortByCnt2DList.end(), sortByListSizeEleCountDescending);
+  return sortByCnt2DList;
 }

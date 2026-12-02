@@ -28,9 +28,10 @@ DuplicateVideosFinder::DuplicateVideosFinder(QWidget* parent) : QSplitter{Qt::Or
     // 1. Group by...
     m_GroupByCB = new (std::nothrow) QComboBox{this};
     CHECK_NULLPTR_RETURN_VOID(m_GroupByCB);
-    m_GroupByCB->addItem(QIcon{":img/FILE_SIZE"},      "Size Tolerance (B)",      static_cast<int>(DVCriteriaE::SIZE));
-    m_GroupByCB->addItem(QIcon{":img/VIDEO_DURATION"}, "Duration Tolerance (ms)", static_cast<int>(DVCriteriaE::DURATION));
-    m_GroupByCB->addItem(QIcon{},                      "Size + Duration Tolerance", static_cast<int>(DVCriteriaE::SIZE_AND_DURATION));
+    m_GroupByCB->addItem(QIcon{":/Preference/FILE_SIZE"},      "Size Tolerance (B)",      static_cast<int>(DVCriteriaE::SIZE));
+    m_GroupByCB->addItem(QIcon{":/Preference/VIDEO_DURATION"}, "Duration Tolerance (ms)", static_cast<int>(DVCriteriaE::DURATION));
+    m_GroupByCB->addItem(QIcon{},                              "Size + Duration Tolerance", static_cast<int>(DVCriteriaE::SIZE_AND_DURATION));
+    m_GroupByCB->addItem(QIcon{":/Preference/GROUD_ID"},       "Group ID", static_cast<int>(DVCriteriaE::GROUP_ID));
     m_GroupByCB->setCurrentIndex(static_cast<int>(grpMode));
     m_GroupByCB->setSizePolicy(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Minimum);
     m_tb->addWidget(m_GroupByCB);

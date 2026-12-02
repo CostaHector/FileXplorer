@@ -11,8 +11,10 @@
   DUP_VIDEO_META_INFO_KEY_ITEM(ModifiedDate, 3, qint64, DataFormatter::formatDateIso) \
   DUP_VIDEO_META_INFO_KEY_ITEM(AbsPath, 4, QString, DataFormatter::formatDefault) \
   DUP_VIDEO_META_INFO_KEY_ITEM(Hash, 5, QString, DataFormatter::formatDefault) \
+  DUP_VIDEO_META_INFO_KEY_ITEM(GroupId, 6, int, DataFormatter::formatDefault) \
 
 namespace DuplicateVideoMetaInfo {
+constexpr int DEFAULT_GROUP_ID_IN_TABLE{0};
 enum DVColumnE {
 #define DUP_VIDEO_META_INFO_KEY_ITEM(enu, enumVal, VariableType, formatter) enu = enumVal,
   DUP_VIDEO_META_INFO_KEY_MAPPING
@@ -30,7 +32,14 @@ struct DVInfo {
 #define DUP_VIDEO_META_INFO_KEY_ITEM(enu, enumVal, VariableType, formatter) VariableType m_##enu;
   DUP_VIDEO_META_INFO_KEY_MAPPING
 #undef DUP_VIDEO_META_INFO_KEY_ITEM
-  bool operator==(const DVInfo& rhs) const { return m_Name == rhs.m_Name && m_Size == rhs.m_Size && m_Duration == rhs.m_Duration && m_ModifiedDate == rhs.m_ModifiedDate && m_AbsPath == rhs.m_AbsPath; }
+
+  bool operator==(const DVInfo& rhs) const {
+    return true
+#define DUP_VIDEO_META_INFO_KEY_ITEM(enu, enumVal, VariableType, formatter) && m_##enu == rhs.m_##enu
+        DUP_VIDEO_META_INFO_KEY_MAPPING
+#undef DUP_VIDEO_META_INFO_KEY_ITEM
+        ;
+  }
 };
 
 }
@@ -54,7 +63,8 @@ using DupVidTableName2RecordCountList = QList<DupVidTableName2RecordCount>;
 #define REDUNDANT_VIDEO_ENUM_VALUE_MAPPING \
   DECIDE_BY_ITEM(SIZE, 0)                  \
   DECIDE_BY_ITEM(DURATION, 1)              \
-  DECIDE_BY_ITEM(SIZE_AND_DURATION, 2)
+  DECIDE_BY_ITEM(SIZE_AND_DURATION, 2)     \
+  DECIDE_BY_ITEM(GROUP_ID, 3)               \
 
 namespace DuplicateVideoDetectionCriteria {
 enum class DVCriteriaE {

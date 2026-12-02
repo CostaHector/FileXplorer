@@ -23,7 +23,7 @@ MultiParView::MultiParView(ParVerifyInfomationList &&resultList, const QString &
     m_syncBuiltInSrcFileListInPar2 = new QAction{QIcon{":img/RENAME"}, tr("Sync PAR2 Built-in Source File List"), this};
     m_processOldNewPar2NameThenReverify = new QAction{QIcon{":img/REFRESH_THIS_PATH"}, tr("Process Old/New PAR2 Names and Re-verify"), this};
     m_repairMissnamedFile = new QAction{QIcon{":img/REVERT"}, tr("Recover Source File Name"), this};
-    m_openCurrentFile = new QAction{QIcon{":img/SYSTEM_APPLICATION"}, tr("Open in System Application"), this};
+    m_openCurrentFile = new QAction{QIcon{":/Preference/SYSTEM_APPLICATION"}, tr("Open in System Application"), this};
 
     QList<QAction *> exclusiveActs{
         m_repairBrokenFile,                  //

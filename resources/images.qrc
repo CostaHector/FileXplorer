@@ -83,28 +83,6 @@
         <file alias="SAND_GLASS">Media/SAND_GLASS.svg</file>
         <file alias="MOVIE_WALL">Media/MOVIE_WALL.html</file>
 
-        <!--TopSideToolBar Icons here-->
-        <file alias="LANGUAGE">TopSideToolBarIcons/LANGUAGE.svg</file>
-        <file alias="OPEN_IN_TERMINAL">TopSideToolBarIcons/OPEN_IN_TERMINAL.png</file>
-        <file alias="NAVIGATION_PANE">TopSideToolBarIcons/NAVIGATION_PANE.ico</file>
-        <file alias="SHOW_FOLDER_PREVIEW">TopSideToolBarIcons/SHOW_FOLDER_PREVIEW.ico</file>
-        <file alias="COMPRESS_ITEM">TopSideToolBarIcons/COMPRESS_ITEM.png</file>
-        <file alias="EXTRACT_ITEM">TopSideToolBarIcons/EXTRACT_ITEM.png</file>
-        <file alias="ABOUT">TopSideToolBarIcons/ABOUT.svg</file>
-        <file alias="SELECT_ALL">TopSideToolBarIcons/SELECT_ALL.ico</file>
-        <file alias="SELECT_INVERT">TopSideToolBarIcons/SELECT_INVERT.ico</file>
-        <file alias="SELECT_NONE">TopSideToolBarIcons/SELECT_NONE.ico</file>
-        <file alias="SYNC_MODIFICATION_SWITCH">TopSideToolBarIcons/SYNC_MODIFICATION_SWITCH.svg</file>
-        <file alias="SYNC_REVERSE_SWITCH">TopSideToolBarIcons/SYNC_REVERSE_SWITCH.svg</file>
-        <file alias="SORTING_FILE_FOLDER">TopSideToolBarIcons/SORTING_FILE_FOLDER.png</file>
-        <file alias="COLUMN_VISIBILITY">TopSideToolBarIcons/COLUMN_VISIBILITY.svg</file>
-        <file alias="HIDE_THIS_COLUMN">TopSideToolBarIcons/HIDE_THIS_COLUMN.svg</file>
-        <file alias="QUICK_MULTI_SELECT">TopSideToolBarIcons/QUICK_MULTI_SELECT.svg</file>
-        <file alias="CONTEXT_MENU_SYSTEM">TopSideToolBarIcons/CONTEXT_MENU_SYSTEM.svg</file>
-        <file alias="CONTEXT_MENU_ADD_THIS_PROGRAM">TopSideToolBarIcons/CONTEXT_MENU_ADD_THIS_PROGRAM.svg</file>
-        <file alias="CONTEXT_MENU_RMV_THIS_PROGRAM">TopSideToolBarIcons/CONTEXT_MENU_RMV_THIS_PROGRAM.svg</file>
-        <file alias="USAGE_MONITOR">TopSideToolBarIcons/USAGE_MONITOR.svg</file>
-
         <!--AddressControl icon here-->
         <file alias="PATH_UP_TO">AddressControl/PATH_UP_TO.svg</file>
         <file alias="PATH_BACK_TO">AddressControl/PATH_BACK_TO.svg</file>
@@ -156,7 +134,6 @@
         <file alias="NEW_TEXT_DOCUMENTS">FileOperation/NEW_TEXT_DOCUMENTS.svg</file>
         <file alias="NEW_JSON_FILE">FileOperation/NEW_JSON_FILE.svg</file>
         <file alias="NEW_DVD_INFO">FileOperation/NEW_DVD_INFO.svg</file>
-        <file alias="NFO_XML_FILE">FileOperation/NFO_XML_FILE.svg</file>
         <file alias="FILE_STRUCTURE_QUERY">FileOperation/FILE_STRUCTURE_QUERY.svg</file>
         <file alias="FILE_STRUCTURE_FLATTEN">FileOperation/FILE_STRUCTURE_FLATTEN.svg</file>
         <file alias="FILE_STRUCTURE_PRESERVE">FileOperation/FILE_STRUCTURE_PRESERVE.svg</file>
@@ -235,17 +212,6 @@
         <file alias="SEARCH_CHOICE">Browser/SEARCH_CHOICE.svg</file>
         <file alias="EDITOR_MODE">Browser/EDITOR_MODE.svg</file>
         <file alias="HASH_ALGORITHM">Browser/HASH_ALGORITHM.svg</file>
-
-        <!--PreferenceIcons icon here-->
-        <file alias="SYSTEM_APPLICATION">PreferenceIcons/SYSTEM_APPLICATION.svg</file>
-        <file alias="FONT_SIZE">PreferenceIcons/FONT_SIZE.svg</file>
-        <file alias="DRAG_DROP">PreferenceIcons/DRAG_DROP.svg</file>
-        <file alias="NO_DRAG_DROP">PreferenceIcons/NO_DRAG_DROP.svg</file>
-        <file alias="DRAG_DROP_INTERNAL_MOVE">PreferenceIcons/DRAG_DROP_INTERNAL_MOVE.svg</file>
-        <file alias="VIEW_GRID_ON">PreferenceIcons/VIEW_GRID_ON.svg</file>
-        <file alias="VIDEO_DURATION">PreferenceIcons/VIDEO_DURATION.svg</file>
-        <file alias="FILE_SIZE">PreferenceIcons/FILE_SIZE.svg</file>
-        <file alias="LOAD_A_PATH">PreferenceIcons/LOAD_A_PATH.svg</file>
 
         <!--View icon here-->
         <file alias="UNDO">View/UNDO.svg</file>
@@ -335,6 +301,48 @@
         <!--Notification icon here-->
         <file alias="LOADING">Notification/LOADING.gif</file>
         <file alias="BALLOON_CLOSE">Notification/BALLOON_CLOSE.svg</file>
+    </qresource>
+
+    <qresource prefix="/Preference">
+        <!--PreferenceIcons icon here-->
+        <file alias="SYSTEM_APPLICATION">PreferenceIcons/SYSTEM_APPLICATION.svg</file>
+        <file alias="FONT_SIZE">PreferenceIcons/FONT_SIZE.svg</file>
+        <file alias="DRAG_DROP">PreferenceIcons/DRAG_DROP.svg</file>
+        <file alias="NO_DRAG_DROP">PreferenceIcons/NO_DRAG_DROP.svg</file>
+        <file alias="DRAG_DROP_INTERNAL_MOVE">PreferenceIcons/DRAG_DROP_INTERNAL_MOVE.svg</file>
+        <file alias="VIEW_GRID_ON">PreferenceIcons/VIEW_GRID_ON.svg</file>
+        <file alias="VIDEO_DURATION">PreferenceIcons/VIDEO_DURATION.svg</file>
+        <file alias="FILE_SIZE">PreferenceIcons/FILE_SIZE.svg</file>
+        <file alias="GROUD_ID">PreferenceIcons/GROUD_ID.svg</file>
+        <file alias="LOAD_A_PATH">PreferenceIcons/LOAD_A_PATH.svg</file>
+    </qresource>
+
+    <qresource prefix="/TopSideToolBar">
+        <!--TopSideToolBar Icons here-->
+        <file alias="LANGUAGE">TopSideToolBarIcons/LANGUAGE.svg</file>
+        <file alias="OPEN_IN_TERMINAL">TopSideToolBarIcons/OPEN_IN_TERMINAL.png</file>
+        <file alias="NAVIGATION_PANE">TopSideToolBarIcons/NAVIGATION_PANE.ico</file>
+        <file alias="SHOW_FOLDER_PREVIEW">TopSideToolBarIcons/SHOW_FOLDER_PREVIEW.ico</file>
+        <file alias="COMPRESS_ITEM">TopSideToolBarIcons/COMPRESS_ITEM.png</file>
+        <file alias="EXTRACT_ITEM">TopSideToolBarIcons/EXTRACT_ITEM.png</file>
+        <file alias="ABOUT">TopSideToolBarIcons/ABOUT.svg</file>
+        <file alias="SELECT_ALL">TopSideToolBarIcons/SELECT_ALL.ico</file>
+        <file alias="SELECT_INVERT">TopSideToolBarIcons/SELECT_INVERT.ico</file>
+        <file alias="SELECT_NONE">TopSideToolBarIcons/SELECT_NONE.ico</file>
+        <file alias="SYNC_MODIFICATION_SWITCH">TopSideToolBarIcons/SYNC_MODIFICATION_SWITCH.svg</file>
+        <file alias="SYNC_REVERSE_SWITCH">TopSideToolBarIcons/SYNC_REVERSE_SWITCH.svg</file>
+        <file alias="SORTING_FILE_FOLDER">TopSideToolBarIcons/SORTING_FILE_FOLDER.png</file>
+        <file alias="COLUMN_VISIBILITY">TopSideToolBarIcons/COLUMN_VISIBILITY.svg</file>
+        <file alias="HIDE_THIS_COLUMN">TopSideToolBarIcons/HIDE_THIS_COLUMN.svg</file>
+        <file alias="QUICK_MULTI_SELECT">TopSideToolBarIcons/QUICK_MULTI_SELECT.svg</file>
+        <file alias="CONTEXT_MENU_SYSTEM">TopSideToolBarIcons/CONTEXT_MENU_SYSTEM.svg</file>
+        <file alias="CONTEXT_MENU_ADD_THIS_PROGRAM">TopSideToolBarIcons/CONTEXT_MENU_ADD_THIS_PROGRAM.svg</file>
+        <file alias="CONTEXT_MENU_RMV_THIS_PROGRAM">TopSideToolBarIcons/CONTEXT_MENU_RMV_THIS_PROGRAM.svg</file>
+        <file alias="USAGE_MONITOR">TopSideToolBarIcons/USAGE_MONITOR.svg</file>
+        <file alias="FILE_CONVERTER">TopSideToolBarIcons/FILE_CONVERTER.svg</file>
+        <file alias="NFO_XML_FILE">TopSideToolBarIcons/NFO_XML_FILE.svg</file>
+        <file alias="META_INFO_RECORD_NORMALIZER">TopSideToolBarIcons/META_INFO_RECORD_NORMALIZER.svg</file>
+        <file alias="MERGE_TEXT_FILE_INTO_JSON">TopSideToolBarIcons/MERGE_TEXT_FILE_INTO_JSON.svg</file>
     </qresource>
 
     <qresource prefix="/FramelessWindow">

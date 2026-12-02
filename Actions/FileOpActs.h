@@ -33,9 +33,13 @@ Q_OBJECT
   QAction *COPY_FULL_PATH{nullptr}, *COPY_PATH{nullptr}, *COPY_NAME{nullptr}, *COPY_RECORDS{nullptr};
   QActionGroup* COPY_PATH_AG{nullptr};
 
-  QActionGroup* GetNEWActions();
-  QAction *NEW_FOLDER{nullptr}, *NEW_TEXT_FILE{nullptr}, *NEW_JSON_FILE{nullptr}, *BATCH_NEW_FILES{nullptr}, *BATCH_NEW_FOLDERS{nullptr}, *NEW_DVD_INFO{nullptr}, *NEW_JSON_FROM_NFO{nullptr};
-  QActionGroup* NEW{nullptr};
+  QAction *NEW_FOLDER{nullptr}, *NEW_TEXT_FILE{nullptr}, *NEW_JSON_FILE{nullptr}, *BATCH_NEW_FILES{nullptr}, *BATCH_NEW_FOLDERS{nullptr}, *NEW_DVD_INFO{nullptr};
+  QList<QAction*> m_newFileActs;
+
+  QAction* m_createJsonFromNfoXmlAct{nullptr};
+  QAction* m_normalizeVideoMetaRecordFileAct{nullptr};
+  QAction* m_mergeTextFileContentIntoJsonDetailFieldAct{nullptr};
+  QList<QAction*> m_convertFileActs;
 
   QActionGroup* Get_Advance_Search_Actions();
   QActionGroup* FolderMergeActions();

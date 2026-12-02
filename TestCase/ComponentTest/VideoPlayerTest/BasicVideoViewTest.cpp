@@ -255,7 +255,7 @@ class BasicVideoViewTest : public PlainTestSuite {
 
     RateActions* rateActions = basicVideoView.mVideoWidget->GetRateActions();
     QVERIFY(rateActions != nullptr);
-    emit rateActions->RateMovieReq(9);  // 3rd
+    emit rateActions->RateMovieReq(9, true);  // 3rd
 
     // adjustRateCurrentVideo assume the 1st time rate failed, second time succeed.
     MOCKER(RateHelper::AdjustFileRate).expects(exactly(3)).will(returnValue(false)).then(returnValue(true));

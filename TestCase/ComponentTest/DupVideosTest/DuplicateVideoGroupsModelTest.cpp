@@ -9,7 +9,7 @@
 #include "VideoPlayerKey.h"
 #include "Configuration.h"
 
-class LeftVideoGroupsModelTest : public PlainTestSuite {
+class DuplicateVideoGroupsModelTest : public PlainTestSuite {
   Q_OBJECT
  public:
  private slots:
@@ -193,6 +193,7 @@ class LeftVideoGroupsModelTest : public PlainTestSuite {
     QCOMPARE(model.m_groupedVidLstArr[(int)DuplicateVideoDetectionCriteria::DVCriteriaE::SIZE].size(), 1);
     QCOMPARE(model.m_groupedVidLstArr[(int)DuplicateVideoDetectionCriteria::DVCriteriaE::DURATION].size(), 0);
     QCOMPARE(model.m_groupedVidLstArr[(int)DuplicateVideoDetectionCriteria::DVCriteriaE::SIZE_AND_DURATION].size(), 0);
+    QCOMPARE(model.m_groupedVidLstArr[(int)DuplicateVideoDetectionCriteria::DVCriteriaE::GROUP_ID].size(), 0);
 
     QCOMPARE(model.headerData(1, Qt::Horizontal, Qt::DisplayRole).toString(), "SIZE");
     QCOMPARE(model.data(model.index(0, 0)).toInt(), 4);                          // count=4, [1k, 1k, 2k, 2k]
@@ -280,37 +281,61 @@ class LeftVideoGroupsModelTest : public PlainTestSuite {
   }
 
   void groupingAlgorithms_ok() {
-    DupVidMetaInfoList testData = {{"v1.mp4", 1000, 1000, 0, "/v1.mp4", "h1"},
-                                   {"v2.mp4", 1004, 1003, 0, "/v2.mp4", "h2"},
-                                   {"v3.mp4", 2000, 2000, 0, "/v3.mp4", "h3"},
-                                   {"v4.mp4", 2002, 2001, 0, "/v4.mp4", "h4"},
-                                   {"v5.mp4", 3000, 3000, 0, "/v5.mp4", "h5"}};
+    DupVidMetaInfoList testData = {{"v1.mp4", 1000, 1000, 0, "/v1.mp4", "h1", 1},
+                                   {"v2.mp4", 1004, 1003, 0, "/v2.mp4", "h2", 2},
+                                   {"v3.mp4", 2000, 2000, 0, "/v3.mp4", "h3", 1},
+                                   {"v4.mp4", 2002, 2001, 0, "/v4.mp4", "h4", 2},
+                                   {"v5.mp4", 3000, 3000, 0, "/v5.mp4", "h5", 3}};
 
     GroupedDupVidList groupBySizeLst = DuplicateVideoGroupsModel::getFuzzySizeDuplicateGroups(testData, 10);  // 10 byte
     GroupedDupVidList expectGroupedBySizeLst{
         DupVidMetaInfoList{
-            {"v1.mp4", 1000, 1000, 0, "/v1.mp4", "h1"},
-            {"v2.mp4", 1004, 1003, 0, "/v2.mp4", "h2"},
+            {"v1.mp4", 1000, 1000, 0, "/v1.mp4", "h1", 1},
+            {"v2.mp4", 1004, 1003, 0, "/v2.mp4", "h2", 2},
         },
         DupVidMetaInfoList{
-            {"v3.mp4", 2000, 2000, 0, "/v3.mp4", "h3"},
-            {"v4.mp4", 2002, 2001, 0, "/v4.mp4", "h4"},
+            {"v3.mp4", 2000, 2000, 0, "/v3.mp4", "h3", 1},
+            {"v4.mp4", 2002, 2001, 0, "/v4.mp4", "h4", 2},
         },
     };
     QCOMPARE(groupBySizeLst, expectGroupedBySizeLst);
 
     GroupedDupVidList groupByDurationLst = DuplicateVideoGroupsModel::getFuzzyDurationDuplicateGroups(testData, 10);  // 10ms
     GroupedDupVidList expectGroupedByDurationLst{DupVidMetaInfoList{
-                                                     {"v1.mp4", 1000, 1000, 0, "/v1.mp4", "h1"},
-                                                     {"v2.mp4", 1004, 1003, 0, "/v2.mp4", "h2"},
+                                                     {"v1.mp4", 1000, 1000, 0, "/v1.mp4", "h1", 1},
+                                                     {"v2.mp4", 1004, 1003, 0, "/v2.mp4", "h2", 2},
                                                  },
                                                  DupVidMetaInfoList{
-                                                     {"v3.mp4", 2000, 2000, 0, "/v3.mp4", "h3"},
-                                                     {"v4.mp4", 2002, 2001, 0, "/v4.mp4", "h4"},
+                                                     {"v3.mp4", 2000, 2000, 0, "/v3.mp4", "h3", 1},
+                                                     {"v4.mp4", 2002, 2001, 0, "/v4.mp4", "h4", 2},
                                                  }};
     QCOMPARE(groupByDurationLst, expectGroupedByDurationLst);
+
+
+    GroupedDupVidList groupByDurationSizeLst = DuplicateVideoGroupsModel::getFuzzySizeDurationDuplicateGroups(testData, 10, 10);
+    GroupedDupVidList expectGroupedByDurationSizeLst{DupVidMetaInfoList{
+                                                                    {"v1.mp4", 1000, 1000, 0, "/v1.mp4", "h1", 1},
+                                                                    {"v2.mp4", 1004, 1003, 0, "/v2.mp4", "h2", 2},
+                                                                    },
+                                                 DupVidMetaInfoList{
+                                                                    {"v3.mp4", 2000, 2000, 0, "/v3.mp4", "h3", 1},
+                                                                    {"v4.mp4", 2002, 2001, 0, "/v4.mp4", "h4", 2},
+                                                                    }};
+    QCOMPARE(groupByDurationSizeLst, expectGroupedByDurationSizeLst);
+
+
+    GroupedDupVidList groupByGroupIDLst = DuplicateVideoGroupsModel::getGroupIDDuplicateGroups(testData);  // 10ms
+    GroupedDupVidList expectGroupedByGroupIDLst{DupVidMetaInfoList{
+                                                                    {"v1.mp4", 1000, 1000, 0, "/v1.mp4", "h1", 1},
+                                                                    {"v3.mp4", 2000, 2000, 0, "/v3.mp4", "h3", 1},
+                                                                    },
+                                                 DupVidMetaInfoList{
+                                                                    {"v2.mp4", 1004, 1003, 0, "/v2.mp4", "h2", 2},
+                                                                    {"v4.mp4", 2002, 2001, 0, "/v4.mp4", "h4", 2},
+                                                                    }};
+    QCOMPARE(groupByGroupIDLst, expectGroupedByGroupIDLst);
   }
 };
 
-#include "LeftVideoGroupsModelTest.moc"
-REGISTER_TEST(LeftVideoGroupsModelTest, false)
+#include "DuplicateVideoGroupsModelTest.moc"
+REGISTER_TEST(DuplicateVideoGroupsModelTest, false)

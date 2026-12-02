@@ -89,7 +89,7 @@ CustomTableView::CustomTableView(const QString& instName, QWidget* parent)
   setAlternatingRowColors(_ALTERNATING_ROW_COLORS->isChecked());
 
   // 5.
-  _SHOW_GRID = new (std::nothrow) QAction(QIcon{":img/VIEW_GRID_ON"}, CustomTableView::tr("Show grid"), this);
+  _SHOW_GRID = new (std::nothrow) QAction(QIcon{":/Preference/VIEW_GRID_ON"}, CustomTableView::tr("Show grid"), this);
   CHECK_NULLPTR_RETURN_VOID(_SHOW_GRID);
   _SHOW_GRID->setCheckable(true);
   _SHOW_GRID->setChecked(Configuration().value(m_showGridKey, false).toBool());

@@ -94,7 +94,7 @@ ResourceMonitorPanel::ResourceMonitorPanel(QWidget* parent)
   mLayout->addLayout(mControlsLayout, 1);
   mLayout->addLayout(mChartsLayout, 5);
 
-  setWindowIcon(QIcon(":img/USAGE_MONITOR"));
+  setWindowIcon(QIcon(":/TopSideToolBar/USAGE_MONITOR"));
   setWindowTitle("Resource monitor");
 
   if (!IsPaused()) {

@@ -73,10 +73,10 @@ JsonActions::JsonActions(QObject* parent) //
                                       .arg(_SET_CONTENTS_UNFIXED->text(), _SET_CONTENTS_UNFIXED->shortcut().toString()));
 
 
-  _UPDATE_DURATION_FIELD = new (std::nothrow) QAction{QIcon{":img/VIDEO_DURATION"}, tr("Update duration"), this};
+  _UPDATE_DURATION_FIELD = new (std::nothrow) QAction{QIcon{":/Preference/VIDEO_DURATION"}, tr("Update duration"), this};
   _UPDATE_DURATION_FIELD->setToolTip(QString("<b>%1 (%2)</b><br/> Read the duration information from video file and write into json file")
                                          .arg(_UPDATE_DURATION_FIELD->text(), _UPDATE_DURATION_FIELD->shortcut().toString()));
-  _UPDATE_SIZE_FIELD = new (std::nothrow) QAction{QIcon{":img/FILE_SIZE"}, tr("Update size"), this};
+  _UPDATE_SIZE_FIELD = new (std::nothrow) QAction{QIcon{":/Preference/FILE_SIZE"}, tr("Update size"), this};
   _UPDATE_SIZE_FIELD->setToolTip(QString("<b>%1 (%2)</b><br/> Read the file size information from video file and write into json file") //
                                      .arg(_UPDATE_SIZE_FIELD->text(), _UPDATE_SIZE_FIELD->shortcut().toString()));
   _UPDATE_MD5_FIELD = new (std::nothrow) QAction{QIcon{":img/MD5_FILE_IDENTIFIER_PATH"}, tr("Update MD5"), this};

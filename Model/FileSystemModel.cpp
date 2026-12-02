@@ -1,4 +1,5 @@
 ﻿#include "FileSystemModel.h"
+#include "DataFormatter.h"
 #include "PathTool.h"
 #include "CustomStatusBar.h"
 #include "FileSystemModelField.h"
@@ -29,11 +30,11 @@ void FileSystemModel::setThumbnailAsDecoration(bool bEnableUse) {
 }
 
 QString FileSystemModel::fullInfo(const QModelIndex& curIndex) const {
-  return data(curIndex.siblingAtColumn(FileSystemModelField::Name)).toString()   //
-         + '\t'                                                     //
-         + data(curIndex.siblingAtColumn(FileSystemModelField::Size)).toString() //
-         + '\t'                                                     //
-         + rootPath();
+  QString full;
+  full += filePath(curIndex);
+  full += '\t';
+  full += DataFormatter::formatFileSizeGMKB(size(curIndex));
+  return full;
 }
 
 bool FileSystemModel::canDrop(const QModelIndex& targetDropIndex) const {

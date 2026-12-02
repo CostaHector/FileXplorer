@@ -182,7 +182,7 @@ QToolBar* RibbonMenu::LeafHome() const {
     SetLayoutAlightment(propertiesTB->layout(), Qt::AlignmentFlag::AlignLeft);
   }
 
-  auto* newItemsTB = new (std::nothrow) MenuToolButton(fileOpInst.NEW->actions(),
+  auto* newItemsTB = new (std::nothrow) MenuToolButton(fileOpInst.m_newFileActs,
                                                        QToolButton::MenuButtonPopup,
                                                        Qt::ToolButtonStyle::ToolButtonTextUnderIcon,
                                                        IMAGE_SIZE::TABS_ICON_IN_MENU_48,

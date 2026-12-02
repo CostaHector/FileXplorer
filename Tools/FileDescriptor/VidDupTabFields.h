@@ -12,6 +12,7 @@
     VID_DUP_TABLE_KEY_ITEM(FIRST_1024_HASH, 5)      \
     VID_DUP_TABLE_KEY_ITEM(FIRST_8192_HASH, 6)      \
     VID_DUP_TABLE_KEY_ITEM(FULL_SIZE_HASH, 7)    \
+    VID_DUP_TABLE_KEY_ITEM(GROUP_ID, 8)          \
 
 namespace VidDupHelper {
 enum FIELD_E {

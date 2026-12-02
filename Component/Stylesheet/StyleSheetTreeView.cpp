@@ -19,7 +19,7 @@ StyleSheetTreeView::StyleSheetTreeView(QWidget* parent) //
   setDragDropMode(QAbstractItemView::NoDragDrop);
   setSortingEnabled(true);
 
-  mSetFontGeneral = new QAction{QIcon{":img/FONT_SIZE"}, tr("Set General Font"), this};
+  mSetFontGeneral = new QAction{QIcon{":/Preference/FONT_SIZE"}, tr("Set General Font"), this};
   mSetFontGeneral->setToolTip(QString("<b>%1 (%2)</b><br/>"
                                       "Configure text font family/size/weight/style")
                                   .arg(mSetFontGeneral->text(), mSetFontGeneral->shortcut().toString()));

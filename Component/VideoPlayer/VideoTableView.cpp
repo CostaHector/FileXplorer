@@ -34,7 +34,7 @@ VideoTableView::VideoTableView(QWidget* parent) : CustomTableView{"VIEDO_TABLE_V
             .arg(mRenameVideoRelatedFilesInsert->text())
             .arg(mRenameVideoRelatedFilesInsert->shortcut().toString()));
 
-    mUpdateDurations = new (std::nothrow) QAction{QIcon{":img/VIDEO_DURATION"}, tr("Update duration"), this};
+    mUpdateDurations = new (std::nothrow) QAction{QIcon{":/Preference/VIDEO_DURATION"}, tr("Update duration"), this};
     mUpdateDurations->setShortcutVisibleInContextMenu(true);
     mUpdateDurations->setToolTip(QString("<b>%1 (%2)</b><br/> Read the duration information from video file")
                                      .arg(mUpdateDurations->text())

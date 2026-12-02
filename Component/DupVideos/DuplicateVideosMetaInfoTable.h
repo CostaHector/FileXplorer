@@ -13,7 +13,8 @@ class DuplicateVideosMetaInfoTable : public CustomTableView {
   friend class DuplicateVideosFinder;
   explicit DuplicateVideosMetaInfoTable(QWidget* parent = nullptr);
   void LoadAiMediaTableNames();
-  bool onScanAPath(const QString& specifiedPath = "");
+  bool onScanAPath(const QString& specifiedFolder = "");
+  bool onScanARecordFile(const QString& specifiedFile = "");
   QStringList GetSelectedAiTables() const;
   QString GetCurrentDupVideoMetaInfo() const;
 
@@ -38,7 +39,7 @@ class DuplicateVideosMetaInfoTable : public CustomTableView {
 
   QAction* m_ClearAnalysisList{nullptr};
   QAction* m_AnalyseTheseTables{nullptr};
-  QAction* m_ScanAPath{nullptr};
+  QAction* m_ScanAPath{nullptr}, *m_ScanARecordFile{nullptr};
   QAction* m_AuditTheseTables{nullptr};
   QAction* m_DropTheseTables{nullptr};
   QAction* m_ForceReloadTables{nullptr};

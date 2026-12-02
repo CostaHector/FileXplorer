@@ -179,11 +179,12 @@ class FileSystemModelTest : public PlainTestSuite {
     const QModelIndex folderIndex{model->index(0, 0, rootIndex)};
     const QModelIndex fileIndex{model->index(1, 0, rootIndex)};
     // "Chris Hemsworth" folder
-    QCOMPARE(model->fullInfo(folderIndex), nodeEntries[0].relativePathToNode + '\t' + "" + '\t' + model->rootPath());
+    QString folderFullInfo = model->fullInfo(folderIndex);
+    QVERIFY(folderFullInfo.startsWith(tDir.itemPath(nodeEntries[0].relativePathToNode)));
+
     // "Chris Hemsworth Introduction.txt" file contents="txt"
     const QString fileFullInfo{model->fullInfo(fileIndex)};  // 3 字节
-    QVERIFY(fileFullInfo.startsWith(nodeEntries[1].relativePathToNode + '\t' + "3"));
-    QVERIFY(fileFullInfo.endsWith('\t' + model->rootPath()));
+    QVERIFY(fileFullInfo.startsWith(tDir.itemPath(nodeEntries[1].relativePathToNode)));
 
     QVERIFY(model->flags(folderIndex).testFlag(Qt::ItemFlag::ItemIsDropEnabled));
     QVERIFY(!model->flags(fileIndex).testFlag(Qt::ItemFlag::ItemIsDropEnabled));

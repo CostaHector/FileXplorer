@@ -39,7 +39,7 @@ void FileSystemTableView::subscribe() {
   addAction(ViewActions::GetInst()._SYS_VIDEO_PLAYERS);
   addActions(FileOpActs::GetInst().OPEN_AG->actions());
 
-  addActions(FileOpActs::GetInst().NEW->actions());
+  addActions(FileOpActs::GetInst().m_newFileActs);
   addActions(FileOpActs::GetInst().CUT_COPY_PASTE->actions());
   addActions(FileOpActs::GetInst().FOLDER_MERGE->actions());
   addActions(FileOpActs::GetInst().MOVE_COPY_TO->actions());

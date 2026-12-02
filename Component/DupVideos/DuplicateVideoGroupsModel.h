@@ -17,6 +17,7 @@ public:
   static GroupedDupVidList getFuzzyDurationDuplicateGroups(const DupVidMetaInfoList& plainList, int dev);
   static GroupedDupVidList getFuzzySizeDuplicateGroups(const DupVidMetaInfoList& plainList, qint64 dev);
   static GroupedDupVidList getFuzzySizeDurationDuplicateGroups(const DupVidMetaInfoList& plainList, qint64 sizeDev, int durationDev);
+  static GroupedDupVidList getGroupIDDuplicateGroups(const DupVidMetaInfoList& plainList);
 
   void initGroupMember(DuplicateVideoDetectionCriteria::DVCriteriaE newDifferType, qint64 newSize, int newDuration);
   int onDuplicateVideosListChanged(DupVidMetaInfoList needAnalyzeVidLst);
