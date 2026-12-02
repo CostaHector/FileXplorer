@@ -19,7 +19,7 @@ BrowserActions::BrowserActions(QObject *parent) : QObject{parent} {
   ADVANCED_TEXT_SEARCH->setToolTip(QString{"<b>%1 (%2)</b><br/>Provides multiple search options and allows editing WHERE clause before executing search"}
                                        .arg(ADVANCED_TEXT_SEARCH->text(), ADVANCED_TEXT_SEARCH->shortcut().toString()));
 
-  CLEAR_ALL_SELECTIONS = new QAction{QIcon{":img/SELECT_NONE"}, tr("Clear All Selections"), this};
+  CLEAR_ALL_SELECTIONS = new QAction{QIcon{":/TopSideToolBar/SELECT_NONE"}, tr("Clear All Selections"), this};
   CLEAR_ALL_SELECTIONS->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_3));
   CLEAR_ALL_SELECTIONS->setToolTip(QString{"<b>%1 (%2)</b><br/>Clear all text selections in current browser"}//
                                        .arg(CLEAR_ALL_SELECTIONS->text(), CLEAR_ALL_SELECTIONS->shortcut().toString()));

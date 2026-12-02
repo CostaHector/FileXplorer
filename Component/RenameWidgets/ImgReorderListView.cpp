@@ -19,7 +19,7 @@ ImgReorderListView::ImgReorderListView(QWidget* parent)
   mBatchShiftLeft100 = new (std::nothrow) QAction{QIcon{":img/SHIFT_LEFT_BY_STEP"}, tr("Move Left by 100"), this};
   mBatchShiftCustomUnit = new (std::nothrow) QAction{tr("Move by Custom Step"), this};
   mNormalizeKeepRelativeOrder = new (std::nothrow) QAction{QIcon{":img/NOMARLIZE_KEEP_RELATIVE_ORDER"}, tr("Normalize keep relative order"), this};
-  mOpenInSystemApplication = new (std::nothrow) QAction{QIcon{":img/SYSTEM_APPLICATION"}, tr("Open in System Application"), this};
+  mOpenInSystemApplication = new (std::nothrow) QAction{QIcon{":/Preference/SYSTEM_APPLICATION"}, tr("Open in System Application"), this};
 
   QList<QAction*> acts{mBatchShiftRight100, mBatchShiftLeft100, mBatchShiftCustomUnit, mNormalizeKeepRelativeOrder, mOpenInSystemApplication};
   PushFrontExclusiveActions(acts);

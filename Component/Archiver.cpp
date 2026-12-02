@@ -39,7 +39,7 @@ Archiver::Archiver(QWidget* parent) : QMainWindow{parent} {
   m_itemsTable->InitTableView();
   UpdateWindowsSize();
   setWindowTitle("QZ Archive");
-  setWindowIcon(QIcon(":img/COMPRESS_ITEM"));
+  setWindowIcon(QIcon(":/TopSideToolBar/COMPRESS_ITEM"));
 
   subscribe();
 }

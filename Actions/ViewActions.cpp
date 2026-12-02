@@ -11,7 +11,7 @@ ViewActions& ViewActions::GetInst() {
 ViewActions::ViewActions(QObject* parent) : QObject{parent} {
   using namespace ViewTypeTool;
 
-  _NAVIGATION_PANE = new (std::nothrow) QAction(QIcon(":img/NAVIGATION_PANE"), tr("Navigation Pane"), this);
+  _NAVIGATION_PANE = new (std::nothrow) QAction(QIcon(":/TopSideToolBar/NAVIGATION_PANE"), tr("Navigation Pane"), this);
   _NAVIGATION_PANE->setCheckable(true);
   _NAVIGATION_PANE->setChecked(getConfig(CompoVisKey::SHOW_NAVIGATION_SIDEBAR).toBool());
   _NAVIGATION_PANE->setToolTip(
@@ -88,7 +88,7 @@ ViewActions::ViewActions(QObject* parent) : QObject{parent} {
   _VIEWS_NAVIGATE += _VIEW_FORWARD_TO;
 
   const bool bShowPreviewPanel{getConfig(CompoVisKey::SHOW_PREVIEW_DOCKER).toBool()};
-  _PREVIEW_PANEL = new (std::nothrow) QAction{QIcon{":img/SHOW_FOLDER_PREVIEW"}, tr("Preview Panel"), this};
+  _PREVIEW_PANEL = new (std::nothrow) QAction{QIcon{":/TopSideToolBar/SHOW_FOLDER_PREVIEW"}, tr("Preview Panel"), this};
   _PREVIEW_PANEL->setCheckable(true);
   _PREVIEW_PANEL->setChecked(bShowPreviewPanel);
   _PREVIEW_PANEL->setToolTip(

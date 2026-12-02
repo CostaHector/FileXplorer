@@ -11,7 +11,7 @@
 
 #include <QSignalSpy>
 
-class LeftVideoGroupsTableTest : public PlainTestSuite {
+class DuplicateVideoGroupsTableTest : public PlainTestSuite {
   Q_OBJECT
  public:
  private slots:
@@ -184,5 +184,5 @@ class LeftVideoGroupsTableTest : public PlainTestSuite {
   }
 };
 
-#include "LeftVideoGroupsTableTest.moc"
-REGISTER_TEST(LeftVideoGroupsTableTest, false)
+#include "DuplicateVideoGroupsTableTest.moc"
+REGISTER_TEST(DuplicateVideoGroupsTableTest, false)

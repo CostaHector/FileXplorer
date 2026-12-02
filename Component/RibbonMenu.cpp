@@ -182,7 +182,7 @@ QToolBar* RibbonMenu::LeafHome() const {
     SetLayoutAlightment(propertiesTB->layout(), Qt::AlignmentFlag::AlignLeft);
   }
 
-  auto* newItemsTB = new (std::nothrow) MenuToolButton(fileOpInst.NEW->actions(),
+  auto* newItemsTB = new (std::nothrow) MenuToolButton(fileOpInst.m_newFileActs,
                                                        QToolButton::MenuButtonPopup,
                                                        Qt::ToolButtonStyle::ToolButtonTextUnderIcon,
                                                        IMAGE_SIZE::TABS_ICON_IN_MENU_48,
@@ -259,6 +259,7 @@ QToolBar* RibbonMenu::LeafHome() const {
   leafHomeWid->addSeparator();
   leafHomeWid->addWidget(moveCopyItemsToTB);
   leafHomeWid->addSeparator();
+  leafHomeWid->addAction(fileOpInst._RESTART_FILE_SYSTEM_WATCHER);
   leafHomeWid->addAction(fileOpInst._UNLOCK_OCCUPIED_FILES);
   leafHomeWid->addWidget(fileOpInst.GetDeleteItemsToolButton(leafHomeWid));
   leafHomeWid->addWidget(renameItemsTB);

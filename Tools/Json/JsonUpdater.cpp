@@ -35,6 +35,28 @@ bool MergeTextContentsIntoDetailAndRecycleTxt(const QString& txtAbsPath, QString
   return true;
 }
 
+int MergeTextFileContentIntoJsonDetailField(const QStringList& filesFullPath) {
+  int updatedJsonCnt{0};
+  for (const QString& fileFullPath: filesFullPath) {
+    if (!fileFullPath.endsWith(".txt", Qt::CaseInsensitive)) {
+      continue;
+    }
+    QString jsonFullPath{fileFullPath};
+    jsonFullPath.chop(sizeof(".txt") - 1);
+    jsonFullPath += "json";
+
+    if (!QFile::exists(jsonFullPath)) {
+      continue;
+    }
+    JsonPr jsonPr{jsonFullPath};
+    if (JsonUpdater::MergeTextContentsIntoDetailAndRecycleTxt(fileFullPath, jsonPr.m_Detail)) {
+      updatedJsonCnt += jsonPr.WriteIntoFiles();
+    }
+  }
+  return updatedJsonCnt;
+}
+
+
 JsonOp::Counter UpdateJsonKeyValuePair(const SceneMixed& sMixed, QVariantHash& rawJsonDict, const QString& parentPath, const QString& jsonFileBaseName) {
   // will update m_Name, m_ImgName, m_VidName, m_Size, m_Rate
   bool bJsonNeedUpdate{false}, bJsonUsed{false}, bImgNameUpdate{false}, bVidNameUpdated{false};

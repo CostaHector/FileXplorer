@@ -127,6 +127,22 @@ class NameToolTest : public PlainTestSuite {
     QCOMPARE(NameTool::CapitaliseFirstLetterKeepOther("HENRY CAVILL"), "HENRY CAVILL");
     QCOMPARE(NameTool::CapitaliseFirstLetterKeepOther("NBA"), "NBA");
     QCOMPARE(NameTool::CapitaliseFirstLetterKeepOther("henry cavill\nchris evans"), "Henry Cavill\nChris Evans");
+
+    // 表示"所有"意味的's不需要大写, 一些简单的'xy, xy代表单个字字母或者双字母无需大写
+    // 80's
+    // New Year's Eve
+    // Let's dance
+    // Don't bite
+    // He Ain't Sick
+    // I'm
+    // You're
+    // He'd
+    // Sailor's
+    QCOMPARE(NameTool::CapitaliseFirstLetterKeepOther("he'd like to"), "He'd Like To");
+    QCOMPARE(NameTool::CapitaliseFirstLetterKeepOther("new year's eve"), "New Year's Eve");
+    QCOMPARE(NameTool::CapitaliseFirstLetterKeepOther("let's dance"), "Let's Dance");
+    QCOMPARE(NameTool::CapitaliseFirstLetterKeepOther("he ain't sick"), "He Ain't Sick");
+    QCOMPARE(NameTool::CapitaliseFirstLetterKeepOther("you're genious"), "You're Genious");
   }
 
   void test_Capital_lower_other() {

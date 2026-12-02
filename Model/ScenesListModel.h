@@ -26,6 +26,9 @@ class ScenesListModel : public QAbstractListModelPub {
   int rowCount(const QModelIndex& /*parent*/ = {}) const override { return mPagedData.GetLocalEleCnt(); }
   QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
   bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
+  Qt::ItemFlags flags(const QModelIndex& /*index*/) const override {
+    return Qt::ItemFlag::ItemIsEnabled | Qt::ItemFlag::ItemIsSelectable | Qt::ItemFlag::ItemIsEditable;
+  }
 
   /* Anchor: SceneInfo */
   QFileInfo fileInfo(const QModelIndex& index, SelectionUsage usage = SelectionUsage::DEFAULT) const;
@@ -36,7 +39,7 @@ class ScenesListModel : public QAbstractListModelPub {
   QStringList RelativePath2JsonFile(const QModelIndexList& indexes) const;
   QStringList RelativePath2RelatedFiles(const QModelIndexList& indexes) const;
 
-  int GetRate(const QModelIndex& index) const;
+  int rateAtIndex(const QModelIndex& index) const;
   QStringList GetImgs(const QModelIndex& index) const;
   QStringList GetVids(const QModelIndex& index) const;
   QString GetVid(const QModelIndex& index) const;
@@ -52,6 +55,8 @@ class ScenesListModel : public QAbstractListModelPub {
   void pagesCountChanged(int newPagesCount);
 
  public slots:
+  int onSetSceneRateForSelectedIndexes(const QModelIndexList& indexes, int newRate, bool bOverrideAlreadyInitialized);
+  int onAdjustSceneRateForSelectedIndexes(const QModelIndexList& indexes, int delta);
   bool onScenesCountsPerPageChanged(int scenesCntInAPage);
   bool onPageIndexChanged(int newPageIndex);
   int AfterJsonFilesNameRenamed(const QModelIndexList& indexes);

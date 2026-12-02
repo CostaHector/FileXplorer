@@ -13,10 +13,10 @@ FileOpActs& FileOpActs::GetInst() {
 }
 
 FileOpActs::FileOpActs(QObject* parent)
-    : QObject(parent)  //
+  : QObject(parent)  //
 {
   _REVEAL_IN_EXPLORER = new (std::nothrow) QAction(QIcon(":img/REVEAL_IN_EXPLORER"), tr("Reveal in Explorer"), this);
-  _OPEN_IN_TERMINAL = new (std::nothrow) QAction(QIcon(":img/OPEN_IN_TERMINAL"), tr("Open in Terminal"), this);
+  _OPEN_IN_TERMINAL = new (std::nothrow) QAction(QIcon(":/TopSideToolBar/OPEN_IN_TERMINAL"), tr("Open in Terminal"), this);
   OPEN_AG = GetOPENActions();
 
   COPY_FULL_PATH = new (std::nothrow) QAction(QIcon(":img/COPY_FULL_PATH"), tr("Copy Fullpath"), this);
@@ -25,17 +25,66 @@ FileOpActs::FileOpActs(QObject* parent)
 
   COPY_RECORDS = new (std::nothrow) QAction(QIcon(":img/COPY_RECORD"), tr("Copy Records"), this);
   COPY_PATH_AG = GetCOPY_PATHActions();
-  NEW_FOLDER = new (std::nothrow) QAction(QIcon(":img/NEW_FOLDER"), tr("New Folder"), this);
 
-  NEW_TEXT_FILE = new (std::nothrow) QAction(QIcon(":img/NEW_TEXT_DOCUMENT"), tr("New Text"), this);
-  NEW_JSON_FILE = new (std::nothrow) QAction(QIcon(":img/NEW_JSON_FILE"), tr("New Json"), this);
-  BATCH_NEW_FILES = new (std::nothrow) QAction(QIcon(":img/NEW_TEXT_DOCUMENTS"), tr("New Files"), this);
+  {
+    NEW_FOLDER = new (std::nothrow) QAction(QIcon(":img/NEW_FOLDER"), tr("New Folder"), this);
+    NEW_FOLDER->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key_N));
+    NEW_FOLDER->setShortcutVisibleInContextMenu(true);
+    NEW_FOLDER->setToolTip(QString("<b>%1 (%2)</b><br/> Create a new folder in current view.").arg(NEW_FOLDER->text(), NEW_FOLDER->shortcut().toString()));
+    m_newFileActs.push_back(NEW_FOLDER);
 
-  BATCH_NEW_FOLDERS = new (std::nothrow) QAction(QIcon(":img/NEW_FOLDERS"), tr("New Folders"), this);
-  NEW_DVD_INFO = new (std::nothrow) QAction(QIcon(":img/NEW_DVD_INFO"), tr("New DVD Info"), this);
-  NEW_JSON_FROM_NFO = new (std::nothrow) QAction(QIcon{":img/NFO_XML_FILE"}, tr("New Json from Nfo"), this);
+    NEW_TEXT_FILE = new (std::nothrow) QAction(QIcon(":img/NEW_TEXT_DOCUMENT"), tr("New Text"), this);
+    NEW_TEXT_FILE->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key_T));
+    NEW_TEXT_FILE->setShortcutVisibleInContextMenu(true);
+    NEW_TEXT_FILE->setToolTip(QString("<b>%1 (%2)</b><br/> Create a new text document in current view.").arg(NEW_TEXT_FILE->text(), NEW_TEXT_FILE->shortcut().toString()));
+    m_newFileActs.push_back(NEW_TEXT_FILE);
 
-  NEW = GetNEWActions();
+    NEW_JSON_FILE = new (std::nothrow) QAction(QIcon(":img/NEW_JSON_FILE"), tr("New Json"), this);
+    NEW_JSON_FILE->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key_J));
+    NEW_JSON_FILE->setShortcutVisibleInContextMenu(true);
+    NEW_JSON_FILE->setToolTip(QString("<b>%1 (%2)</b><br/> Create a new json file in current view.").arg(NEW_JSON_FILE->text(), NEW_JSON_FILE->shortcut().toString()));
+    m_newFileActs.push_back(NEW_JSON_FILE);
+
+    BATCH_NEW_FILES = new (std::nothrow) QAction(QIcon(":img/NEW_TEXT_DOCUMENTS"), tr("New Files"), this);
+    BATCH_NEW_FILES->setToolTip(QString("<b>%1 (%2)</b><br/>").arg(BATCH_NEW_FILES->text(), BATCH_NEW_FILES->shortcut().toString()) +
+                                "Create a batch of files with specified pattern given.<br/>"
+                                "e.g. Given pattern:<br/>"
+                                "\"Page %03d.txt$1$10\"<br/>"
+                                "it will create ten text documents numbered by Page 001,002,...,009 respectively.");
+    m_newFileActs.push_back(BATCH_NEW_FILES);
+
+    BATCH_NEW_FOLDERS = new (std::nothrow) QAction(QIcon(":img/NEW_FOLDERS"), tr("New Folders"), this);
+    BATCH_NEW_FOLDERS->setToolTip(QString("<b>%1 (%2)</b><br/>").arg(BATCH_NEW_FOLDERS->text(), BATCH_NEW_FOLDERS->shortcut().toString()) +
+                                  "Create a batch of folders with specified pattern given.<br/>"
+                                  "e.g. Given pattern:<br/>"
+                                  "\"Page %03d$1$10\"<br/>"
+                                  "it will create ten folders numbered by Page 001,002,...,009 respectively.");
+    m_newFileActs.push_back(BATCH_NEW_FOLDERS);
+
+    NEW_DVD_INFO = new (std::nothrow) QAction(QIcon(":img/NEW_DVD_INFO"), tr("New DVD Info"), this);
+    NEW_DVD_INFO->setToolTip(QString("<b>%1 (%2)</b><br/>").arg(NEW_DVD_INFO->text(), NEW_DVD_INFO->shortcut().toString()) +
+                             "Create a .dvd metadata file that stores total size, total duration, and an MD5 checksum, allowing rapid database rebuilds without rescanning the original DVD files.");
+    m_newFileActs.push_back(NEW_DVD_INFO);
+  }
+
+
+  {
+    // 根据NFO.xml文件, 生成对应的json文件
+    m_createJsonFromNfoXmlAct = new (std::nothrow) QAction(QIcon{":/TopSideToolBar/NFO_XML_FILE"}, tr("Nfo Xml to Json"), this);
+    m_createJsonFromNfoXmlAct->setToolTip("Generate a corresponding JSON file from an NFO XML file.");
+    m_convertFileActs.push_back(m_createJsonFromNfoXmlAct);
+    // 统一视频元信息记录行的格式为"全路径\t大小\t时长\t分组id"
+    m_normalizeVideoMetaRecordFileAct = new (std::nothrow) QAction(QIcon{":/TopSideToolBar/META_INFO_RECORD_NORMALIZER"}, tr("Meta Records Normalizer"), this);
+    m_normalizeVideoMetaRecordFileAct->setToolTip("Standardize video metadata records into the fixed format: full_path\\tsize\\tduration\\tgroup_id");
+    m_convertFileActs.push_back(m_normalizeVideoMetaRecordFileAct);
+    // 将txt文件中的内容插入到同Base名的Json的Detail字段值中, 成功时将删除该txt文件
+    m_mergeTextFileContentIntoJsonDetailFieldAct = new (std::nothrow) QAction(QIcon{":/TopSideToolBar/MERGE_TEXT_FILE_INTO_JSON"}, tr("Merge Text into JSON Detail"), this);
+    m_mergeTextFileContentIntoJsonDetailFieldAct->setToolTip("Insert text file content into the \"Detail\" field of the matching base-name JSON file.\n"
+                                                             "The source text file will be deleted on success.");
+    m_convertFileActs.push_back(m_mergeTextFileContentIntoJsonDetailFieldAct);
+  }
+
+
 
   _MOVE_TO = new (std::nothrow) QAction(QIcon(":img/MV_TO_COMMAND_PATH"), tr("Move to"), this);
   _COPY_TO = new (std::nothrow) QAction(QIcon(":img/CP_TO_COMMAND_PATH"), tr("Copy to"), this);
@@ -45,6 +94,12 @@ FileOpActs::FileOpActs(QObject* parent)
   COPY_TO_PATH_HISTORY = GetMOVE_COPY_TO_PATH_HistoryActions(BehaviorKey::COPY_TO_HISTORY);
 
   InitFileStructureActions();
+
+  _RESTART_FILE_SYSTEM_WATCHER = new (std::nothrow) QAction{QIcon{":img/REFRESH_THIS_PATH"}, tr("Restart watcher"), this};
+  _RESTART_FILE_SYSTEM_WATCHER->setShortcutVisibleInContextMenu(true);
+  _RESTART_FILE_SYSTEM_WATCHER->setToolTip("Restart the internal file system watcher for the current root path."
+                                           "This releases any file handles held by the watcher, "
+                                           "which may unlock files that remain 'in use' after a failed rename or delete operation.");
 
   _UNLOCK_OCCUPIED_FILES = new (std::nothrow) QAction{QIcon{":img/_UNLOCK_OCCUPIED_FILES"}, tr("Unlock Occupied Files"), this};
   _UNLOCK_OCCUPIED_FILES->setShortcutVisibleInContextMenu(true);
@@ -86,9 +141,9 @@ FileOpActs::FileOpActs(QObject* parent)
       "Merges selected TS files in your chosen order (minimum 2 files).<br/>"
       "<b>Warning: Output sequence in merged file matches your selection order.</b>");
 
-  SELECT_ALL = new (std::nothrow) QAction(QIcon(":img/SELECT_ALL"), tr("Select All"), this);
-  SELECT_NONE = new (std::nothrow) QAction(QIcon(":img/SELECT_NONE"), tr("Select None"), this);
-  SELECT_INVERT = new (std::nothrow) QAction(QIcon(":img/SELECT_INVERT"), tr("Invert Selection"), this);
+  SELECT_ALL = new (std::nothrow) QAction(QIcon(":/TopSideToolBar/SELECT_ALL"), tr("Select All"), this);
+  SELECT_NONE = new (std::nothrow) QAction(QIcon(":/TopSideToolBar/SELECT_NONE"), tr("Select None"), this);
+  SELECT_INVERT = new (std::nothrow) QAction(QIcon(":/TopSideToolBar/SELECT_INVERT"), tr("Invert Selection"), this);
   SELECTION_RIBBONS = Get_SELECTION_RIBBON_Action();
 
   _PACK_FOLDERS = new (std::nothrow) QAction(QIcon(":img/PACK_FOLDERS"), tr("Packer"), this);
@@ -254,50 +309,6 @@ QActionGroup* FileOpActs::GetCOPY_PATHActions() {
   foreach (QAction* act, actionGroup->actions()) {
     act->setCheckable(false);
   }
-  return actionGroup;
-}
-
-QActionGroup* FileOpActs::GetNEWActions() {
-  NEW_FOLDER->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key_N));
-  NEW_FOLDER->setShortcutVisibleInContextMenu(true);
-  NEW_FOLDER->setToolTip(
-      QString("<b>%1 (%2)</b><br/> Create a new folder in current view.").arg(NEW_FOLDER->text(), NEW_FOLDER->shortcut().toString()));
-  NEW_FOLDER->setCheckable(false);
-
-  NEW_TEXT_FILE->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key_T));
-  NEW_TEXT_FILE->setShortcutVisibleInContextMenu(true);
-  NEW_TEXT_FILE->setToolTip(
-      QString("<b>%1 (%2)</b><br/> Create a new text document in current view.").arg(NEW_TEXT_FILE->text(), NEW_TEXT_FILE->shortcut().toString()));
-  NEW_TEXT_FILE->setCheckable(false);
-
-  NEW_JSON_FILE->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key_J));
-  NEW_JSON_FILE->setShortcutVisibleInContextMenu(true);
-  NEW_JSON_FILE->setToolTip(
-      QString("<b>%1 (%2)</b><br/> Create a new json file in current view.").arg(NEW_JSON_FILE->text(), NEW_JSON_FILE->shortcut().toString()));
-  NEW_JSON_FILE->setCheckable(false);
-
-  BATCH_NEW_FILES->setToolTip(QString("<b>%1 (%2)</b><br/>").arg(BATCH_NEW_FILES->text(), BATCH_NEW_FILES->shortcut().toString()) +
-                              "Create a batch of files with specified pattern given.<br/>"
-                              "e.g. Given pattern:<br/>"
-                              "\"Page %03d.txt$1$10\"<br/>"
-                              "it will create ten text documents numbered by Page 001,002,...,009 respectively.");
-  BATCH_NEW_FOLDERS->setToolTip(QString("<b>%1 (%2)</b><br/>").arg(BATCH_NEW_FOLDERS->text(), BATCH_NEW_FOLDERS->shortcut().toString()) +
-                                "Create a batch of folders with specified pattern given.<br/>"
-                                "e.g. Given pattern:<br/>"
-                                "\"Page %03d$1$10\"<br/>"
-                                "it will create ten folders numbered by Page 001,002,...,009 respectively.");
-  NEW_DVD_INFO->setToolTip(QString("<b>%1 (%2)</b><br/>").arg(NEW_DVD_INFO->text(), NEW_DVD_INFO->shortcut().toString()) +
-                           "Create a .dvd metadata file that stores total size, total duration, and an MD5 checksum, allowing rapid database rebuilds without rescanning the original DVD files.");
-  NEW_JSON_FROM_NFO->setToolTip("Generate JSON files from the selected NFO files");
-
-  QActionGroup* actionGroup = new (std::nothrow) QActionGroup(this);
-  actionGroup->addAction(NEW_FOLDER);
-  actionGroup->addAction(NEW_TEXT_FILE);
-  actionGroup->addAction(NEW_JSON_FILE);
-  actionGroup->addAction(BATCH_NEW_FILES);
-  actionGroup->addAction(BATCH_NEW_FOLDERS);
-  actionGroup->addAction(NEW_DVD_INFO);
-  actionGroup->addAction(NEW_JSON_FROM_NFO);
   return actionGroup;
 }
 

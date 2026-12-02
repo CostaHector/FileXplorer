@@ -51,7 +51,7 @@ void createTestData(GroupedDupVidListArr& data) {
   data[(int) DuplicateVideoDetectionCriteria::DVCriteriaE::DURATION] = durGrp;
 }
 
-class RightVideoDuplicatesModelTest : public PlainTestSuite {
+class DuplicateVideoDetailsModelTest : public PlainTestSuite {
   Q_OBJECT
 public:
 private slots:
@@ -250,5 +250,5 @@ private slots:
   }
 };
 
-#include "RightVideoDuplicatesModelTest.moc"
-REGISTER_TEST(RightVideoDuplicatesModelTest, false)
+#include "DuplicateVideoDetailsModelTest.moc"
+REGISTER_TEST(DuplicateVideoDetailsModelTest, false)

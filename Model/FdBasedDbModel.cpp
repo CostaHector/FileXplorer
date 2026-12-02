@@ -62,15 +62,13 @@ QString FdBasedDbModel::fullInfo(const QModelIndex& curIndex) const {
   if (!curIndex.isValid()) {
     return {};
   }
-  const QSqlRecord& r = record(curIndex.row());
   QString fullInfoStr;
-  fullInfoStr += r.value(MovieDBModelField::Name).toString();
+  fullInfoStr += absolutePath(curIndex);
   fullInfoStr += '\t';
-  fullInfoStr += r.value(MovieDBModelField::Size).toString();
+  fullInfoStr += curIndex.siblingAtColumn(MovieDBModelField::Size).data().toString();
   fullInfoStr += '\t';
-  fullInfoStr += r.value(MovieDBModelField::PrePathLeft).toString();
+  fullInfoStr += curIndex.siblingAtColumn(MovieDBModelField::Duration).data().toString();
   fullInfoStr += '\t';
-  fullInfoStr += r.value(MovieDBModelField::PrePathRight).toString();
   return fullInfoStr;
 }
 

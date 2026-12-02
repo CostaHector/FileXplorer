@@ -8,6 +8,7 @@
 
 namespace JsonUpdater {
 bool MergeTextContentsIntoDetailAndRecycleTxt(const QString& txtAbsPath, QString& detailContent);
+int MergeTextFileContentIntoJsonDetailField(const QStringList& filesFullPath);
 JsonOp::Counter UpdateJsonKeyValuePair(const SceneMixed& sMixed, QVariantHash& rawJsonDict, const QString& parentPath, const QString& jsonFileBaseName);
 JsonOp::Counter UpdateJsonKeyValuePair(const SceneMixed& sMixed, JsonPr& jsonPr);
 };

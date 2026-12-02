@@ -30,25 +30,25 @@ FileLeafActions::FileLeafActions(QObject* parent) : QObject(parent) {
   _PWD_BOOK_SERVER->setToolTip(QString{"<b>%1 (%2)</b><br/>Browse the password book in your default browser."}
                                  .arg(_PWD_BOOK_SERVER->text(), _PWD_BOOK_SERVER->shortcut().toString()));
 
-  _ABOUT_FILE_EXPLORER = new (std::nothrow) QAction{QIcon(":img/ABOUT"), tr("About")};
+  _ABOUT_FILE_EXPLORER = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/ABOUT"), tr("About")};
   CHECK_NULLPTR_RETURN_VOID(_ABOUT_FILE_EXPLORER);
 
-  _LANUAGE = new (std::nothrow) QAction{QIcon(":img/LANGUAGE"), "语言/Language", this};
+  _LANUAGE = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/LANGUAGE"), "语言/Language", this};
   CHECK_NULLPTR_RETURN_VOID(_LANUAGE);
   _LANUAGE->setCheckable(true);
   _LANUAGE->setChecked(getConfig(MemoryKey::LANGUAGE_ZH_CN).toBool());
   _LANUAGE->setToolTip("Toggle language between 中文(Chinese) and English, by default: English");
 
-  _CPU_MEMORY_USAGE_MONITOR = new (std::nothrow) QAction{QIcon(":img/USAGE_MONITOR"), tr("Usage Monitor"), this};
+  _CPU_MEMORY_USAGE_MONITOR = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/USAGE_MONITOR"), tr("Usage Monitor"), this};
   CHECK_NULLPTR_RETURN_VOID(_CPU_MEMORY_USAGE_MONITOR);
   _CPU_MEMORY_USAGE_MONITOR->setCheckable(true);
   _CPU_MEMORY_USAGE_MONITOR->setChecked(false);
 
-  _ADD_THIS_PROGRAM_TO_SYSTEM_CONTEXT_MENU = new (std::nothrow) QAction{QIcon(":img/CONTEXT_MENU_ADD_THIS_PROGRAM"), tr("Add"), this};
+  _ADD_THIS_PROGRAM_TO_SYSTEM_CONTEXT_MENU = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/CONTEXT_MENU_ADD_THIS_PROGRAM"), tr("Add"), this};
   CHECK_NULLPTR_RETURN_VOID(_ADD_THIS_PROGRAM_TO_SYSTEM_CONTEXT_MENU);
   _ADD_THIS_PROGRAM_TO_SYSTEM_CONTEXT_MENU->setToolTip("Add this program to system context menu");
 
-  _RMV_THIS_PROGRAM_FROM_SYSTEM_CONTEXT_MENU = new (std::nothrow) QAction{QIcon(":img/CONTEXT_MENU_RMV_THIS_PROGRAM"), tr("Remove"), this};
+  _RMV_THIS_PROGRAM_FROM_SYSTEM_CONTEXT_MENU = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/CONTEXT_MENU_RMV_THIS_PROGRAM"), tr("Remove"), this};
   CHECK_NULLPTR_RETURN_VOID(_RMV_THIS_PROGRAM_FROM_SYSTEM_CONTEXT_MENU);
   _RMV_THIS_PROGRAM_FROM_SYSTEM_CONTEXT_MENU->setToolTip("Remove this program from system context menu");
 }
@@ -63,7 +63,7 @@ QToolButton* FileLeafActions::GetSystemContextMenu(QWidget* parent) {
   auto* systemContextMenuTb = new (std::nothrow) QToolButton{parent};
   CHECK_NULLPTR_RETURN_NULLPTR(systemContextMenuTb)
   systemContextMenuTb->setText(tr("System Menu"));
-  systemContextMenuTb->setIcon(QIcon(":img/CONTEXT_MENU_SYSTEM"));
+  systemContextMenuTb->setIcon(QIcon(":/TopSideToolBar/CONTEXT_MENU_SYSTEM"));
   systemContextMenuTb->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextUnderIcon);
   systemContextMenuTb->setToolTip("Add/Remove System Context Menu");
   systemContextMenuTb->setMenu(addOrRemoveMenu);

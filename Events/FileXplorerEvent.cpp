@@ -3,8 +3,10 @@
 #include "ArchiveFilesActions.h"
 #include "FileRenameRulerActions.h"
 #include "FileOpActs.h"
+#include "JsonUpdater.h"
 #include "RenameActions.h"
 #include "RightClickMenuActions.h"
+#include "VideoMetaRecordNormalizer.h"
 #include "ViewActions.h"
 #include "ThumbnailActions.h"
 #include "TSFilesMerger.h"
@@ -58,12 +60,9 @@
 #include "ComplexOperation.h"
 #include "CreateFileFolderHelper.h"
 #include "JsonRenameRegex.h"
-#include "RateActions.h"
-#include "RateHelper.h"
 #include "RelatedHelper.h"
 #include "TagsHelper.h"
 #include "JsonHelper.h"
-#include "RecycleCfmDlg.h"
 #include "RowHeightRegistry.h"
 
 #include "ImageTool.h"
@@ -191,12 +190,60 @@ bool FileXplorerEvent::on_createJsonFromNfoXmlFile() {
   }
   QStringList fileFullPaths = FsmSelectedItems();
   if (fileFullPaths.isEmpty()) {
-    LOG_INFO_NP("Skip nothing selected", "selected some nfo file(s) first");
+    LOG_INFO_NP("Skipped", "No items selected; please select NFO XML files first");
     return true;
   }
   const int succeedCnt = NfoXmlHelper::GenerateJsonsFromNfoXMLs(fileFullPaths);
-  LOG_OE_P(succeedCnt >= 0, "Create json", "%d json file generated from %d selected", succeedCnt, fileFullPaths.size());
+  LOG_OE_P(succeedCnt >= 0, "Generate JSON from NFO XML",
+           "Generated %d JSON file(s) out of %d selected NFO XML(s)",
+           succeedCnt, fileFullPaths.size());
   return succeedCnt > 0;
+}
+
+bool FileXplorerEvent::on_normalizeVideoMetaRecordFile() {
+  if (!__CanNewItem()) {
+    return false;
+  }
+  QStringList fileFullPaths = FsmSelectedItems();
+  // 修复逻辑：必须恰好选中1个，且该文件后缀是txt
+  if (fileFullPaths.size() != 1 || !fileFullPaths.front().endsWith(".txt", Qt::CaseInsensitive)) {
+    LOG_INFO_NP("Skipped", "Requires exactly one .txt metadata record file to be selected");
+    return true;
+  }
+  const QString rawFileFullPath{fileFullPaths.front()};
+
+  VideoMetaRecordNormalizer vmrn;
+  bool bReadOk{false};
+  const QString rawContentLF = FileTool::StringTextReader(rawFileFullPath, &bReadOk);
+  const std::pair<int, QByteArray> pr = vmrn.NormalizeAFile(rawContentLF.toUtf8());
+  if (pr.first != 0) {
+    LOG_ERR_P("Normalize video meta record file", "failed count: %d", pr.first);
+    return false;
+  }
+  const QString outputFullPath = VideoMetaRecordNormalizer::GetNormlizedFileFullPath(rawFileFullPath);
+  if (!FileTool::ByteArrayBinaryWriter(outputFullPath, pr.second)) {
+    LOG_ERR_NP("Write file failed", outputFullPath);
+    return false;
+  }
+
+  LOG_OK_P("Normalize succeed", "from: %s\n->\n%s", qPrintable(rawFileFullPath), qPrintable(outputFullPath));
+  return true;
+}
+
+bool FileXplorerEvent::on_mergeTextFileContentIntoJsonDetailField() {
+  if (!__CanNewItem()) {
+    return false;
+  }
+  QStringList fileFullPaths = FsmSelectedItems();
+  if (fileFullPaths.isEmpty()) {
+    LOG_INFO_NP("Skipped", "No items selected; please select txt files first");
+    return true;
+  }
+  int jsonUpdatedCnt = JsonUpdater::MergeTextFileContentIntoJsonDetailField(fileFullPaths);
+  LOG_OE_P(jsonUpdatedCnt >= 0, "Merge text contents into json",
+           "%d JSON file(s) detail filed updated in %d selected file(s)",
+           jsonUpdatedCnt, fileFullPaths.size());
+  return jsonUpdatedCnt >= 0;
 }
 
 bool FileXplorerEvent::on_CreateVideoStoryBoard(int dimensionX, int dimensionY, int widthPx, bool skipIfExist) {
@@ -354,40 +401,6 @@ bool FileXplorerEvent::on_verifyFileByPar2() {
   return bSucceed2VryInfo.first;
 }
 
-bool FileXplorerEvent::onRateMovie(int newRate) const {
-  const QStringList& paths = _contentPane->getFileFullPaths(SelectionUsage::RELATED_JSON_ONLY); // based on json
-  if (paths.isEmpty()) {
-    LOG_INFO_NP("[Skip] No selection", "Select some items first");
-    return false; // selection some row first
-  }
-  const int succeedCnt{RateHelper::SetFilesRate(paths, newRate)};
-  LOG_OE_P(succeedCnt > 0, "Rated", "%d movie(s) have been rate to %d", succeedCnt, newRate);
-  return succeedCnt > 0;
-}
-
-bool FileXplorerEvent::onRateMoviesRecursively(bool bOverrideForce) const {
-  const QString rootPath{_contentPane->getRootPath()};
-  return RateActions::onRateMoviesRecursively(rootPath, bOverrideForce, _contentPane) > 0;
-}
-
-bool FileXplorerEvent::onAdjustRateMovie(int delta) const {
-  const QStringList& paths = _contentPane->getFileFullPaths(SelectionUsage::RELATED_JSON_ONLY); // based on json
-  if (paths.isEmpty()) {
-    LOG_INFO_NP("[Skip] No selection", "Select some items first");
-    return false;
-  }
-
-  const int succeedCnt{RateHelper::AdjustFilesRate(paths, delta)};
-
-  LOG_OE_P(succeedCnt > 0, "Rated", "%d movie(s) have been adjust[%d]", succeedCnt, delta);
-  return succeedCnt > 0;
-}
-
-bool FileXplorerEvent::onAdjustRateMoviesRecursively(int delta) const {
-  const QString rootPath{_contentPane->getRootPath()};
-  return RateHelper::AdjustFileRateRecursively(rootPath, delta) > 0;
-}
-
 int FileXplorerEvent::onAddRemoveTags(const QString& tags, bool bCheckOrUncheck) {
   if (_contentPane->GetVt() == ViewTypeTool::ViewType::JSON) {
     return _contentPane->m_jsonTableView->onAddRemoveTags(tags, bCheckOrUncheck);
@@ -535,7 +548,10 @@ void FileXplorerEvent::subscribe() {
     connect(fileOpInst.BATCH_NEW_FILES, &QAction::triggered, this, [this]() { FileXplorerEvent::on_BatchNewFilesOrFolders(false); });
     connect(fileOpInst.BATCH_NEW_FOLDERS, &QAction::triggered, this, [this]() { FileXplorerEvent::on_BatchNewFilesOrFolders(true); });
     connect(fileOpInst.NEW_DVD_INFO, &QAction::triggered, this, &FileXplorerEvent::on_CreateDvdInfoRecursively);
-    connect(fileOpInst.NEW_JSON_FROM_NFO, &QAction::triggered, this, &FileXplorerEvent::on_createJsonFromNfoXmlFile);
+
+    connect(fileOpInst.m_createJsonFromNfoXmlAct, &QAction::triggered, this, &FileXplorerEvent::on_createJsonFromNfoXmlFile);
+    connect(fileOpInst.m_normalizeVideoMetaRecordFileAct, &QAction::triggered, this, &FileXplorerEvent::on_normalizeVideoMetaRecordFile);
+    connect(fileOpInst.m_mergeTextFileContentIntoJsonDetailFieldAct, &QAction::triggered, this, &FileXplorerEvent::on_mergeTextFileContentIntoJsonDetailField);
 
     connect(fileOpInst._REVEAL_IN_EXPLORER, &QAction::triggered, this, &FileXplorerEvent::on_revealInExplorer);
     connect(fileOpInst._OPEN_IN_TERMINAL, &QAction::triggered, this, &FileXplorerEvent::on_OpenInTerminal);
@@ -661,14 +677,6 @@ void FileXplorerEvent::subscribe() {
     connect(viewInst._HAR_VIEW, &QAction::triggered, this, &FileXplorerEvent::on_HarView);
     connect(viewInst._SYS_VIDEO_PLAYERS, &QAction::triggered, this, &FileXplorerEvent::on_PlayVideo);
     connect(viewInst._ROW_HEIGHT, &QAction::triggered, this, &FileXplorerEvent::on_RowHeightChanged);
-  }
-
-  {
-    auto& rateInst = RateActions::GetInst(RateActions::RateRequestFrom::FILE_XPLORER);
-    connect(&rateInst, &RateActions::RateMovieReq, this, &FileXplorerEvent::onRateMovie);
-    connect(&rateInst, &RateActions::RateMovieRecursivelyReq, this, &FileXplorerEvent::onRateMoviesRecursively);
-    connect(&rateInst, &RateActions::AdjustRateMovieReq, this, &FileXplorerEvent::onAdjustRateMovie);
-    connect(&rateInst, &RateActions::AdjustRateMovieRecursivelyReq, this, &FileXplorerEvent::onAdjustRateMoviesRecursively);
   }
 
   connect(&TagsHelper::GetInst(), &TagsHelper::reqAddRmvTags, this, &FileXplorerEvent::onAddRemoveTags);

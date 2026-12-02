@@ -216,7 +216,7 @@
 <context>
     <name>CastDBActions</name>
     <message>
-        <location filename="../../Actions/CastDBActions.cpp" line="+19"/>
+        <location filename="../../Actions/CastDBActions.cpp" line="+20"/>
         <source>Insert a row</source>
         <translation>插入一行</translation>
     </message>
@@ -301,7 +301,7 @@
         <translation>写入所有变更到pson</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+15"/>
         <source>Insert</source>
         <translation>插入</translation>
     </message>
@@ -763,37 +763,52 @@
         <translation>复制全记录</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>New Folder</source>
         <translation>新建文件夹</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>New Text</source>
         <translation>新建文本文档</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>New Json</source>
         <translation>新建json文件</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>New Files</source>
         <translation>新建批量文件</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+8"/>
         <source>New Folders</source>
         <translation>新建批量文件夹</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+8"/>
         <source>New DVD Info</source>
         <translation>新建DVD元数据</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+9"/>
+        <source>Nfo Xml to Json</source>
+        <translation>Nfo转Json</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Meta Records Normalizer</source>
+        <translation>元信息记录整理</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Merge Text into JSON Detail</source>
+        <translation>纯文本融入Json文件Detail值</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Move to</source>
         <translation>移动到</translation>
     </message>
@@ -803,7 +818,12 @@
         <translation>复制到</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+8"/>
+        <source>Restart watcher</source>
+        <translation>重启监控</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Recycle</source>
         <translation>回收</translation>
     </message>
@@ -863,7 +883,7 @@
         <translation>解除占用文件</translation>
     </message>
     <message>
-        <location line="+325"/>
+        <location line="+281"/>
         <source>Query</source>
         <translation>询问</translation>
     </message>
@@ -878,17 +898,12 @@
         <translation>拉平</translation>
     </message>
     <message>
-        <location line="-311"/>
+        <location line="-267"/>
         <source>Undo</source>
         <translation>重做</translation>
     </message>
     <message>
-        <location line="-35"/>
-        <source>New Json from Nfo</source>
-        <translation>根据Nfo生成Json</translation>
-    </message>
-    <message>
-        <location line="+26"/>
+        <location line="-9"/>
         <source>Show recycle confirmation</source>
         <translation>回收前确认</translation>
     </message>
@@ -1554,7 +1569,7 @@
         <translation>审计</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+13"/>
         <source>Export to EFU</source>
         <translation>导出到EFU</translation>
     </message>
@@ -1756,7 +1771,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>NavigationToolBar</name>
     <message>
-        <location filename="../../Component/Navigation/NavigationToolBar.cpp" line="+22"/>
+        <location filename="../../Component/Navigation/NavigationToolBar.cpp" line="+23"/>
         <source>Expand sidebar</source>
         <translation>展开侧边栏</translation>
     </message>
@@ -2440,7 +2455,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>SceneListView</name>
     <message>
-        <location filename="../../View/SceneListView.cpp" line="+45"/>
+        <location filename="../../View/SceneListView.cpp" line="+41"/>
         <source>Play this folder</source>
         <translation>播放此文件夹</translation>
     </message>
@@ -2448,22 +2463,12 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>ScenePageControl</name>
     <message>
-        <location filename="../../Component/ScenePageControl.cpp" line="+30"/>
+        <location filename="../../Component/ScenePageControl.cpp" line="+63"/>
         <source>First Page</source>
         <translation>首页</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Previous Page</source>
-        <translation>前一页</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Next Page</source>
-        <translation>后一页</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>Last Page</source>
         <translation>尾页</translation>
     </message>

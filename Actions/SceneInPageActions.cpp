@@ -181,7 +181,7 @@ QWidget* SceneInPageActions::GetOrderToolBar(QWidget* parent) {
                                                             IMAGE_SIZE::TABS_ICON_IN_MENU_16,                 //
                                                             parent);
   CHECK_NULLPTR_RETURN_NULLPTR(parent);
-  orderToolButton->SetCaption(QIcon{":img/SORTING_FILE_FOLDER"}, tr("Sort Role"));
+  orderToolButton->SetCaption(QIcon{":/TopSideToolBar/SORTING_FILE_FOLDER"}, tr("Sort Role"));
 
   auto* orderTB = new (std::nothrow) QToolBar{"Scene Order", parent};
   CHECK_NULLPTR_RETURN_NULLPTR(orderTB);

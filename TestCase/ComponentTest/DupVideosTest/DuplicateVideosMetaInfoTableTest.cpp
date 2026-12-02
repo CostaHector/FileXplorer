@@ -124,7 +124,9 @@ private slots:
     };
 
     DuplicateVideosMetaInfoTable dupTv;
-    QCOMPARE(dupTv.onScanAPath(__FILE__), false); // scan a file, skip
+    QCOMPARE(dupTv.onScanAPath(__FILE__), false); // scan a file skip
+    QCOMPARE(dupTv.onScanARecordFile(__FILE__), false); // scan a not text file skip
+
     QCOMPARE(dupTv.onScanAPath(VID_DUR_GETTER_SAMPLE_PATH), true);
     QCOMPARE(dupTv.m_aiMediaTblModel->rowCount(), 1);
 

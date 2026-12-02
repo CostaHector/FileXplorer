@@ -249,6 +249,7 @@ bool SceneListView::onClickEvent(const QModelIndex& current) {
 }
 
 void SceneListView::initExclusivePreferenceSetting() {
+  CustomListView::m_defaultEditTrigger = EditTrigger::EditKeyPressed;
   CustomListView::m_defaultFlowLeft2Right = true;
   CustomListView::m_defaultViewModeIcon = true;
   CustomListView::m_defaultWrapping = true;
@@ -262,7 +263,7 @@ void SceneListView::mousePressEvent(QMouseEvent* event) {
     const QRect imageRect{mAlignDelegate->GetRatingAreaRect(visualRect(proIndex))};
     emit sceneGridClicked(proIndex, imageRect, pos);
   }
-  QListView::mousePressEvent(event);
+  CustomListView::mousePressEvent(event);
 }
 
 void SceneListView::keyPressEvent(QKeyEvent* e) {

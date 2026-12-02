@@ -18,7 +18,7 @@
 #include <mockcpp/MockObjectHelper.h>
 USING_MOCKCPP_NS
 
-    class RightVideoDuplicatesDetailsTest : public PlainTestSuite {
+    class DuplicateVideoDetailsTableTest : public PlainTestSuite {
   Q_OBJECT
 public:
   TDir tDir;
@@ -155,5 +155,5 @@ private slots:
   }
 };
 
-#include "RightVideoDuplicatesDetailsTest.moc"
-REGISTER_TEST(RightVideoDuplicatesDetailsTest, false)
+#include "DuplicateVideoDetailsTableTest.moc"
+REGISTER_TEST(DuplicateVideoDetailsTableTest, false)

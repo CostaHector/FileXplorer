@@ -9,9 +9,11 @@
 QList<QAction*> GetRightClickMenuActions(QWidget* parent) {
   CHECK_NULLPTR_RETURN_INT(parent, {});
 
+  auto& fileInstOp = FileOpActs::GetInst();
+
   QList<QAction*> actions;
   actions.push_back(ViewActions::GetInst()._SYS_VIDEO_PLAYERS);
-  actions += FileOpActs::GetInst().OPEN_AG->actions();
+  actions += fileInstOp.OPEN_AG->actions();
   actions.push_back(NewSeperatorAction(parent));
 
   {
@@ -23,23 +25,30 @@ QList<QAction*> GetRightClickMenuActions(QWidget* parent) {
   {
     QMenu* newMenu = new QMenu("New", parent);
     newMenu->setIcon(QIcon(":img/NEW_FILE_FOLDER_PATH"));
-    newMenu->addActions(FileOpActs::GetInst().NEW->actions());
+    newMenu->addActions(fileInstOp.m_newFileActs);
     actions.push_back(newMenu->menuAction());
   }
   {
     QMenu* copyPathMenu = new QMenu("Copy Path", parent);
     copyPathMenu->setIcon(QIcon(":img/COPY_FULL_PATH"));
-    copyPathMenu->addActions(FileOpActs::GetInst().COPY_PATH_AG->actions());
+    copyPathMenu->addActions(fileInstOp.COPY_PATH_AG->actions());
     actions.push_back(copyPathMenu->menuAction());
+  }
+  {
+    QMenu* newMenu = new QMenu("Convert", parent);
+    newMenu->setIcon(QIcon(":/TopSideToolBar/FILE_CONVERTER"));
+    newMenu->addActions(fileInstOp.m_convertFileActs);
+    actions.push_back(newMenu->menuAction());
   }
   actions.push_back(NewSeperatorAction(parent));
 
-  actions += FileOpActs::GetInst().CUT_COPY_PASTE->actions();
-  actions += FileOpActs::GetInst().MOVE_COPY_TO->actions();
-  actions += FileOpActs::GetInst().FOLDER_MERGE->actions();
+
+  actions += fileInstOp.CUT_COPY_PASTE->actions();
+  actions += fileInstOp.MOVE_COPY_TO->actions();
+  actions += fileInstOp.FOLDER_MERGE->actions();
   actions.push_back(NewSeperatorAction(parent));
 
-  actions += FileOpActs::GetInst().GetDeleteItemsActions();
+  actions += fileInstOp.GetDeleteItemsActions();
   actions.push_back(NewSeperatorAction(parent));
 
   actions.push_back(g_AchiveFilesActions().ARCHIVE_PREVIEW);

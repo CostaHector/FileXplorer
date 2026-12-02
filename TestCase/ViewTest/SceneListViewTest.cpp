@@ -392,9 +392,9 @@ private slots:
       QCOMPARE(machine.mRateData, (RateData{secondIndex, RatingState::SELECTED_SHOW, rateHenryCavill, rateHenryCavill}));
       checkNameAndRate("Chris Evans", rateChrisEvans, "Henry Cavill", rateHenryCavill);
 
-      // click same in rate when show <=> ClickSameOneRateBarWhenShow
+      // click same in rate when show <=> ClickSameOneRateBarWhenShow Henry索引 新值写入model和json, 旧值刷新为新值
       sceneView.mousePressEvent(&in1Event);  // in the middle
-      QCOMPARE(machine.mRateData, (RateData{secondIndex, RatingState::SELECTED_SHOW, rateHenryCavill, 10}));
+      QCOMPARE(machine.mRateData, (RateData{secondIndex, RatingState::SELECTED_SHOW, 10, 10}));
       checkNameAndRate("Chris Evans", rateChrisEvans, "Henry Cavill", 10);
       // check json, check scn now
       checkJsonScnRate(rateChrisEvans, 10);
@@ -429,9 +429,9 @@ private slots:
       QCOMPARE(machine.mRateData, (RateData{firstIndex, RatingState::SELECTED_SHOW, rateChrisEvans, rateChrisEvans}));
       checkNameAndRate("Chris Evans", rateChrisEvans, "Henry Cavill", 10);
 
-      // ClickSameOneRateBarWhenShow
+      // ClickSameOneRateBarWhenShow Chris索引, 新值写入model和json, 旧值刷新为新值
       sceneView.mousePressEvent(&in0Event);
-      QCOMPARE(machine.mRateData, (RateData{firstIndex, RatingState::SELECTED_SHOW, rateChrisEvans, 1}));
+      QCOMPARE(machine.mRateData, (RateData{firstIndex, RatingState::SELECTED_SHOW, 1, 1}));
       checkNameAndRate("Chris Evans", 1, "Henry Cavill", 10);
 
       // ClickSameOneNotRateBarWhenShow

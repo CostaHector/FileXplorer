@@ -37,7 +37,10 @@ private:
 
   bool on_BatchNewFilesOrFolders(bool isFolder = false);
   bool on_CreateDvdInfoRecursively();
+
   bool on_createJsonFromNfoXmlFile();
+  bool on_normalizeVideoMetaRecordFile();
+  bool on_mergeTextFileContentIntoJsonDetailField();
 
   bool on_CreateVideoStoryBoard(int dimensionX, int dimensionY, int widthPx, bool skipIfExist = true);
   bool on_CreateThumbnailForAPath(bool skipIfExist);
@@ -50,10 +53,6 @@ private:
   bool on_createFilePar2Automatic();
   bool on_verifyFileByPar2();
 
-  bool onRateMovie(int newRate) const;
-  bool onRateMoviesRecursively(bool bOverrideForce) const;
-  bool onAdjustRateMovie(int delta) const;
-  bool onAdjustRateMoviesRecursively(int delta) const;
   int onAddRemoveTags(const QString& tags, bool bCheckOrUncheck);
 
   QStringList FsmSelectedItems() const;

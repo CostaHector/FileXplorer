@@ -3,14 +3,13 @@
 #include "NotificatorMacro.h"
 #include "PublicCheckMacro.h"
 #include "FileTool.h"
+#include "AddableMenu.h"
 #include "Configuration.h"
 
-#include <QItemSelectionModel>
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QSortFilterProxyModel>
 #include <QDragEnterEvent>
-#include <QLineEdit>
 #include <QMimeData>
 #include <QUrl>
 
@@ -27,9 +26,13 @@ DuplicateVideosMetaInfoTable::DuplicateVideosMetaInfoTable(QWidget* parent) : Cu
   CHECK_NULLPTR_RETURN_VOID(m_ScanAPath);
   m_ScanAPath->setToolTip("Scan videos from a directory and populate the table with their information");
 
+  m_ScanARecordFile = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/META_INFO_RECORD_NORMALIZER"), "Scan a file", this};
+  CHECK_NULLPTR_RETURN_VOID(m_ScanAPath);
+  m_ScanARecordFile->setToolTip("Scan videos from a record file and populate the table with their information");
+
   m_AuditTheseTables = new (std::nothrow) QAction{QIcon{":img/AUDIT_AI_MEDIA_DUP"}, "Audit", this};
   CHECK_NULLPTR_RETURN_VOID(m_AuditTheseTables);
-  m_AuditTheseTables->setToolTip("Validate table records and update if corresponding files are missing");
+  m_AuditTheseTables->setToolTip("Validate table records and delete it if corresponding files are missing");
 
   m_DropTheseTables = new (std::nothrow) QAction{QIcon{":img/DROP_TABLE"}, "Drop Tables", this};
   CHECK_NULLPTR_RETURN_VOID(m_DropTheseTables);
@@ -44,15 +47,20 @@ DuplicateVideosMetaInfoTable::DuplicateVideosMetaInfoTable(QWidget* parent) : Cu
   m_OpenDatabase->setToolTip(QString("<b>%1 (%2)</b><br/>Open SQLite database files (*.db)<br/>Requires DB Browser for SQLite to be installed and set as the default application")
                                 .arg(m_OpenDatabase->text(), m_OpenDatabase->shortcut().toString()));
 
-  QList<QAction*> exclusiveActs{
-      m_AnalyseTheseTables, m_ScanAPath,       m_ForceReloadTables,
-      m_AuditTheseTables,   m_DropTheseTables, m_ClearAnalysisList,
+  QList<QAction*> exclusiveActs {
+      m_AnalyseTheseTables, m_ClearAnalysisList,
+      NewSeperatorAction(this),
+      m_ScanAPath,       m_ScanARecordFile,
+      NewSeperatorAction(this),
+      m_ForceReloadTables, m_AuditTheseTables,
+      NewSeperatorAction(this),
+      m_DropTheseTables,
   };
   PushFrontExclusiveActions(exclusiveActs);
 
   m_aiMediaTblModel = new (std::nothrow) DuplicateVideosMetaInfoModel{this};
   CHECK_NULLPTR_RETURN_VOID(m_aiMediaTblModel);
-  m_sortProxy = new (std::nothrow) QSortFilterProxyModel;
+  m_sortProxy = new (std::nothrow) QSortFilterProxyModel{this};
   CHECK_NULLPTR_RETURN_VOID(m_sortProxy);
   m_sortProxy->setSourceModel(m_aiMediaTblModel);
   setModel(m_sortProxy);
@@ -106,16 +114,19 @@ int DuplicateVideosMetaInfoTable::startAnalyzeNewTables(const QStringList& table
   return mVideosListNeedAnalyse.size();
 }
 
-bool DuplicateVideosMetaInfoTable::onScanAPath(const QString& specifiedPath) {
-  QString loadFromPath;
-  if (specifiedPath.isEmpty()) {  // ask user to select
-    const QString& defaultOpenDir = Configuration().value("DUPLICATE_VIDEOS_SELECT_FROM", ".").toString();
+bool DuplicateVideosMetaInfoTable::onScanAPath(const QString& specifiedFolder) {
+  QString loadFromPath{specifiedFolder};
+  if (loadFromPath.isEmpty()) {  // ask user to select
+    const QString defaultOpenDir = Configuration().value("DUPLICATE_VIDEOS_SELECT_FROM", ".").toString();
     loadFromPath = QFileDialog::getExistingDirectory(this, "Learn From", defaultOpenDir);
-  } else {  // from input directly
-    loadFromPath = specifiedPath;
+  }
+
+  if (loadFromPath.isEmpty()) {
+    LOG_INFO_NP("Skip", "User cancel scan a path");
+    return false;
   }
   QFileInfo loadFromFi(loadFromPath);
-  const QString& absPath = loadFromFi.absoluteFilePath();
+  const QString absPath = loadFromFi.absoluteFilePath();
   if (!loadFromFi.isDir()) {
     LOG_WARN_P("[Abort] ScanAPath", "Not a folder: %s", qPrintable(absPath));
     return false;
@@ -124,7 +135,32 @@ bool DuplicateVideosMetaInfoTable::onScanAPath(const QString& specifiedPath) {
   const bool scanRet = mDupVidMngr.ScanALocation(absPath);
   mDupVidMngr.FillHashFieldIfSizeConflict(absPath);
   LoadAiMediaTableNames();
-  LOG_OE_P(scanRet, "Scan path", "path: %s", qPrintable(absPath));
+  LOG_OE_P(scanRet, "ScanAPath", "path: %s", qPrintable(absPath));
+  return scanRet;
+}
+
+bool DuplicateVideosMetaInfoTable::onScanARecordFile(const QString& specifiedFilePath) {
+  QString recordFilePath{specifiedFilePath};
+  if (recordFilePath.isEmpty()) {
+    const QString defaultOpenDir = Configuration().value("DUPLICATE_VIDEOS_SELECT_FROM", ".").toString();
+    recordFilePath = QFileDialog::getOpenFileName(this, "Select a record txt file", defaultOpenDir, "Plain Text Files (*.txt)");
+  }
+  if (recordFilePath.isEmpty()) {
+    LOG_INFO_NP("Skip", "User cancel scan a record file");
+    return false;
+  }
+
+  QFileInfo loadFromFi(recordFilePath);
+  const QString absPath = loadFromFi.absoluteFilePath();
+  if (!loadFromFi.isFile() || !absPath.endsWith(".txt", Qt::CaseInsensitive)) {
+    LOG_WARN_P("[Abort] ScanARecordFile", "Not an exist txt file: %s", qPrintable(absPath));
+    return false;
+  }
+  Configuration().setValue("DUPLICATE_VIDEOS_SELECT_FROM", loadFromFi.absolutePath());
+  const QString tableName = GetTableName(absPath);
+  const bool scanRet = mDupVidMngr.ScanARecordFile(tableName, FileTool::StringTextReader(absPath));
+  LoadAiMediaTableNames();
+  LOG_OE_P(scanRet, "ScanARecordFile", "path: %s", qPrintable(absPath));
   return scanRet;
 }
 
@@ -162,7 +198,11 @@ void DuplicateVideosMetaInfoTable::dropEvent(QDropEvent* event) {
   const auto& urlsLst = pMimedata->urls();
   foreach (const QUrl& url, urlsLst) {
     const QString specifiedPath = url.toLocalFile();
-    onScanAPath(specifiedPath);
+    if (QFileInfo{specifiedPath}.isDir()) {
+      onScanAPath(specifiedPath);
+    } else {
+      onScanARecordFile(specifiedPath);
+    }
   }
   event->accept();
 }
@@ -180,6 +220,8 @@ void DuplicateVideosMetaInfoTable::subscribe() {
   connect(m_AnalyseTheseTables, &QAction::triggered, this, &DuplicateVideosMetaInfoTable::onAnalyzeTheseSelectedTables);
   connect(m_ClearAnalysisList, &QAction::triggered, this, &DuplicateVideosMetaInfoTable::onClearAnalyzeList);
   connect(m_ScanAPath, &QAction::triggered, this, [this]() { onScanAPath(); });
+  connect(m_ScanARecordFile, &QAction::triggered, this, [this]() { onScanARecordFile(); });
+
   connect(m_DropTheseTables, &QAction::triggered, this, &DuplicateVideosMetaInfoTable::onDropSelectedTables);
   connect(m_AuditTheseTables, &QAction::triggered, this, &DuplicateVideosMetaInfoTable::onAuditSelectedTables);
   connect(m_ForceReloadTables, &QAction::triggered, this, &DuplicateVideosMetaInfoTable::onForceReloadTables);

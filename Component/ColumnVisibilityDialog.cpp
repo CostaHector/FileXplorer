@@ -24,11 +24,11 @@ ColumnVisibilityDialog::ColumnVisibilityDialog(const QStringList& headers, const
     return;
   }
 
-  mSelectAll = new (std::nothrow) QAction{QIcon(":img/SELECT_ALL"), "All", this};
+  mSelectAll = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/SELECT_ALL"), "All", this};
   CHECK_NULLPTR_RETURN_VOID(mSelectAll);
-  mDeselectAll = new (std::nothrow) QAction{QIcon(":img/SELECT_NONE"), "None", this};
+  mDeselectAll = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/SELECT_NONE"), "None", this};
   CHECK_NULLPTR_RETURN_VOID(mDeselectAll);
-  mInvertSelect = new (std::nothrow) QAction{QIcon(":img/SELECT_INVERT"), "Invert", this};
+  mInvertSelect = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/SELECT_INVERT"), "Invert", this};
   CHECK_NULLPTR_RETURN_VOID(mInvertSelect);
   mRevertChange = new (std::nothrow) QAction{QIcon(":img/REVERT"), "Revert", this};
   CHECK_NULLPTR_RETURN_VOID(mRevertChange);
@@ -43,7 +43,7 @@ ColumnVisibilityDialog::ColumnVisibilityDialog(const QStringList& headers, const
   mSelectToolButton = new (std::nothrow) QToolButton{this};
   CHECK_NULLPTR_RETURN_VOID(mSelectToolButton)
   mSelectToolButton->setText("Quick Multi-Selection");
-  mSelectToolButton->setIcon(QIcon(":img/QUICK_MULTI_SELECT"));
+  mSelectToolButton->setIcon(QIcon(":/TopSideToolBar/QUICK_MULTI_SELECT"));
   mSelectToolButton->setMenu(mSelectMenu);
   mSelectToolButton->setPopupMode(QToolButton::ToolButtonPopupMode::InstantPopup);
   mSelectToolButton->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextBesideIcon);
@@ -72,7 +72,7 @@ ColumnVisibilityDialog::ColumnVisibilityDialog(const QStringList& headers, const
   connect(mInvertSelect, &QAction::triggered, this, &ColumnVisibilityDialog::toggleAllCheckboxes);
   connect(mRevertChange, &QAction::triggered, this, [this, initSwitches]() { revertCheckboxes(initSwitches); });
 
-  setWindowIcon(QIcon(":img/COLUMN_VISIBILITY"));
+  setWindowIcon(QIcon(":/TopSideToolBar/COLUMN_VISIBILITY"));
   setWindowTitle(QString{"Column Visibility[%1]"}.arg(name));
 }
 

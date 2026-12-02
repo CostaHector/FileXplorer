@@ -1,23 +1,23 @@
 #include "JsonPr.h"
 #include "PathTool.h"
-#include "PublicCheckMacro.h"
 #include "CastManager.h"
 #include "StudiosManager.h"
 #include "NameTool.h"
 #include "JsonHelper.h"
 #include "FileTool.h"
 #include "PublicVariable.h"
-#include <QFile>
-#include <QDir>
-#include <QJsonObject>
-#include <QJsonArray>
-#include <QJsonDocument>
 #include "DataFormatter.h"
 #include "VideoDurationGetter.h"
 #include "DvdFileInfo.h"
 #include "MD5Calculator.h"
 #include "JsonParser.h"
-#include "JsonUpdater.h"
+#include "Logger.h"
+
+#include <QFile>
+#include <QDir>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QJsonDocument>
 
 JsonPr JsonPr::fromJsonFile(const QString& jsonAbsFile) {
   QString prepath;
@@ -40,10 +40,6 @@ JsonPr::JsonPr(const QString& filePrePath, const QString& fileName, const QJsonO
 #undef JSON_KEY_ITEM
       jsonFileName{fileName} {  //
   m_Detail.replace("<br/>", "\n");
-
-  const QString& jsonFileBaseName = PathTool::GetBaseName(jsonFileName);
-  QString txtAbsPath = PathTool::Path2Join(m_Prepath, jsonFileBaseName+".txt");
-  JsonUpdater::MergeTextContentsIntoDetailAndRecycleTxt(txtAbsPath, m_Detail);
 }
 
 bool JsonPr::operator==(const JsonPr& rhs) const {

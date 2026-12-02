@@ -16,6 +16,7 @@ class DupVidsManager : public DbManager {
   static const QString INSERT_DUP_VID_TEMPLATE;
   int ScanLocations(const QStringList& paths);
   bool ScanALocation(const QString& path);
+  bool ScanARecordFile(const QString& tableName, const QString& metaInfoContentLF);
 
   int DropTables(const QStringList& delTables);
   int AuditTables(const QStringList& atTables);
