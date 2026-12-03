@@ -101,7 +101,7 @@ std::pair<bool, DuplicateVideoMetaInfo::DVInfo> VideoMetaRecordNormalizer::Parse
   line.replace("\\", "/");
   QStringList segList = line.split('\t', Qt::KeepEmptyParts);
   const int segCnt{segList.size()};
-  if (segCnt == 0) {
+  if (line.isEmpty() || segCnt == 0) {
     return {false, {}};
   }
 

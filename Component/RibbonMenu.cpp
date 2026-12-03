@@ -142,6 +142,7 @@ QToolBar* RibbonMenu::LeafFile() const {
   leafFileWid->addAction(fileLeafInst._PWD_BOOK);
   leafFileWid->addAction(fileLeafInst._PWD_BOOK_SERVER);
   leafFileWid->addAction(fileLeafInst._CPU_MEMORY_USAGE_MONITOR);
+  leafFileWid->addAction(fileLeafInst._DISK_INFO_TREND_VIEWER);
   leafFileWid->addWidget(logToolButton);
   leafFileWid->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextUnderIcon);
   return leafFileWid;

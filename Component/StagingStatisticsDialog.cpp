@@ -3,10 +3,13 @@
 #include "SizeTool.h"
 #include "StyleSheet.h"
 
-#include <QtCharts>
 #include <QtCharts/QChart>
+#include <QtCharts/QChartView>
 #include <QtCharts/QPieSeries>
 #include <QtCharts/QPieSlice>
+#include <QtCharts/QLegend>
+#include <QtCharts/QLegendMarker>
+#include <QtCharts/QPieLegendMarker>
 
 #include <QTextBrowser>
 #include <QVBoxLayout>
@@ -21,7 +24,7 @@ StagingStatisticsDialog::StagingStatisticsDialog(QMap<QString, QStringList>&& ti
   chart->legend()->setAlignment(Qt::AlignRight);
   chart->legend()->setLabelColor(Qt::black);
   chart->legend()->setMarkerShape(QtCharts::QLegend::MarkerShapeRectangle);
-  chart->setTheme(QChart::ChartThemeLight);
+  chart->setTheme(QtCharts::QChart::ChartThemeLight);
 
   auto* series = new QtCharts::QPieSeries();
   for (auto it = m_title2Items.constBegin(); it != m_title2Items.constEnd(); ++it) {
@@ -43,7 +46,7 @@ StagingStatisticsDialog::StagingStatisticsDialog(QMap<QString, QStringList>&& ti
   connect(series, &QtCharts::QPieSeries::clicked, this, &StagingStatisticsDialog::onSliceClicked);
   connect(series, &QtCharts::QPieSeries::hovered, this, &StagingStatisticsDialog::onSliceHoverd);
 
-  const QList<QLegendMarker*> markers = chart->legend()->markers();
+  const QList<QtCharts::QLegendMarker*> markers = chart->legend()->markers();
   for (QtCharts::QLegendMarker* marker : markers) {
     auto* pieMarker = qobject_cast<QtCharts::QPieLegendMarker*>(marker);
     if (pieMarker != nullptr) {
