@@ -522,6 +522,24 @@
     </message>
 </context>
 <context>
+    <name>DiskInfoTrendViewer</name>
+    <message>
+        <location filename="../../Component/DiskInfoTrendViewer.cpp" line="+23"/>
+        <source>Rescan</source>
+        <translation>重新扫描</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Serial Number:</source>
+        <translation>硬盘序列号:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>SMART Attribute:</source>
+        <translation>测量指标:</translation>
+    </message>
+</context>
+<context>
     <name>DoubleRowHeader</name>
     <message>
         <location filename="../../Component/HeaderView/DoubleRowHeader.cpp" line="+9"/>
@@ -716,6 +734,11 @@
     </message>
     <message>
         <location line="+5"/>
+        <source>DiskInfo Trend Viewer</source>
+        <translation>硬盘健康趋势</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Add</source>
         <translation>增加右键快捷方式</translation>
     </message>

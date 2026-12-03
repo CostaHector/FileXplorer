@@ -1,11 +1,18 @@
 #include "ResourceMonitorPanel.h"
-#include "PublicCheckMacro.h"
 #include "NotificatorMacro.h"
 #include "SystemPath.h"
 #include "ResourceMonitor.h"
-#include "FileLeafAction.h"
-#include "FileTool.h"
 #include "StyleSheet.h"
+#include "FileTool.h"
+
+#include <QFileDialog>
+#include <QToolTip>
+#include <QTextStream>
+
+#include <QtCharts/QChart>
+#include <QtCharts/QChartView>
+#include <QtCharts/QValueAxis>
+#include <QtCharts/QLineSeries>
 
 QByteArray UsageReport::toByteArray() const {
   QByteArray content;
@@ -45,44 +52,44 @@ ResourceMonitorPanel::ResourceMonitorPanel(QWidget* parent)
   }
 
   {
-    cpuSeries = new QLineSeries();
+    cpuSeries = new QtCharts::QLineSeries();
     cpuSeries->setName("cpu");
     cpuSeries->setPen(QPen(Qt::GlobalColor::blue, 2));
     cpuSeries->setPointsVisible(true);
-    cpuAxisX = new QValueAxis();
+    cpuAxisX = new QtCharts::QValueAxis();
     cpuAxisX->setTitleText("Time (second)");
     cpuAxisX->setRange(-WINDOW_SIZE, 0);
-    cpuAxisY = new QValueAxis();
+    cpuAxisY = new QtCharts::QValueAxis();
     cpuAxisY->setTitleText("Cpu(%)");
     cpuAxisY->setRange(cpuYmin, cpuYmax);
-    mCpuChart = new (std::nothrow) QChart(nullptr);
+    mCpuChart = new (std::nothrow) QtCharts::QChart(nullptr);
     mCpuChart->setTitle("CPU");
     mCpuChart->addAxis(cpuAxisX, Qt::AlignBottom);
     mCpuChart->addAxis(cpuAxisY, Qt::AlignRight);
     mCpuChart->addSeries(cpuSeries);
     cpuSeries->attachAxis(cpuAxisX);
     cpuSeries->attachAxis(cpuAxisY);
-    mCpuChartView = new QChartView(mCpuChart);
+    mCpuChartView = new QtCharts::QChartView(mCpuChart);
     mCpuChartView->setRenderHint(QPainter::Antialiasing);
 
-    memorySeries = new QLineSeries();
+    memorySeries = new QtCharts::QLineSeries();
     memorySeries->setName("memory");
     memorySeries->setPen(QPen(Qt::GlobalColor::red, 2));
     memorySeries->setPointsVisible(true);
-    memoryAxisX = new QValueAxis();
+    memoryAxisX = new QtCharts::QValueAxis();
     memoryAxisX->setTitleText("Time (second)");
     memoryAxisX->setRange(-WINDOW_SIZE, 0);
-    memoryAxisY = new QValueAxis();
+    memoryAxisY = new QtCharts::QValueAxis();
     memoryAxisY->setTitleText("Memory(kB)");
     memoryAxisY->setRange(memoryYmin, memoryYmax);
-    mMemoryChart = new (std::nothrow) QChart(nullptr);
+    mMemoryChart = new (std::nothrow) QtCharts::QChart(nullptr);
     mMemoryChart->setTitle("Memory");
     mMemoryChart->addAxis(memoryAxisX, Qt::AlignBottom);
     mMemoryChart->addAxis(memoryAxisY, Qt::AlignRight);
     mMemoryChart->addSeries(memorySeries);
     memorySeries->attachAxis(memoryAxisX);
     memorySeries->attachAxis(memoryAxisY);
-    mMemoryChartView = new QChartView(mMemoryChart);
+    mMemoryChartView = new QtCharts::QChartView(mMemoryChart);
     mMemoryChartView->setRenderHint(QPainter::Antialiasing);
   }
 
@@ -113,14 +120,14 @@ void ResourceMonitorPanel::showEvent(QShowEvent* event) {
 void ResourceMonitorPanel::Subscribe() {
   connect(&mTimer, &QTimer::timeout, this, &ResourceMonitorPanel::onTimeout);
   connect(mInterval, &QSlider::valueChanged, this, &ResourceMonitorPanel::onSamplePeriodChanged);
-  connect(mCpuSwitch, &QCheckBox::toggled, mCpuChartView, &QChartView::setVisible);
-  connect(mMemorySwitch, &QCheckBox::toggled, mMemoryChartView, &QChartView::setVisible);
+  connect(mCpuSwitch, &QCheckBox::toggled, mCpuChartView, &QtCharts::QChartView::setVisible);
+  connect(mMemorySwitch, &QCheckBox::toggled, mMemoryChartView, &QtCharts::QChartView::setVisible);
   connect(mExportBtn, &QPushButton::clicked, this, &ResourceMonitorPanel::onExportUsageToLocalFile);
-  connect(cpuSeries, &QLineSeries::hovered, this, [this](const QPointF& point, bool bShow) {
+  connect(cpuSeries, &QtCharts::QLineSeries::hovered, this, [this](const QPointF& point, bool bShow) {
     QString tooltip = QString::asprintf("Time: %d s\nCpu: %.2f %%", (int) point.x(), point.y());
     QToolTip::showText(QCursor::pos(), tooltip, mCpuChartView);
   });
-  connect(memorySeries, &QLineSeries::hovered, this, [this](const QPointF& point, bool bShow) {
+  connect(memorySeries, &QtCharts::QLineSeries::hovered, this, [this](const QPointF& point, bool bShow) {
     QString tooltip = QString::asprintf("Time: %d s\nMemory: %d kB", (int) point.x(), (int) point.y());
     QToolTip::showText(QCursor::pos(), tooltip, mMemoryChartView);
   });

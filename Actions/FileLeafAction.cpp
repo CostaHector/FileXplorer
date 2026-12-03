@@ -44,6 +44,9 @@ FileLeafActions::FileLeafActions(QObject* parent) : QObject(parent) {
   _CPU_MEMORY_USAGE_MONITOR->setCheckable(true);
   _CPU_MEMORY_USAGE_MONITOR->setChecked(false);
 
+  _DISK_INFO_TREND_VIEWER = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/DISK_INFO_TREND_VIEWER"), tr("DiskInfo Trend Viewer"), this};
+  CHECK_NULLPTR_RETURN_VOID(_DISK_INFO_TREND_VIEWER);
+
   _ADD_THIS_PROGRAM_TO_SYSTEM_CONTEXT_MENU = new (std::nothrow) QAction{QIcon(":/TopSideToolBar/CONTEXT_MENU_ADD_THIS_PROGRAM"), tr("Add"), this};
   CHECK_NULLPTR_RETURN_VOID(_ADD_THIS_PROGRAM_TO_SYSTEM_CONTEXT_MENU);
   _ADD_THIS_PROGRAM_TO_SYSTEM_CONTEXT_MENU->setToolTip("Add this program to system context menu");

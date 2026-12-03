@@ -82,6 +82,7 @@ private:
   void on_SelectInvert();
 
   bool on_HarView();
+  int on_ShowDiskInfoTrendViewer();
 
   bool on_PlayVideo() const;
 

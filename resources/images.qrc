@@ -339,6 +339,7 @@
         <file alias="CONTEXT_MENU_ADD_THIS_PROGRAM">TopSideToolBarIcons/CONTEXT_MENU_ADD_THIS_PROGRAM.svg</file>
         <file alias="CONTEXT_MENU_RMV_THIS_PROGRAM">TopSideToolBarIcons/CONTEXT_MENU_RMV_THIS_PROGRAM.svg</file>
         <file alias="USAGE_MONITOR">TopSideToolBarIcons/USAGE_MONITOR.svg</file>
+        <file alias="DISK_INFO_TREND_VIEWER">TopSideToolBarIcons/DISK_INFO_TREND_VIEWER.svg</file>
         <file alias="FILE_CONVERTER">TopSideToolBarIcons/FILE_CONVERTER.svg</file>
         <file alias="NFO_XML_FILE">TopSideToolBarIcons/NFO_XML_FILE.svg</file>
         <file alias="META_INFO_RECORD_NORMALIZER">TopSideToolBarIcons/META_INFO_RECORD_NORMALIZER.svg</file>

@@ -1,6 +1,7 @@
 ﻿#include "FileXplorerEvent.h"
 
 #include "ArchiveFilesActions.h"
+#include "DiskInfoTrendViewer.h"
 #include "FileRenameRulerActions.h"
 #include "FileOpActs.h"
 #include "JsonUpdater.h"
@@ -8,6 +9,7 @@
 #include "RightClickMenuActions.h"
 #include "VideoMetaRecordNormalizer.h"
 #include "ViewActions.h"
+#include "FileLeafAction.h"
 #include "ThumbnailActions.h"
 #include "TSFilesMerger.h"
 #include "ScenesListModel.h"
@@ -612,6 +614,11 @@ void FileXplorerEvent::subscribe() {
   }
 
   {
+    auto& inst = FileLeafActions::GetInst();
+    connect(inst._DISK_INFO_TREND_VIEWER, &QAction::triggered, this, &FileXplorerEvent::on_ShowDiskInfoTrendViewer);
+  }
+
+  {
     auto& rulerInst = g_NameRulerActions();
     connect(rulerInst._NAME_RULER, &QAction::triggered, this, &FileXplorerEvent::on_NameStandardize);
   }
@@ -1056,6 +1063,25 @@ bool FileXplorerEvent::on_HarView() {
   harMgr->OpenHar(fileAbsPath);
   harMgr->show();
   return true;
+}
+
+int FileXplorerEvent::on_ShowDiskInfoTrendViewer() {
+  const auto vt = _contentPane->GetVt();
+  if (!ViewTypeTool::isFSView(vt)) {
+    LOG_WARN_NP("[Abort] Current View type not support show DiskInfoTrendViewer", ViewTypeTool::c_str(vt));
+    return -2;
+  }
+  const QString workPath = _fileSysModel->rootPath();
+  if (PathTool::isPathAtShallowDepth(workPath)) {
+    LOG_ERR_P("Update aborted",
+              "Path [%s] is too close to root directory. "
+              "System files may get read out at this level.",
+              qPrintable(workPath));
+    return -1;
+  }
+  DiskInfoTrendViewer dlg;
+  dlg.ScanTxtUnderAFolder(workPath);
+  return dlg.exec();
 }
 
 bool FileXplorerEvent::on_PlayVideo() const {

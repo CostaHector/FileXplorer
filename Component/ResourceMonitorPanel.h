@@ -5,14 +5,17 @@
 #include <QSlider>
 #include <QLabel>
 #include <QPushButton>
+#include <QCheckBox>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
-
-#include <QtCharts>
-#include <QChart>
-#include <QValueAxis>
-#include <QLineSeries>
 #include <QTimer>
+
+namespace QtCharts {
+class QChart;
+class QChartView;
+class QValueAxis;
+class QLineSeries;
+}
 
 struct UsageReport {
   QString timePoint;
@@ -56,13 +59,13 @@ private:
   QCheckBox* mCpuSwitch{nullptr}, *mMemorySwitch{nullptr};
   QHBoxLayout* mControlsLayout{nullptr};
 
-  QLineSeries *cpuSeries{nullptr}, *memorySeries{nullptr};
-  QValueAxis *memoryAxisX{nullptr}, *memoryAxisY{nullptr};
-  QValueAxis *cpuAxisX{nullptr}, *cpuAxisY{nullptr};
+  QtCharts::QLineSeries *cpuSeries{nullptr}, *memorySeries{nullptr};
+  QtCharts::QValueAxis *memoryAxisX{nullptr}, *memoryAxisY{nullptr};
+  QtCharts::QValueAxis *cpuAxisX{nullptr}, *cpuAxisY{nullptr};
   double memoryYmin{0}, memoryYmax{200*1024}; // [0, 200MB]
   float cpuYmin{0}, cpuYmax{20}; // [0, 20%]
-  QChart* mCpuChart{nullptr}, *mMemoryChart{nullptr};
-  QChartView *mCpuChartView{nullptr}, *mMemoryChartView{nullptr};
+  QtCharts::QChart* mCpuChart{nullptr}, *mMemoryChart{nullptr};
+  QtCharts::QChartView *mCpuChartView{nullptr}, *mMemoryChartView{nullptr};
   QHBoxLayout* mChartsLayout{nullptr};
   QVBoxLayout* mLayout{nullptr};
   int WINDOW_SIZE = 60; // unit: second

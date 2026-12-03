@@ -7,7 +7,6 @@
 
 class QTextBrowser;
 namespace QtCharts{
-class QChart;
 class QPieSlice;
 class QLegendMarker;
 }

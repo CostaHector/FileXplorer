@@ -8,6 +8,9 @@
 #include "SystemPath.h"
 #include "FileTool.h"
 
+#include <QtCharts/QChartView>
+#include <QFileDialog>
+
 #include <mockcpp/mokc.h>
 #include <mockcpp/GlobalMockObject.h>
 #include <mockcpp/MockObject.h>
