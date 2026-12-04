@@ -71,10 +71,11 @@
 #include "ShadowRenamer.h"
 #include "ShadowRenamerActions.h"
 #include "StagingStatisticsDialog.h"
+#include "SystemPath.h"
+
 
 #include <QApplication>
 #include <QInputDialog>
-#include <QTextStream>
 #include <QMessageBox>
 #include <QProcess>
 #include <QUrl>
@@ -1079,7 +1080,8 @@ int FileXplorerEvent::on_ShowDiskInfoTrendViewer() {
               qPrintable(workPath));
     return -1;
   }
-  DiskInfoTrendViewer dlg;
+  const QString fileFullPath = SystemPath::SERIAL_NUMBER_TO_MOUNT_POINT_FOLDER_NAME_TABLE();
+  DiskInfoTrendViewer dlg{QFileInfo{fileFullPath}.isFile() ? FileTool::StringTextReader(fileFullPath) : ""};
   dlg.ScanTxtUnderAFolder(workPath);
   return dlg.exec();
 }

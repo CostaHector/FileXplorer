@@ -48,6 +48,11 @@ inline const QString& PRODUCTION_STUDIOS_DATABASE() {
   return path;
 }
 
+inline const QString& SERIAL_NUMBER_TO_MOUNT_POINT_FOLDER_NAME_TABLE() {
+  static const QString path = RoamingPath() + "/SerialNumber2MountPointFolderNameTable.txt";
+  return path;
+}
+
 inline const QString& GetLogFileAbsPath() {
   static QString logFilePath = SystemPath::LocalPath() + "/logs_info.log";
   return logFilePath;
