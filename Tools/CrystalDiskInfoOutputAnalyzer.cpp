@@ -16,7 +16,7 @@ const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_smartPatternHDD{R"(^(?
 const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_smartPatternSSD{R"(^(?<id>[0-9A-Fa-f]+)\s+)"
                                                                           R"((?<raw_hex>[0-9A-Fa-f]{12})\s+)"
                                                                           R"((?<attr_name>.+)$)"};
-const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_datePat{R"(^\s*Date\s*:\s*(\d{4}/\d{2}/\d{2}\s+\d{2}:\d{2}:\d{2}))"};
+const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_datePat{R"(^\s*Date\s*:\s*(\d{4}/\d{2}/\d{2}\s+\d{1,2}:\d{1,2}:\d{1,2}))"};
 const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_diskStartPat{R"(^\s*\(\d+\)\s+.+)"};
 const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_smartHeaderPat{R"(^\s*-- S\.M\.A\.R\.T\. --------------------------------------------------------------)"};
 
@@ -178,7 +178,7 @@ Time2DiskInfoMapValue CrystalDiskInfoOutputAnalyzer::AnalyzeAFileContents(const 
     const QRegularExpressionMatch m_date = s_datePat.match(line);
     if (m_date.hasMatch()) {
       QString dtStr = m_date.captured(1);
-      QDateTime dt = QDateTime::fromString(dtStr, "yyyy/MM/dd HH:mm:ss");
+      QDateTime dt = QDateTime::fromString(dtStr, "yyyy/MM/dd H:m:s");
       // dt.setTimeSpec(Qt::LocalTime); // 考虑跨时区统一到+0区
       timestamp = dt.toMSecsSinceEpoch(); // 毫秒秒级别
       break;
@@ -231,7 +231,7 @@ Time2DiskInfoMapValue CrystalDiskInfoOutputAnalyzer::AnalyzeAFileContents(const 
 
     // 解析 SMART 区块
     SmartAttribute2Values smartMap = AnalyzeSmartSection(smartText);
-    smartMap["Health Status"] = SmartMeasurement{0xFF, healthStatusValue, 100, 100, healthStatusValue};
+    smartMap["Health Status"] = SmartMeasurement{0xFF, healthStatusValue, healthStatusValue, 80, healthStatusValue};
     ret[serialNumber] = smartMap;
   }
 

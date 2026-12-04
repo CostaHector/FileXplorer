@@ -83,7 +83,7 @@ d,MD
 
       SmartAttribute2Values bAttrs;
       bAttrs["CommonAttr"] = makeMeas(11, 21, 31, 1001);
-      bAttrs["Health Status"] = makeMeas(100, 100, 100, 100);
+      bAttrs["Health Status"] = makeMeas(100, 100, 80, 100);
       snap0["b"] = bAttrs;
 
       SmartAttribute2Values cAttrs;
@@ -105,7 +105,7 @@ d,MD
 
       SmartAttribute2Values bAttrs;
       bAttrs["CommonAttr"] = makeMeas(15, 25, 35, 1005);
-      bAttrs["Health Status"] = makeMeas(92, 100, 100, 92);
+      bAttrs["Health Status"] = makeMeas(92, 92, 80, 92);
       snap1["b"] = bAttrs;
 
       SmartAttribute2Values cAttrs;
@@ -184,11 +184,12 @@ d,MD
       // 当前序列号b, Health Status, 属性
       // X 轴：t0、t1 自动加边距，起止不等
       QVERIFY(viewer.m_axisX->min() < viewer.m_axisX->max());
-      // 左 Y: 92 ~ 100 右 Y: 92 ~ 100
+      // makeMeas(100, 100, 80, 100); makeMeas(92, 92, 80, 92);
+      // 左 Y: 80 ~ 100 右 Y: 92 ~ 100
       QVERIFY(viewer.m_axisLeftY->min() < viewer.m_axisLeftY->max());
       QVERIFY(viewer.m_axisRightY->min() < viewer.m_axisRightY->max());
-      QVERIFY(qAbs(viewer.m_axisLeftY->min() - (92 - (100-92)*0.05)) < 1e-6);
-      QVERIFY(qAbs(viewer.m_axisLeftY->max() - (100 + (100-92)*0.05)) < 1e-6);
+      QVERIFY(qAbs(viewer.m_axisLeftY->min() - (80 - (100-80)*0.05)) < 1e-6);
+      QVERIFY(qAbs(viewer.m_axisLeftY->max() - (100 + (100-80)*0.05)) < 1e-6);
       QVERIFY(qAbs(viewer.m_axisRightY->min() - (92 - (100-92)*0.05)) < 1e-6);
       QVERIFY(qAbs(viewer.m_axisRightY->max() - (100 + (100-92)*0.05)) < 1e-6);
     }

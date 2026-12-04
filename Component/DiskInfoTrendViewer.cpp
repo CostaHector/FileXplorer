@@ -223,12 +223,12 @@ void DiskInfoTrendViewer::subscribe() {
       if (series->isVisible()) {
         // 原本可见
         series->setVisible(false);
-        marker->setLabelBrush(QBrush(Qt::black));
+        marker->setLabelBrush(QBrush(Qt::gray));
         marker->setVisible(true);
       } else {
         // 原本不可见
         series->setVisible(true);
-        marker->setLabelBrush(QBrush(Qt::gray));
+        marker->setLabelBrush(QBrush(Qt::black));
       }
     });
   }
@@ -351,15 +351,10 @@ void DiskInfoTrendViewer::drawPlot() {
   m_seriesThreshold->clear();
   m_seriesRaw->clear();
 
-  QList<qint64> tsList;
-  QList<int> curList;
-  QList<int> worstList;
-  QList<int> thrList;
-  QList<qint64> rawList;
-
   QList<qint64> timestampsList = m_analyzer.m_diskInfoTimeVary.keys();
   std::sort(timestampsList.begin(), timestampsList.end());
 
+  qint64 tsXMin{LONG_LONG_MAX}, tsXMax{LONG_LONG_MIN};
   int leftMin{INT_MAX}, leftMax{INT_MIN};
   qint64 rightMin{LONG_LONG_MAX}, rightMax{LONG_LONG_MIN};
 
@@ -376,51 +371,58 @@ void DiskInfoTrendViewer::drawPlot() {
     }
 
     const SmartMeasurement& m = attrIt.value();
-    tsList << ts;
-    curList << m.current;
-    worstList << m.worst;
-    thrList << m.threshold;
-    rawList << m.rawValue;
+    if (ts <= tsXMin) {
+      tsXMin = ts;
+    }
+    if (m.current >= tsXMax) {
+      tsXMax = ts;
+    }
 
+    // ...
+    m_seriesCurrent->append(ts, m.current);
     if (m.current <= leftMin) {
       leftMin = m.current;
     }
-    if (m.worst <= leftMin) {
-      leftMin = m.worst;
-    }
-    if (m.threshold <= leftMin) {
-      leftMin = m.threshold;
-    }
-    if (m.rawValue <= rightMin) {
-      rightMin = m.rawValue;
-    }
-
     if (m.current >= leftMax) {
       leftMax = m.current;
+    }
+    // ...
+    m_seriesWorst->append(ts, m.worst);
+    if (m.worst <= leftMin) {
+      leftMin = m.worst;
     }
     if (m.worst >= leftMax) {
       leftMax = m.worst;
     }
+
+    // ...
+    m_seriesThreshold->append(ts, m.threshold);
+    if (m.threshold <= leftMin) {
+      leftMin = m.threshold;
+    }
     if (m.threshold >= leftMax) {
       leftMax = m.threshold;
+    }
+
+    // ...
+    m_seriesRaw->append(ts, m.rawValue);
+    if (m.rawValue <= rightMin) {
+      rightMin = m.rawValue;
     }
     if (m.rawValue >= rightMax) {
       rightMax = m.rawValue;
     }
   }
 
-  for (int i = 0; i < tsList.size(); ++i) {
-    m_seriesCurrent->append(tsList[i], curList[i]);
-    m_seriesWorst->append(tsList[i], worstList[i]);
-    m_seriesThreshold->append(tsList[i], thrList[i]);
-    m_seriesRaw->append(tsList[i], rawList[i]);
+  if (attrName == "Health Status") {
+    // 健康状态不显示右轴对应的曲线
+    m_seriesRaw->clear();
   }
 
-  if (!tsList.isEmpty()) {
-    const qint64 minTime = tsList.first(), maxTime = tsList.back();
-    const int deltaProtect{maxTime - minTime < 1E-6 ? 1 * 60 * 60 * 1000 : 0};
-    const QDateTime dtStart = QDateTime::fromMSecsSinceEpoch(tsList.first() - deltaProtect); // -1 hour
-    const QDateTime dtEnd = QDateTime::fromMSecsSinceEpoch(tsList.last() + deltaProtect);    // +1 hour
+  if (0 <= tsXMin && tsXMin <= tsXMax) {
+    const int deltaProtect{tsXMax - tsXMin < 1E-6 ? 1 * 60 * 60 * 1000 : 0};
+    const QDateTime dtStart = QDateTime::fromMSecsSinceEpoch(tsXMin - deltaProtect); // -1 hour
+    const QDateTime dtEnd = QDateTime::fromMSecsSinceEpoch(tsXMax + deltaProtect);    // +1 hour
     m_axisX->setRange(dtStart, dtEnd);
 
     static const auto setAxisRange = [](QtCharts::QValueAxis& axis, double min, double max) {

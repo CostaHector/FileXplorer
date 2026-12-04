@@ -83,7 +83,7 @@ ID Cur Wor Thr RawValues(6) Attribute Name
   Power On Hours : 9063 hours
   Power On Count : 41 count
      Temperature : 31 C (87 F)
-   Health Status : Good
+   Health Status : Good (98 %)
         Features : S.M.A.R.T., APM, NCQ, Streaming, GPL
        APM Level : 00FEh [OFF]
        AAM Level : ----
@@ -272,70 +272,24 @@ F2 100 253 __0 0037FC69C2D8 Total Host Reads)"};
 
   void AnalyzeAFileContents_ok() {
     qint64 expectTimeStamp = 1796210860000;        // 毫秒级
-    QString generalInfoBlockZR52JSQW{R"(           Model : ST18000NM000J-2TV103
-        Firmware : SN01
-   Serial Number : ZR52JSQW
-       Disk Size : 18000.2 GB (8.4/137.4/18000.2/18000.2)
-     Buffer Size : Unknown
-     Queue Depth : 32
-    # of Sectors : 35156656128
-   Rotation Rate : 7200 RPM
-       Interface : UASP (Serial ATA)
-   Major Version : ACS-4
-   Minor Version : ----
-   Transfer Mode : SATA/600 | SATA/600
-  Power On Hours : 5844 hours
-  Power On Count : 31 count
-     Temperature : 31 C (87 F)
-   Health Status : Good
-        Features : S.M.A.R.T., NCQ, Streaming, GPL
-       APM Level : ----
-       AAM Level : ----
-    Drive Letter : G:)"};
-    QString generalInfoBlock3FHDSZXT{R"(           Model : WDC  WUH721818ALE6L4
-        Firmware : PCGNW232
-   Serial Number : 3FHDSZXT
-       Disk Size : 18000.2 GB (8.4/137.4/18000.2/18000.2)
-     Buffer Size : Unknown
-     Queue Depth : 32
-    # of Sectors : 35156656128
-   Rotation Rate : 7200 RPM
-       Interface : UASP (Serial ATA)
-   Major Version : ACS-4
-   Minor Version : ACS-4 published, ANSI INCITS 529-2018
-   Transfer Mode : SATA/600 | SATA/600
-  Power On Hours : 9063 hours
-  Power On Count : 41 count
-     Temperature : 31 C (87 F)
-   Health Status : Good
-        Features : S.M.A.R.T., APM, NCQ, Streaming, GPL
-       APM Level : 00FEh [OFF]
-       AAM Level : ----
-    Drive Letter : H:)"};
-
     SerialNumber2Property expectSerial2MeasuresTbl //
         {
          {"ZR52JSQW",
-          CrystalDiskInfo{generalInfoBlockZR52JSQW, SmartAttribute2Values{
-                                                                          {"Read Error Rate", SmartMeasurement{1, 82, 64, 44, 0x000008FD2E90}},
-                                                                          }}},
+          SmartAttribute2Values{
+                                {"Read Error Rate", SmartMeasurement{1, 82, 64, 44, 0x000008FD2E90}},
+                                {"Health Status", SmartMeasurement{0xFF, 100, 100, 80, 100}},
+                                }},
          {"3FHDSZXT",
-          CrystalDiskInfo{generalInfoBlock3FHDSZXT, SmartAttribute2Values{
-                                                    {"Read Error Rate", SmartMeasurement{1, 100, 100, 1, 0x000000000000}},
-                                                    {"Throughput Performance", SmartMeasurement{2, 135, 135, 54, 0x000000000064}},
-                                                    }}},
+          SmartAttribute2Values{
+          {"Read Error Rate", SmartMeasurement{1, 100, 100, 1, 0x000000000000}},
+          {"Throughput Performance", SmartMeasurement{2, 135, 135, 54, 0x000000000064}},
+          {"Health Status", SmartMeasurement{0xFF, 98, 98, 80, 98}},
+          }},
          };
 
     std::pair<int, SerialNumber2Property> expectValue{expectTimeStamp, expectSerial2MeasuresTbl};
 
     std::pair<int, SerialNumber2Property> actualValue = CrystalDiskInfoOutputAnalyzer::AnalyzeAFileContents(s_rawContents_time1);
-
-    for (auto it = actualValue.second.cbegin(); it != actualValue.second.cend(); ++it) {
-      qDebug() << "act general:" << it.value().generalInfoBlock;
-    }
-    for (auto it = expectValue.second.cbegin(); it != expectValue.second.cend(); ++it) {
-      qDebug() << "exp general:"  << it.value().generalInfoBlock;
-    }
 
     QCOMPARE(actualValue, expectValue);
   }
