@@ -4,12 +4,19 @@
 RightClickMenuActions::RightClickMenuActions(QObject* parent)  //
   : QObject{parent}                                          //
 {
-  _SEARCH_IN_NET_EXPLORER = new (std::nothrow) QAction(QIcon(":img/_SEARCH_IN_NET_EXPLORER"), tr("Search in Net Explorer"));
+  _SEARCH_IN_NET_EXPLORER = new (std::nothrow) QAction(QIcon(":/TopSideToolBar/_SEARCH_IN_NET_EXPLORER"), tr("Search in Net Explorer"));
   CHECK_NULLPTR_RETURN_VOID(_SEARCH_IN_NET_EXPLORER)
   _SEARCH_IN_NET_EXPLORER->setShortcut(QKeySequence(Qt::Key::Key_F1));
   _SEARCH_IN_NET_EXPLORER->setShortcutVisibleInContextMenu(true);
   _SEARCH_IN_NET_EXPLORER->setToolTip(
       QString("<b>%1 (%2)</b><br/>Search selected item file name in default net explorer.").arg(_SEARCH_IN_NET_EXPLORER->text(), _SEARCH_IN_NET_EXPLORER->shortcut().toString()));
+
+  _SEARCH_IN_EVERYTHING = new (std::nothrow) QAction(QIcon(":/TopSideToolBar/_SEARCH_IN_EVERYTHING"), tr("Search in Everything"));
+  CHECK_NULLPTR_RETURN_VOID(_SEARCH_IN_EVERYTHING)
+  _SEARCH_IN_EVERYTHING->setShortcut(QKeySequence(Qt::Key::Key_F9));
+  _SEARCH_IN_EVERYTHING->setShortcutVisibleInContextMenu(true);
+  _SEARCH_IN_EVERYTHING->setToolTip(
+      QString("<b>%1 (%2)</b><br/>Search selected item file name in everything.").arg(_SEARCH_IN_EVERYTHING->text(), _SEARCH_IN_EVERYTHING->shortcut().toString()));
 
   _CALC_MD5_ACT = new (std::nothrow) QAction(QIcon(":img/MD5_FILE_IDENTIFIER_PATH"), tr("MD5"));
   CHECK_NULLPTR_RETURN_VOID(_CALC_MD5_ACT)

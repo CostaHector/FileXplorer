@@ -64,12 +64,12 @@ DuplicateVideosFinder::DuplicateVideosFinder(QWidget* parent) : QSplitter{Qt::Or
 
     m_tb->addSeparator();
 
-    m_previousGroup = m_tb->addAction(QIcon{":img/ITERATE_PREVIOUS_FOLDER"}, tr("Previous folder"));
+    m_previousGroup = m_tb->addAction(QIcon{":img/ITERATE_PREVIOUS_FOLDER"}, tr("Previous group"));
     m_previousGroup->setShortcut(QKeySequence{Qt::ControlModifier | Qt::Key_BracketLeft});
     m_previousGroup->setToolTip(QString{"<b>%1 (%2)</b><br/>Go to the previous sibling group."}
                                        .arg(m_previousGroup->text(), m_previousGroup->shortcut().toString()));
 
-    m_nextGroup = m_tb->addAction(QIcon{":img/ITERATE_NEXT_FOLDER"}, tr("Next folder"));
+    m_nextGroup = m_tb->addAction(QIcon{":img/ITERATE_NEXT_FOLDER"}, tr("Next group"));
     m_nextGroup->setShortcut(QKeySequence{Qt::ControlModifier | Qt::Key_BracketRight});
     m_nextGroup->setToolTip(QString{"<b>%1 (%2)</b><br/>Go to the next sibling group."}
                                        .arg(m_nextGroup->text(), m_nextGroup->shortcut().toString()));

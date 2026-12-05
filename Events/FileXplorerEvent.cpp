@@ -437,7 +437,7 @@ QStringList FileXplorerEvent::FsmSelectedItems() const { // for file-systemmodel
   return filePaths;
 }
 
-bool FileXplorerEvent::on_searchKeywordInSystemDefaultExplorer() const {
+bool FileXplorerEvent::on_searchKeywordUsingSystemApp(bool usingEverything) const {
   ViewTypeTool::ViewType vt = _contentPane->GetVt();
   if (!ViewTypeTool::IsChromeSearchAvail(vt)) {
     LOG_WARN_NP("Current View type not support search keyword", ViewTypeTool::c_str(vt));
@@ -450,20 +450,35 @@ bool FileXplorerEvent::on_searchKeywordInSystemDefaultExplorer() const {
   QString fileBaseName = PathTool::GetBaseName(absFilePath);
   QString forSearch = fileBaseName.replace(JSON_RENAME_REGEX::INVALID_GOOGLE_SEARCH_LETTER, " ");
 
-  QString url;
-  if (!forSearch.isEmpty()) {
-    static const QString HTML_URL_TEMPLATE{"https://www.google.com/search?&q=%1&udm=2"};
-    static const QString HTML_URL_TEMPLATE_YANDEX{"https://yandex.ru/images/search?text=%1"};
-    url = HTML_URL_TEMPLATE.arg(forSearch);
+  if (usingEverything) {
+    // C:\Program Files\Everything\Everything.exe -s "forSearch";
+    const QString everythingExePath{R"(C:\Program Files\Everything\Everything.exe)"};
+    if (!QFile::exists(everythingExePath)) {
+      LOG_WARN_NP("Everthing.exe not found", everythingExePath);
+      return false;
+    }
+    QProcess proc;
+    QStringList args;
+    args << "-s" << forSearch;
+    proc.startDetached(everythingExePath, args);
+    return proc.waitForStarted(100);
   } else {
-    url = "https://www.google.com/";
+    // use google by default
+    QString url;
+    if (!forSearch.isEmpty()) {
+      static const QString HTML_URL_TEMPLATE{"https://www.google.com/search?&q=%1&udm=2"};
+      static const QString HTML_URL_TEMPLATE_YANDEX{"https://yandex.ru/images/search?text=%1"};
+      url = HTML_URL_TEMPLATE.arg(forSearch);
+    } else {
+      url = "https://www.google.com/";
+    }
+    if (!QDesktopServices::openUrl(QUrl{url})) {
+      LOG_WARN_NP("[Failed] Cannot open URL in default browser:", url);
+      return false;
+    }
+    LOG_OK_NP("[Ok] opened URL in default browser:", url);
   }
 
-  if (!QDesktopServices::openUrl(QUrl{url})) {
-    LOG_WARN_NP("[Failed] Cannot open URL in default browser:", url);
-    return false;
-  }
-  LOG_OK_NP("[Ok] opened URL in default browser:", url);
   return true;
 }
 
@@ -626,7 +641,8 @@ void FileXplorerEvent::subscribe() {
 
   {
     auto& rightClickMenuInst = g_rightClickActions();
-    connect(rightClickMenuInst._SEARCH_IN_NET_EXPLORER, &QAction::triggered, this, &FileXplorerEvent::on_searchKeywordInSystemDefaultExplorer);
+    connect(rightClickMenuInst._SEARCH_IN_NET_EXPLORER, &QAction::triggered, this, [this](){ on_searchKeywordUsingSystemApp(false); });
+    connect(rightClickMenuInst._SEARCH_IN_EVERYTHING, &QAction::triggered, this, [this](){ on_searchKeywordUsingSystemApp(true); });
     connect(rightClickMenuInst._CALC_MD5_ACT, &QAction::triggered, this, &FileXplorerEvent::on_calcMD5);
     connect(rightClickMenuInst._PROPERTIES, &QAction::triggered, this, &FileXplorerEvent::on_properties);
     connect(rightClickMenuInst._FORCE_REFRESH_FILESYSTEMMODEL, &QAction::triggered, this, &FileXplorerEvent::on_forceRefreshFileSystemModel);

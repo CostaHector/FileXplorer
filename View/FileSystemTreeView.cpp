@@ -49,7 +49,6 @@ void FileSystemTreeView::subscribe() {
 
   addActions(FileOpActs::GetInst().SELECTION_RIBBONS->actions());
   addActions(FileOpActs::GetInst().GetDeleteItemsActions());
-  addAction(g_rightClickActions()._SEARCH_IN_NET_EXPLORER);
 }
 
 void FileSystemTreeView::initExclusivePreferenceSetting() {

@@ -1,13 +1,10 @@
 #include "DuplicateVideoDetailsTable.h"
-#include "FileOperatorPub.h"
 #include "PublicCheckMacro.h"
 #include "FileTool.h"
 #include "NotificatorMacro.h"
-#include "UndoRedo.h"
 #include "PathTool.h"
 #include "FileBatchOps.h"
 #include "RenameWidget_Replace.h"
-#include "FileOpActs.h"
 #include <QFile>
 
 DuplicateVideoDetailsTable::DuplicateVideoDetailsTable(QWidget* parent) //

@@ -88,6 +88,7 @@ QToolBar* RibbonMenu::GetMenuRibbonCornerWid(QWidget* attached) {
   }
   menuRibbonCornerWid->addSeparator();
   menuRibbonCornerWid->addAction(g_rightClickActions()._SEARCH_IN_NET_EXPLORER);
+  menuRibbonCornerWid->addAction(g_rightClickActions()._SEARCH_IN_EVERYTHING);
   menuRibbonCornerWid->addSeparator();
   menuRibbonCornerWid->addSeparator();
   menuRibbonCornerWid->addAction(g_LogActions()._LOG_FILE);
