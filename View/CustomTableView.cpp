@@ -276,6 +276,10 @@ QModelIndexList CustomTableView::selectedRowsSource() const {
   return ViewSelectionHelper::selectedRowsSourceCore(*this);
 }
 
+QModelIndex CustomTableView::currentIndexSource() const {
+  return ViewSelectionHelper::currentIndexSourceCore(*this);
+}
+
 QList<int> CustomTableView::selectedRowsSourceInt() const {
   const QModelIndexList& indexes{selectedRowsSource()};
 

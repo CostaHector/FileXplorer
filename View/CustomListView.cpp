@@ -213,3 +213,7 @@ void CustomListView::mousePressEvent(QMouseEvent* event) {
 QModelIndexList CustomListView::selectedRowsSource() const {
   return ViewSelectionHelper::selectedRowsSourceCore(*this);
 }
+
+QModelIndex CustomListView::currentIndexSource() const {
+  return ViewSelectionHelper::currentIndexSourceCore(*this);
+}

@@ -7,6 +7,7 @@
 #include "JsonUpdater.h"
 #include "RenameActions.h"
 #include "RightClickMenuActions.h"
+#include "SystemAppHelper.h"
 #include "VideoMetaRecordNormalizer.h"
 #include "ViewActions.h"
 #include "FileLeafAction.h"
@@ -45,7 +46,6 @@
 #include "CopyStringListToClipboard.h"
 #include "LowResImgsRemover.h"
 #include "FilesNameBatchStandardizer.h"
-#include "PlayVideo.h"
 #include "ViewTypeTool.h"
 #include "VideoStoryboard.h"
 
@@ -77,10 +77,6 @@
 #include <QApplication>
 #include <QInputDialog>
 #include <QMessageBox>
-#include <QProcess>
-#include <QUrl>
-#include <QDesktopServices>
-#include <QFontDialog>
 
 using namespace ViewTypeTool;
 
@@ -449,37 +445,7 @@ bool FileXplorerEvent::on_searchKeywordUsingSystemApp(bool usingEverything) cons
   m_clipboard->setText(imgFileAbsPathGuess, QClipboard::Mode::Clipboard);
   QString fileBaseName = PathTool::GetBaseName(absFilePath);
   QString forSearch = fileBaseName.replace(JSON_RENAME_REGEX::INVALID_GOOGLE_SEARCH_LETTER, " ");
-
-  if (usingEverything) {
-    // C:\Program Files\Everything\Everything.exe -s "forSearch";
-    const QString everythingExePath{R"(C:\Program Files\Everything\Everything.exe)"};
-    if (!QFile::exists(everythingExePath)) {
-      LOG_WARN_NP("Everthing.exe not found", everythingExePath);
-      return false;
-    }
-    QProcess proc;
-    QStringList args;
-    args << "-s" << forSearch;
-    proc.startDetached(everythingExePath, args);
-    return proc.waitForStarted(100);
-  } else {
-    // use google by default
-    QString url;
-    if (!forSearch.isEmpty()) {
-      static const QString HTML_URL_TEMPLATE{"https://www.google.com/search?&q=%1&udm=2"};
-      static const QString HTML_URL_TEMPLATE_YANDEX{"https://yandex.ru/images/search?text=%1"};
-      url = HTML_URL_TEMPLATE.arg(forSearch);
-    } else {
-      url = "https://www.google.com/";
-    }
-    if (!QDesktopServices::openUrl(QUrl{url})) {
-      LOG_WARN_NP("[Failed] Cannot open URL in default browser:", url);
-      return false;
-    }
-    LOG_OK_NP("[Ok] opened URL in default browser:", url);
-  }
-
-  return true;
+  return SystemAppHelper::SearchKeyword(forSearch, usingEverything);
 }
 
 bool FileXplorerEvent::on_calcMD5() const {
@@ -832,18 +798,7 @@ bool FileXplorerEvent::on_OpenInTerminal() const {
     LOG_D("path[%s] not exist", qPrintable(path));
     return false;
   }
-#ifdef _WIN32
-  LOG_W("WINDOWS not support now");
-  return false;
-#else
-  const QString pth = QDir::toNativeSeparators(path);
-  QProcess process;
-  QStringList args;
-  process.setProgram("gnome-terminal");
-  args << QString("--working-directory=%1").arg(pth);
-  process.setArguments(args);
-  return process.startDetached(); // Start the process in detached mode instead of start
-#endif
+  return SystemAppHelper::OpenPathInTerminal(path);
 }
 
 bool FileXplorerEvent::on_forceRefreshFileSystemModel() {
@@ -1118,7 +1073,7 @@ bool FileXplorerEvent::on_PlayVideo() const {
     LOG_INFO_P("[Abort] Play", "playPath[%s]", qPrintable(playPath));
     return true;
   }
-  if (!on_ShiftEnterPlayVideo(playPath)) {
+  if (!SystemAppHelper::onShiftEnterPlayVideo(playPath)) {
     LOG_INFO_NP("[Failed] Play", playPath);
     return false;
   }

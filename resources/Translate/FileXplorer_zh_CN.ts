@@ -607,9 +607,27 @@
     </message>
 </context>
 <context>
+    <name>DuplicateVideoDetailsTable</name>
+    <message>
+        <location filename="../../Component/DupVideos/DuplicateVideoDetailsTable.cpp" line="+25"/>
+        <source>Search in Everything</source>
+        <translation>在Everything中搜索</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Recycle</source>
+        <translation>回收</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rename Replace</source>
+        <translation>重命名替换</translation>
+    </message>
+</context>
+<context>
     <name>DuplicateVideosFinder</name>
     <message>
-        <location filename="../../Component/DupVideos/DuplicateVideosFinder.cpp" line="+67"/>
+        <location filename="../../Component/DupVideos/DuplicateVideosFinder.cpp" line="+55"/>
         <source>Previous group</source>
         <translation>上一个组</translation>
     </message>

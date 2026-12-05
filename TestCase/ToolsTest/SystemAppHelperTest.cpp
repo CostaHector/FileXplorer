@@ -1,9 +1,8 @@
 #include <QtTest/QtTest>
 #include "PlainTestSuite.h"
-#include "FileTool.h"
-#include "FileToolMock.h"
-#include "PlayVideo.h"
+#include "SystemAppHelper.h"
 #include "TDir.h"
+
 #include <QDesktopServices>
 
 #include <mockcpp/mokc.h>
@@ -12,7 +11,9 @@
 #include <mockcpp/MockObjectHelper.h>
 USING_MOCKCPP_NS
 
-class PlayVideoTest : public PlainTestSuite {
+using namespace SystemAppHelper;
+
+class SystemAppHelperTest : public PlainTestSuite {
   Q_OBJECT
  public:
   TDir tDir;
@@ -37,29 +38,29 @@ class PlayVideoTest : public PlainTestSuite {
     // 测试不存在的路径
     QString nonExistPath = tDir.itemPath("nonexist.mp4");
     QVERIFY(!QFile::exists(nonExistPath));
-    QVERIFY(!on_ShiftEnterPlayVideo(nonExistPath));
+    QVERIFY(!onShiftEnterPlayVideo(nonExistPath));
   }
 
   void test_PlayExistingFile() {
     // 测试存在的文件
     QString filePath = tDir.itemPath("videos.mp4");
     QVERIFY(QFile::exists(filePath));
-    QVERIFY(on_ShiftEnterPlayVideo(filePath));
+    QVERIFY(onShiftEnterPlayVideo(filePath));
   }
 
   void test_PlayDirectory() {
     // 测试目录
     QString dirPath = tDir.itemPath("subdir");
     QVERIFY(QFile::exists(dirPath));
-    QVERIFY(on_ShiftEnterPlayVideo(dirPath));
+    QVERIFY(onShiftEnterPlayVideo(dirPath));
   }
 
   void test_PlayADir() {
     // 测试PlayADir函数，在测试宏下直接返回true
     QString dirPath = tDir.itemPath("subdir");
-    QVERIFY(PlayADir(dirPath));
+    QVERIFY(on_PlayADir(dirPath));
   }
 };
 
-#include "PlayVideoTest.moc"
-REGISTER_TEST(PlayVideoTest, false)
+#include "SystemAppHelperTest.moc"
+REGISTER_TEST(SystemAppHelperTest, false)

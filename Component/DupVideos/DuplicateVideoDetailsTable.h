@@ -27,6 +27,11 @@ public slots:
   void subscribe();
   bool on_Rename(AdvanceRenamer& renameWid);
   bool on_RecycleSelection();
+  bool on_SearchInEverything();
+
+  QAction* m_seachInEverything{nullptr};
+  QAction* m_recycleSelections{nullptr};
+  QAction* m_renameSelectionsReplace{nullptr};
 
   DuplicateVideoDetailsModel* m_detailsModel{nullptr};
   QSortFilterProxyModel* m_rightSortProxy{nullptr};
