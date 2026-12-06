@@ -195,14 +195,14 @@ void AdvanceRenamer::Subscribe() {
     SetApplyResult(onApply(false));
     QDialog::accept();
   });
-  connect(m_buttonBox->button(QDialogButtonBox::StandardButton::Help), &QPushButton::toggled, this, [this](const bool checked) {
+  connect(m_buttonBox->button(QDialogButtonBox::StandardButton::Help), &QPushButton::toggled, this, [this](const bool bShowCmd) {
     if (m_commandsPreview == nullptr) {
       m_commandsPreview = new (std::nothrow) CommandsPreview{"COMMANDS_PREVIEW", this};
       CHECK_NULLPTR_RETURN_VOID(m_commandsPreview);
       m_mainLayout->insertWidget(m_mainLayout->count() - 1, m_commandsPreview);
     }
-    m_commandsPreview->setVisible(checked);
-    if (checked) {
+    m_commandsPreview->setHidden(!bShowCmd);
+    if (bShowCmd) {
       onApply(true);
     }
   });
@@ -226,7 +226,7 @@ bool AdvanceRenamer::onApply(const bool isOnlyHelp) {
   }
   // rename files first, than its folders;
   using namespace FileOperatorType;
-  const BATCH_COMMAND_LIST_TYPE& renameCmds(renameHelper.getRenameCommands());
+  const BATCH_COMMAND_LIST_TYPE renameCmds(renameHelper.getRenameCommands());
   if (isOnlyHelp) {
     QString cmds;
     for (const ACMD& cmd : renameCmds) {
