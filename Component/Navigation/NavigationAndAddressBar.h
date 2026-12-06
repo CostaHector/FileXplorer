@@ -36,8 +36,8 @@ public:
   bool onSearchTextReturnPressed();
 
   void onGetFocus() {
-    mFsSearchLE->setFocus();
-    mFsSearchLE->selectAll();
+    m_fsSearchComboBox->setFocus();
+    m_fsSearchComboBox->lineEdit()->selectAll();
   }
 
   AddressELineEdit* m_addressLine{nullptr};
@@ -45,7 +45,6 @@ public:
   PathUndoRedoer m_pathRD;
   FolderNxtAndLastIterator mFolderNxtLstIt;
   TypeFilterButton* m_fsFilterBtn{nullptr};
-  QLineEdit* mFsSearchLE{nullptr};
 
 private:
   bool onIteratorToAnotherFolderCore(bool isNext);
@@ -53,6 +52,8 @@ private:
   T_IntoNewPath m_IntoNewPath{nullptr};
   T_on_searchTextChanged m_on_searchTextChanged{nullptr};
   T_on_searchEnterKey m_on_searchEnterKey{nullptr};
+
+  QComboBox* m_fsSearchComboBox{nullptr};
 
   bool onToggleMovieWall(bool bLauchServer);
   MovieWallServer* mMovieWallServer{nullptr};

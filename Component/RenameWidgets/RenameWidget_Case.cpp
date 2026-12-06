@@ -32,13 +32,7 @@ CaseOperationType EffectiveCaseOperation(const QAction* pCaseAct) {
 }
 }
 
-QStringList RenameWidget_Case::RenameCore(const QStringList& replaceeList) {
-  if (m_lowerCaseFileExtension->isChecked()) {
-    m_nExtTE->setPlainText(NameTool::Lower(m_nExtTE->toPlainText()));
-  } else {
-    setNewDotExts(mExts);
-  }
-
+QStringList RenameWidget_Case::RenameCore(const QStringList& replaceeList) const {
   QStringList ans;
   ans.reserve(replaceeList.size());
   const QAction* pCaseAct = m_nameCaseAg->checkedAction();
@@ -64,6 +58,20 @@ QStringList RenameWidget_Case::RenameCore(const QStringList& replaceeList) {
       return replaceeList;
   }
   return ans;
+}
+
+const QStringList& RenameWidget_Case::RenameCoreSuffix(const QStringList& replaceeList) const {
+  if (!m_lowerCaseFileExtension->isChecked()) {
+    return replaceeList;
+  }
+  if (!m_lowerCasedExts.isEmpty()) {
+    return m_lowerCasedExts;
+  }
+  m_lowerCasedExts.reserve(mExts.size());
+  for (const QString& dotExt: mExts) {
+    m_lowerCasedExts.push_back(NameTool::Lower(dotExt));
+  }
+  return m_lowerCasedExts;
 }
 
 void RenameWidget_Case::InitExtraCommonVariable() {

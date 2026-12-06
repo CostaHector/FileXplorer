@@ -1,4 +1,5 @@
 ﻿#include "DupVidsManager.h"
+#include "MountHelper.h"
 #include "PublicVariable.h"
 #include "MD5Calculator.h"
 #include "VideoDurationGetter.h"
@@ -82,7 +83,7 @@ bool DupVidsManager::ScanALocation(const QString& path) {
     LOG_D("location[%s] is not a path", qPrintable(path));
     return false;
   }
-  const QString& tableName = GetTableName(path);
+  const QString tableName = MountHelper::toTableName(path);
   if (!CreateTable(tableName, CREATE_DUP_VID_TABLE_TEMPLATE)) {
     LOG_W("Table[%s] create failed.", qPrintable(tableName));
     return false;
@@ -207,9 +208,10 @@ int DupVidsManager::AuditTables(const QStringList& atTables) {
       continue;
     }
 
-    const QString& pth = TableName2Path(tableName);
-    if (!QFileInfo(pth).isDir()) {
-      LOG_D("Driver[%s] of table[%s] is offline, skip audit", qPrintable(pth), qPrintable(tableName));
+    bool bConvert{false};
+    const QString& pth = MountHelper::toMountPath(tableName, bConvert);
+    if (!bConvert || !QFileInfo(pth).isDir()) {
+      LOG_D("Path[%s] of table[%s] not found, skip audit", qPrintable(pth), qPrintable(tableName));
       continue;
     }
     query.prepare(QString("SELECT `ABSOLUTE_PATH` FROM `%1`;").arg(tableName));
@@ -239,7 +241,12 @@ int DupVidsManager::AuditTables(const QStringList& atTables) {
 int DupVidsManager::RebuildTables(const QStringList& rebTables) {
   QStringList tableAbsPaths;
   for (const QString& tableName : rebTables) {
-    const QString path = TableName2Path(tableName);
+    bool bConvert{false};
+    const QString path = MountHelper::toMountPath(tableName, bConvert);
+    if (!bConvert) {
+      LOG_W("Convert path from table[%s] failed", qPrintable(tableName));
+      continue;
+    }
     tableAbsPaths.push_back(path);
   }
   int drpCnt = DropTables(rebTables);
@@ -329,7 +336,7 @@ int DupVidsManager::FillHashFieldIfSizeConflict(const QString& path) {
     return FD_DB_OPEN_FAILED;
   }
 
-  const QString& tableName = GetTableName(path);
+  const QString& tableName = MountHelper::toTableName(path);
   if (!db.tables().contains(tableName)) {
     LOG_D("table[%s] not exist no need to fill hash Field", qPrintable(tableName));
     return 0;

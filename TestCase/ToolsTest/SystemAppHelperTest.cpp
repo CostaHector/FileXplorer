@@ -58,7 +58,7 @@ class SystemAppHelperTest : public PlainTestSuite {
   void test_PlayADir() {
     // 测试PlayADir函数，在测试宏下直接返回true
     QString dirPath = tDir.itemPath("subdir");
-    QVERIFY(on_PlayADir(dirPath));
+    QVERIFY(onPlayADir(dirPath));
   }
 };
 

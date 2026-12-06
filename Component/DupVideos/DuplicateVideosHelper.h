@@ -45,13 +45,6 @@ struct DVInfo {
 }
 using DupVidMetaInfoList = QList<DuplicateVideoMetaInfo::DVInfo>;
 
-// C:/DISK/F24 => C__DISK_F24
-// /home/costa/Document => _HOME_COSTA_DOCUMENT
-QString GetTableName(const QString& pathName);
-// DISK_F24 => C:/DISK/F24
-// _HOME_COSTA_DOCUMENT => /home/costa/Document
-QString TableName2Path(const QString& tableName);
-
 struct DupVidTableName2RecordCount {
   QString tableName;
   int count;

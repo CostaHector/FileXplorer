@@ -16,7 +16,7 @@ FdBasedDbModel::FdBasedDbModel(QObject* parent, QSqlDatabase con)  //
 void FdBasedDbModel::setTable(const QString& tableName) {
   QSqlTableModel::setTable(tableName);
   bool isPathParseOk{false};
-  m_rootPath = MountPathTableNameMapper::toMountPath(tableName, isPathParseOk);
+  m_rootPath = MountHelper::toMountPath(tableName, isPathParseOk);
   LOG_D("tableName:%s, m_rootPath:%s", qPrintable(tableName), qPrintable(m_rootPath));
 }
 

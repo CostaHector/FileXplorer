@@ -1,5 +1,6 @@
 #include "DuplicateVideosMetaInfoTable.h"
 
+#include "MountHelper.h"
 #include "NotificatorMacro.h"
 #include "PublicCheckMacro.h"
 #include "FileTool.h"
@@ -157,7 +158,7 @@ bool DuplicateVideosMetaInfoTable::onScanARecordFile(const QString& specifiedFil
     return false;
   }
   Configuration().setValue("DUPLICATE_VIDEOS_SELECT_FROM", loadFromFi.absolutePath());
-  const QString tableName = GetTableName(absPath);
+  const QString tableName = MountHelper::toTableName(absPath);
   const bool scanRet = mDupVidMngr.ScanARecordFile(tableName, FileTool::StringTextReader(absPath));
   LoadAiMediaTableNames();
   LOG_OE_P(scanRet, "ScanARecordFile", "path: %s", qPrintable(absPath));
@@ -290,10 +291,11 @@ bool DuplicateVideosMetaInfoTable::onOpenTableAssociatedPath(const QModelIndex& 
   if (!srcInd.isValid()) {
     return false;
   }
-  const QString& tableName = m_aiMediaTblModel->fileName(srcInd);
-  const QString& pth = TableName2Path(tableName);
-  if (!QFileInfo(pth).isDir()) {
-    LOG_ERR_P("[Path not exist]", "[%s]\nderived from:[%s]", qPrintable(pth), qPrintable(tableName));
+  const QString tableName = m_aiMediaTblModel->fileName(srcInd);
+  bool bConvertResult{false};
+  const QString pth = MountHelper::toMountPath(tableName, bConvertResult);
+  if (!bConvertResult || !QFileInfo(pth).isDir()) {
+    LOG_ERR_P("Convert Failed or inexist", "[%s]\nConvert from table[%s]", qPrintable(pth), qPrintable(tableName));
     return false;
   }
   const bool openRet = FileTool::OpenLocalFileUsingDesktopService(pth);

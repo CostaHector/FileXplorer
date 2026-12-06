@@ -70,7 +70,7 @@ bool RenameWidget_CastElider::onJsonBaseNameMaxLengthChanged(const QString& maxN
   return true;
 }
 
-QStringList RenameWidget_CastElider::RenameCore(const QStringList& replaceeList) {
+QStringList RenameWidget_CastElider::RenameCore(const QStringList& replaceeList) const {
   decltype(m_relatedFile2Json)::const_iterator itFile2Json;
   decltype(m_relativeJson2CastList)::const_iterator itRelativeJson2Cast;
 

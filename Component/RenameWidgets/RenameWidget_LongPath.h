@@ -16,7 +16,7 @@ class RenameWidget_LongPath : public AdvanceRenamer {
   void InitExtraMemberWidget() override;
 
   void FilterNames(FileOsWalker& walker) const override;
-  QStringList RenameCore(const QStringList& replaceeList) override;
+  QStringList RenameCore(const QStringList& replaceeList) const override;
 
  protected:
   void DropSectionChanged(const QString& newDropSectionStr);

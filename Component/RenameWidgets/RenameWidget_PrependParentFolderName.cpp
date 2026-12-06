@@ -25,7 +25,7 @@ QToolBar* RenameWidget_PrependParentFolderName::InitControlTB() {
   return prependTb;
 }
 
-QStringList RenameWidget_PrependParentFolderName::RenameCore(const QStringList& replaceeList) {
+QStringList RenameWidget_PrependParentFolderName::RenameCore(const QStringList& replaceeList) const {
   if (replaceeList.isEmpty() || mRelToNameWithNoRoot.isEmpty()) {
     return replaceeList;
   }

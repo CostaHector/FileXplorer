@@ -22,17 +22,23 @@ NavigationAndAddressBar::NavigationAndAddressBar(const QString& title, QWidget* 
   m_fsFilterBtn = new (std::nothrow) TypeFilterButton{ModelFilterE::FILE_SYSTEM, this};
   CHECK_NULLPTR_RETURN_VOID(m_fsFilterBtn)
 
-  mFsSearchLE = new (std::nothrow) QLineEdit{this};
-  CHECK_NULLPTR_RETURN_VOID(mFsSearchLE)
-  mFsSearchLE->addAction(QIcon(":img/SEARCH"), QLineEdit::LeadingPosition);
-  mFsSearchLE->setClearButtonEnabled(true);
-  mFsSearchLE->setSizePolicy(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Preferred);
-  mFsSearchLE->setPlaceholderText("Search items here");
-  mFsSearchLE->setToolTip(
-      QString("<b>%1</b><br/>").arg(tr("Search")) +
-      "For FileSystemModel(wildcard) e.g., *target*\n"
-      "For SceneModel(plain) e.g., target\n"
-      "For JsonModel(Regex) e.g., target1.*?target2");
+  m_fsSearchComboBox = new (std::nothrow) QComboBox{this};
+  m_fsSearchComboBox->setEditable(true);
+  m_fsSearchComboBox->setInsertPolicy(QComboBox::InsertPolicy::InsertAtTop);
+  m_fsSearchComboBox->setSizePolicy(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Preferred);
+  m_fsSearchComboBox->setPlaceholderText("Search items here");
+  {
+    QLineEdit* fsSearchLE = m_fsSearchComboBox->lineEdit();
+    CHECK_NULLPTR_RETURN_VOID(fsSearchLE);
+    fsSearchLE->setPlaceholderText(m_fsSearchComboBox->placeholderText());
+    fsSearchLE->addAction(QIcon(":img/SEARCH"), QLineEdit::LeadingPosition);
+    fsSearchLE->setClearButtonEnabled(true);
+    fsSearchLE->setToolTip(
+        QString("<b>%1</b><br/>").arg(tr("Search")) +
+        "For FileSystemModel(wildcard) e.g., *target*\n"
+        "For SceneModel(plain) e.g., target\n"
+        "For JsonModel(Regex) e.g., target1.*?target2");
+  }
 
   addActions(g_addressBarActions().ADDRESS_CONTROLS->actions());
   addSeparator();
@@ -61,7 +67,7 @@ NavigationAndAddressBar::NavigationAndAddressBar(const QString& title, QWidget* 
 
   addWidget(m_fsFilterBtn);
   addSeparator();
-  addWidget(mFsSearchLE);
+  addWidget(m_fsSearchComboBox);
 
   layout()->setSpacing(0);
   layout()->setContentsMargins(0, 0, 0, 0);
@@ -93,8 +99,8 @@ void NavigationAndAddressBar::InitEventWhenViewChanged() {
   connect(mIterPrevFolderAct, &QAction::triggered, this, &NavigationAndAddressBar::onIteratorToLastFolder);
   connect(mIterNextFolderAct, &QAction::triggered, this, &NavigationAndAddressBar::onIteratorToNextFolder);
 
-  connect(mFsSearchLE, &QLineEdit::textChanged, this, &NavigationAndAddressBar::onSearchTextChanged);
-  connect(mFsSearchLE, &QLineEdit::returnPressed, this, &NavigationAndAddressBar::onSearchTextReturnPressed);
+  connect(m_fsSearchComboBox->lineEdit(), &QLineEdit::textChanged, this, &NavigationAndAddressBar::onSearchTextChanged);
+  connect(m_fsSearchComboBox->lineEdit(), &QLineEdit::returnPressed, this, &NavigationAndAddressBar::onSearchTextReturnPressed);
 
   connect(mOpenMovieWall, &QAction::toggled, this, &NavigationAndAddressBar::onToggleMovieWall);
 }
@@ -172,13 +178,13 @@ bool NavigationAndAddressBar::onIteratorToLastFolder() {
 
 bool NavigationAndAddressBar::onSearchTextChanged() {
   if (m_on_searchTextChanged != nullptr) {
-    m_on_searchTextChanged(mFsSearchLE->text());
+    m_on_searchTextChanged(m_fsSearchComboBox->currentText());
   }
   return true;
 }
 bool NavigationAndAddressBar::onSearchTextReturnPressed() {
   if (m_on_searchEnterKey != nullptr) {
-    m_on_searchEnterKey(mFsSearchLE->text());
+    m_on_searchEnterKey(m_fsSearchComboBox->currentText());
   }
   return true;
 }

@@ -5,7 +5,7 @@
 #include <QStorageInfo>
 #include <QRegularExpression>
 
-namespace MountPathTableNameMapper {
+namespace MountHelper {
 bool isMountPointOnline(const QString& mountPoint) {
   const QStorageInfo storage(mountPoint);
   // 路径对应一个有效的挂载点 && 文件系统已准备好进行读写
@@ -58,4 +58,4 @@ QStringList CandidateTableNamesList() {
   return tableNamesCandidates;
 }
 
-}  // namespace MountPathTableNameMapper
+}  // namespace MountHelper

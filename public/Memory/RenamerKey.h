@@ -55,6 +55,7 @@ constexpr KV OLD_STR_DEFAULT_MODE_SELECT{"RenamerKey/OLD_STR_DEFAULT_MODE_SELECT
 constexpr KV INSERT_INDEXES_LIST{"RenamerKey/INSERT_INDEXES_LIST", //
                                  Var{"0\n"                         // insert at index 0
                                      "260\n"                       // insert after back
+                                     "-1\n"                        // insert before the trailing number
                                      // insert new items before me
                                      "100"},                            //
                                  GeneralDataType::Type::MULTI_LINE_STR, //

@@ -11,7 +11,8 @@ class RenameWidget_Case : public AdvanceRenamer {
   QToolBar* InitControlTB() override;
   void extraSubscribe() override;
   bool isCaseChangedOnly() const override { return true; }
-  QStringList RenameCore(const QStringList& replaceeList) override;
+  QStringList RenameCore(const QStringList& replaceeList) const override;
+  const QStringList& RenameCoreSuffix(const QStringList& replaceeList) const override;
 
 private:
   void onNameCaseActionTriggered(QAction* pCaseAct);
@@ -26,6 +27,7 @@ private:
   QList<QAction*> m_nameCaseActs;
 
   QAction* m_lowerCaseFileExtension {nullptr};
+  mutable QStringList m_lowerCasedExts;
 };
 
 #endif  // RENAMEWIDGET_CASE_H

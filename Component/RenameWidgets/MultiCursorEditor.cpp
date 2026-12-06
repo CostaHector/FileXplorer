@@ -115,7 +115,8 @@ void MultiCursorEditor::insertFromMimeData(const QMimeData *source) {
 }
 
 void MultiCursorEditor::keyPressEvent(QKeyEvent *event) {
-  if (event->key() == Qt::Key_Alt && !event->isAutoRepeat()) {
+  const int ky = event->key();
+  if (ky == Qt::Key_Alt && !event->isAutoRepeat()) {
     handleAltPressed();
     event->accept();
     return;
@@ -123,13 +124,14 @@ void MultiCursorEditor::keyPressEvent(QKeyEvent *event) {
 
   // Esc: 清空所有光标, 同时丢弃上一次的 Alt 锚点.
   // 即使当前没有多光标也要清锚点, 所以放在下面的空判断之前.
-  // 当存在光标被清理时, 直接返回;
+  // 当存在光标被清理时, 接受并直接返回;
   // 没有光标被清理时, 交给基类, 以便 Esc 能继续冒泡(比如关闭对话框).
-  if (event->key() == Qt::Key_Escape) {
+  if (ky == Qt::Key_Escape) {
     bool isCleared = clearExtraCursors();
     clearAltAnchor();
     showHint(QStringLiteral("cleared"));
     if (isCleared) {
+      event->setAccepted(true);
       return;
     }
     QPlainTextEdit::keyPressEvent(event);
@@ -148,10 +150,31 @@ void MultiCursorEditor::keyPressEvent(QKeyEvent *event) {
 
   // Ctrl+Z / Ctrl+Y (或 Ctrl+Shift+Z) 直接交给 QPlainTextEdit.
   // 多行编辑是在同一个 edit block 中完成的, 所以这里会一次性撤销/重做.
-  if (event->matches(QKeySequence::Undo) || event->matches(QKeySequence::Redo)) {
-    clearExtraCursors();
-    clearAltAnchor();
-    QPlainTextEdit::keyPressEvent(event);
+  if (event->matches(QKeySequence::Undo)) {
+    if (document()->isUndoAvailable()) {
+      document()->undo();
+      QList<QTextCursor> all = allCursors();
+      QList<QTextCursor> fixed = normalizeCursors(all);
+      if (!fixed.isEmpty()) {
+        setTextCursor(fixed.first());
+        m_extraCursors = fixed.mid(1);
+        viewport()->update();
+      }
+    }
+    event->accept();
+    return;
+  } else if (event->matches(QKeySequence::Redo)) {
+    if (document()->isRedoAvailable()) {
+      document()->redo();
+      QList<QTextCursor> all = allCursors();
+      QList<QTextCursor> fixed = normalizeCursors(all);
+      if (!fixed.isEmpty()) {
+        setTextCursor(fixed.first());
+        m_extraCursors = fixed.mid(1);
+        viewport()->update();
+      }
+    }
+    event->accept();
     return;
   }
 
@@ -162,33 +185,40 @@ void MultiCursorEditor::keyPressEvent(QKeyEvent *event) {
     return;
   }
 
-  if (event->key() == Qt::Key_Backspace && !hasControl && !hasAlt && !hasMeta) {
+  if (ky == Qt::Key_Backspace && !hasControl && !hasAlt && !hasMeta) {
     backspaceAtCursors();
     event->accept();
     return;
   }
 
-  if (event->key() == Qt::Key_Delete && !hasControl && !hasAlt && !hasMeta) {
+  if (ky == Qt::Key_Delete && !hasControl && !hasAlt && !hasMeta) {
     deleteAtCursors();
     event->accept();
     return;
   }
 
-  if (event->key() == Qt::Key_Home && !hasControl && !hasAlt && !hasMeta) {
+  if (ky == Qt::Key_Home && !hasControl && !hasAlt && !hasMeta) {
     moveCursorsToLineBoundary(false);
     event->accept();
     return;
   }
 
-  if (event->key() == Qt::Key_End && !hasControl && !hasAlt && !hasMeta) {
+  if (ky == Qt::Key_End && !hasControl && !hasAlt && !hasMeta) {
     moveCursorsToLineBoundary(true);
     event->accept();
     return;
   }
 
   // 左右方向键: 多行光标同时左移/右移一列, 到边界的那一行保持不动.
-  if ((event->key() == Qt::Key_Left || event->key() == Qt::Key_Right) && !hasControl && !hasAlt && !hasMeta) {
-    moveCursorsHorizontally(event->key() == Qt::Key_Right);
+  if ((ky == Qt::Key_Left || ky == Qt::Key_Right) && !hasControl && !hasAlt && !hasMeta) {
+    moveCursorsHorizontally(ky == Qt::Key_Right);
+    event->accept();
+    return;
+  }
+  // 上下方向键: 多行光标同时上移/下移一行, 最上/最下方光标到边界后, 忽略本次操作
+  // 若哪一行字符长度不够原本的光标长度, 直接使用末尾位置, 且不再恢复原位置
+  if ((ky == Qt::Key_Up || ky == Qt::Key_Down) && !hasControl && !hasAlt && !hasMeta) {
+    moveCursorsVertically(ky == Qt::Key_Down);
     event->accept();
     return;
   }
@@ -210,16 +240,15 @@ void MultiCursorEditor::keyPressEvent(QKeyEvent *event) {
     return;
   }
 
-  // 上下方向键等未特殊处理的按键结束多光标编辑, 避免主光标与额外光标错位.
-  clearExtraCursors();
   QPlainTextEdit::keyPressEvent(event);
 }
 
 void MultiCursorEditor::paintEvent(QPaintEvent *event) {
   QPlainTextEdit::paintEvent(event);
 
-  if (m_extraCursors.isEmpty() || !hasFocus())
+  if (m_extraCursors.isEmpty() || !hasFocus()) {
     return;
+  }
 
   QPainter painter(viewport());
   QPen pen(palette().color(QPalette::Text));
@@ -317,8 +346,9 @@ void MultiCursorEditor::editAllCursors(Function function) {
 
   QTextCursor editBlockCursor(document());
   editBlockCursor.beginEditBlock();
-  for (int i = 0; i < cursors.size(); ++i)
+  for (int i = 0; i < cursors.size(); ++i) {
     function(cursors[i], i);
+  }
   editBlockCursor.endEditBlock();
 
   // 删除/退格可能让两个光标落到同一位置, 需要重新排序去重.
@@ -354,8 +384,9 @@ void MultiCursorEditor::insertTextAtCursors(const QString &text) {
 
 void MultiCursorEditor::pasteAtCursors(const QString &clipboardText) {
   QString text = clipboardText;
-  if (text.isEmpty())
+  if (text.isEmpty()) {
     return;
+  }
 
   // 统一换行符, 并去掉文本末尾因换行产生的空行.
   text.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
@@ -451,6 +482,50 @@ void MultiCursorEditor::moveCursorsHorizontally(bool toRight) {
   setTextCursor(cursors.first());
   m_extraCursors = cursors.mid(1);
   viewport()->update();
+}
+
+bool MultiCursorEditor::moveCursorsVertically(bool toDown) {
+  QList<QTextCursor> cursors = allCursors();
+  if (cursors.size() < 2) { // 由默认行为控制
+    return false;
+  }
+
+  QList<QTextCursor> sorted = normalizeCursors(cursors);
+  const QTextCursor &topCursor = sorted.first();
+  const QTextCursor &bottomCursor = sorted.last();
+
+  if (toDown) {
+    // 向下：最下方光标没有下一行 → 全部不动
+    if (!bottomCursor.block().next().isValid()) {
+      return false;
+    }
+  } else {
+    // 向上：最上方光标没有上一行 → 全部不动
+    if (!topCursor.block().previous().isValid()) {
+      return false;
+    }
+  }
+
+  for (auto &cursor : cursors) {
+    if (cursor.hasSelection()) {
+      cursor.clearSelection();
+    }
+
+    QTextBlock blk = cursor.block();
+    QTextBlock targetBlk = toDown ? blk.next() : blk.previous();
+    int wantCol = cursor.positionInBlock();
+    int maxCol = targetBlk.length() - 1;
+    int realCol = qMin(wantCol, maxCol);
+
+    cursor.setPosition(targetBlk.position() + realCol);
+  }
+
+  cursors = normalizeCursors(cursors);
+  setTextCursor(cursors.first());
+  m_extraCursors = cursors.mid(1);
+  viewport()->update();
+
+  return true;
 }
 
 bool MultiCursorEditor::clearExtraCursors() {

@@ -275,6 +275,26 @@ private slots:
     QCOMPARE(ansLst, expectList);
   }
 
+  void InsertRename_before_trailing_number() {
+    const QStringList replaceeList {
+        "abc 001",
+        "test - 99",
+        "simple name", // 末尾不带编号
+        "demo 123",
+    };
+    const QStringList expectList {
+        "abcMovie 001",
+        "testMovie - 99",
+        "simple nameMovie",
+        "demoMovie 123",
+    };
+
+    const QString insertString{"Movie"};
+    const int insertAt{-1}; // <0：末尾编号前插入，无编号则插到末尾
+    QStringList ansLst = InsertRename(replaceeList, insertString, insertAt);
+    QCOMPARE(ansLst, expectList);
+  }
+
   void test_PrependParentFolderNameToFileName_skip() {
     QStringList parentFolders;
     QStringList completeNames;

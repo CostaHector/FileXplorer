@@ -14,7 +14,7 @@ void RenameWidget_ConsecutiveFileNo::initExclusiveSetting() {
   m_recursiveCB->setCheckState(Qt::CheckState::Unchecked);
 }
 
-QStringList RenameWidget_ConsecutiveFileNo::RenameCore(const QStringList& replaceeList) {
+QStringList RenameWidget_ConsecutiveFileNo::RenameCore(const QStringList& replaceeList) const {
   if (replaceeList.isEmpty()) {
     return replaceeList;
   }

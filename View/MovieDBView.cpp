@@ -129,10 +129,10 @@ bool MovieDBView::setCurrentMovieTable(const QString& movieTableName) {
 QString MovieDBView::GetAPathFromUserSelect(const QString& curTblName, const QString& usageMsg) {
   const bool bAllowOutsidePath{MovieDBActions::GetInst().isAllowPathOutsideTableMount()};
   bool isPathParseOk{false};
-  const QString& tablePeerPath = MountPathTableNameMapper::toMountPath(curTblName, isPathParseOk);
+  const QString& tablePeerPath = MountHelper::toMountPath(curTblName, isPathParseOk);
   QString lastPath = Configuration().value(PathKey::DB_INSERT_VIDS_FROM.name, PathKey::DB_INSERT_VIDS_FROM.toVariant()).toString();
   if (!QFileInfo(lastPath).isDir()) {  // fallback
-    lastPath = MountPathTableNameMapper::isMountPointOnline(tablePeerPath) ? tablePeerPath : "";
+    lastPath = MountHelper::isMountPointOnline(tablePeerPath) ? tablePeerPath : "";
   }
 
   QString caption{QString{"[%1] Select a directory"}.arg(usageMsg)};
@@ -245,7 +245,7 @@ bool MovieDBView::onInitDataBase() {
 
 bool ChooseAMovieTableName(const QStringList& occupiedNames, QString& tableNameSpecified) {
   const QString kBROWSE_FOLDER = "Browse for a folder...";
-  const QStringList candidates = MountPathTableNameMapper::CandidateTableNamesList();
+  const QStringList candidates = MountHelper::CandidateTableNamesList();
 
   // 显示项与 candidates 一一对应,  // 已被占用的表名不显示在候选列表
   QStringList displayItems;
@@ -269,7 +269,7 @@ bool ChooseAMovieTableName(const QStringList& occupiedNames, QString& tableNameS
 
   if (tableNameSpecified == kBROWSE_FOLDER) {
     const QString pathSelected = QFileDialog::getExistingDirectory(nullptr, "Choose a Folder as Table Name", SystemPath::HomePath());
-    tableNameSpecified = MountPathTableNameMapper::toTableName(pathSelected);
+    tableNameSpecified = MountHelper::toTableName(pathSelected);
   }
 
   if (tableNameSpecified.isEmpty()) {

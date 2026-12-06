@@ -37,8 +37,10 @@ class NavigationAndAddressBarTest : public PlainTestSuite {
       QCOMPARE(naviAddr.m_on_searchEnterKey, nullptr);
 
       QVERIFY(naviAddr.m_addressLine != nullptr);
-      QVERIFY(naviAddr.mFsSearchLE != nullptr);
       QVERIFY(naviAddr.m_fsFilterBtn != nullptr);
+      QVERIFY(naviAddr.m_fsSearchComboBox != nullptr);
+      QCOMPARE(naviAddr.m_fsSearchComboBox->isEditable(), true);
+      QCOMPARE(naviAddr.m_fsSearchComboBox->insertPolicy(), QComboBox::InsertPolicy::InsertAtTop);
 
       naviAddr.onBackward();
       naviAddr.onForward();
@@ -77,12 +79,12 @@ class NavigationAndAddressBarTest : public PlainTestSuite {
     {
       // mFsSearchLE returnPressed, or textChanged should works on
       QCOMPARE(SearchTextChangedParms::GetInst(), (SearchTextChangedParms{""}));
-      naviAddr.mFsSearchLE->setText("M");  // auto trigger textChanged
+      naviAddr.m_fsSearchComboBox->lineEdit()->setText("M");  // auto trigger textChanged
       QCOMPARE(SearchTextChangedParms::GetInst(), (SearchTextChangedParms{"M"}));
 
       QCOMPARE(SearchTextEnterParms::GetInst(), (SearchTextEnterParms{""}));
-      naviAddr.mFsSearchLE->setText("Henry Cavill");
-      emit naviAddr.mFsSearchLE->returnPressed();
+      naviAddr.m_fsSearchComboBox->lineEdit()->setText("Henry Cavill");
+      emit naviAddr.m_fsSearchComboBox->lineEdit()->returnPressed();
       QCOMPARE(SearchTextEnterParms::GetInst(), (SearchTextEnterParms{"Henry Cavill"}));
     }
 
@@ -152,7 +154,7 @@ class NavigationAndAddressBarTest : public PlainTestSuite {
     {  // onGetFocus ok
       naviAddr.onGetFocus();
       // don't expect focus. widget not shown up at all so will not own focus
-      QCOMPARE(naviAddr.mFsSearchLE->selectedText(), naviAddr.mFsSearchLE->text());
+      QCOMPARE(naviAddr.m_fsSearchComboBox->lineEdit()->selectedText(), naviAddr.m_fsSearchComboBox->lineEdit()->text());
     }
   }
 };
