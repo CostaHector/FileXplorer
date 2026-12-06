@@ -104,7 +104,7 @@
 <context>
     <name>AdvanceRenamer</name>
     <message>
-        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+28"/>
+        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+29"/>
         <source>Name Ext Independent</source>
         <translation>名|扩展</translation>
     </message>
@@ -119,7 +119,12 @@
         <translation>正则表达式状态</translation>
     </message>
     <message>
-        <location line="+103"/>
+        <location line="+3"/>
+        <source>Include Related</source>
+        <translation>含相关文件</translation>
+    </message>
+    <message>
+        <location line="+105"/>
         <source>See commands...</source>
         <translation>查看命令...</translation>
     </message>
@@ -1802,12 +1807,12 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>NavigationAndAddressBar</name>
     <message>
-        <location filename="../../Component/Navigation/NavigationAndAddressBar.cpp" line="+32"/>
+        <location filename="../../Component/Navigation/NavigationAndAddressBar.cpp" line="+37"/>
         <source>Search</source>
         <translation>搜索</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>Open Movie Wall</source>
         <translation>打开海报墙</translation>
     </message>
@@ -2205,7 +2210,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_Case</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_Case.cpp" line="+76"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_Case.cpp" line="+84"/>
         <source>Uppercase</source>
         <translation>纯大写</translation>
     </message>
@@ -2331,7 +2336,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <translation>新:</translation>
     </message>
     <message>
-        <location line="+115"/>
+        <location line="+119"/>
         <source>Regex</source>
         <translation>正则</translation>
     </message>
