@@ -59,10 +59,13 @@ private slots:
     GlobalMockObject::verify();
   }
 
-  void ExpandRelatedFiles_ok() {
+  void ExpandRelatedFiles_img_vid_json_ok() {
+    // 不同后缀都能支持好
     QString workPath = mTDir.itemPath("replace/pattern");
-    QStringList patterns{"Chris Evans.json", "Jensen Ackles.mp4", "Michael Fassbender.json"};
-    QMap<QString, QString> file2Pattern;
+    QStringList patterns1{"Chris Evans 2.png", "Jensen Ackles.mp4", "Michael Fassbender.json"};
+    QStringList patterns2{"Chris Evans.jpg", "Jensen Ackles.pson", "Michael Fassbender.json"};
+    QStringList patterns3{"Chris Evans.json", "Jensen Ackles.mp4", "Michael Fassbender.json"};
+    QStringList patterns4{"Chris Evans_tn.jpg", "Jensen Ackles.pson", "Michael Fassbender.json"};
     QMap<QString, QString> expectFile2Pattern
         {
          {"Chris Evans 2.png", "Chris Evans.json"},
@@ -73,8 +76,7 @@ private slots:
          {"Jensen Ackles.pson", "Jensen Ackles.mp4"},
          {"Michael Fassbender.json", "Michael Fassbender.json"},
          };
-    const QStringList filesNeedRename{ExpandRelatedFiles(workPath, patterns, &file2Pattern)};
-    const QStringList beforeSelectedNames{
+    const QStringList beforeSelectedNames {
         "Chris Evans 2.png",        //
         "Chris Evans.jpg",          //
         "Chris Evans.json",         //
@@ -83,8 +85,14 @@ private slots:
         "Jensen Ackles.pson",       //
         "Michael Fassbender.json",  //
     };
-    QCOMPARE(beforeSelectedNames, filesNeedRename);
-    QCOMPARE(expectFile2Pattern, file2Pattern);
+    QCOMPARE(ExpandRelatedFiles(workPath, patterns1, nullptr), beforeSelectedNames);
+    QCOMPARE(ExpandRelatedFiles(workPath, patterns2, nullptr), beforeSelectedNames);
+
+    QMap<QString, QString> file2Pattern; // 不同的入参, pFile2Pattern不同, 这里只检查json指定时的pFile2Pattern
+    QCOMPARE(ExpandRelatedFiles(workPath, patterns3, &file2Pattern), beforeSelectedNames);
+    QCOMPARE(file2Pattern, expectFile2Pattern);
+
+    QCOMPARE(ExpandRelatedFiles(workPath, patterns4, nullptr), beforeSelectedNames);
   }
 
   void GetFilesNeedRename_subdirectory_ok() {

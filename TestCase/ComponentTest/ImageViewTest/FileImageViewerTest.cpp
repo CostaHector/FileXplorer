@@ -1,19 +1,18 @@
 #include <QtTest/QtTest>
 #include "PlainTestSuite.h"
 
-#include <QSignalSpy>
-
-#include "Configuration.h"
 #include "BeginToExposePrivateMember.h"
 #include "FileImageViewer.h"
 #include "EndToExposePrivateMember.h"
 #include "ImageTool.h"
 #include "ImageViewerActions.h"
 #include "MouseKeyboardEventHelper.h"
-
+#include "Configuration.h"
 #include "FileTool.h"
+
 #include <QScrollBar>
 #include <QDesktopServices>
+#include <QSignalSpy>
 
 #include <mockcpp/mokc.h>
 #include <mockcpp/GlobalMockObject.h>

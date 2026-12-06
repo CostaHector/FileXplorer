@@ -10,6 +10,7 @@
 #include "NotificatorMacro.h"
 #include "RecycleCfmDlg.h"
 #include "GlobalSwitches.h"
+#include "PublicVariable.h"
 #include <QDir>
 
 namespace FileBatchOps {
@@ -63,6 +64,18 @@ QStringList ExpandRelatedFiles(const QString& path, const QStringList& relPatter
     }
 
     std::tie(jsonBaseName, jsonExt) = PathTool::GetBaseNameExt(jsonFileName);
+    if (TYPE_FILTER::isDotExtImage(jsonExt)) {
+      // 增强: 输入为图片时, 允许去除_tn.jpg或者去除末尾序号再去查找相关
+      if (jsonBaseName.endsWith(PathTool::THUMBNAIL_FILE_ABBR)) {
+        jsonBaseName.chop(sizeof(PathTool::THUMBNAIL_FILE_ABBR) - 1);
+      } else {
+        QRegularExpressionMatch matchResult;
+        if ((matchResult = ItemsPileCategory::IMG_PILE_NAME_PATTERN.match(jsonBaseName)).hasMatch()) {
+          jsonBaseName = matchResult.captured(1);
+        }
+      }
+    }
+
     auto relIt = dirToJsonNames.find(jsonLevelPath);
     if (relIt == dirToJsonNames.end()) {
       if (sameLevelDir.path() != jsonLevelPath) {

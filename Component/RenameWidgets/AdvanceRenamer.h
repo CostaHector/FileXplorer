@@ -96,9 +96,13 @@ class AdvanceRenamer : public QDialog {
 
  private:
   void SetApplyResult(bool applyResult) { m_bApplyResult = applyResult; }
+  bool IsIncludingRelatedFiles() const {return m_includeRelatedAct != nullptr && m_includeRelatedAct->isChecked(); }
+  void onIncludingRelatedFilesToggled(bool bInclude);
+
   QTextBrowser* m_commandsPreview{nullptr};
   QDialogButtonBox* m_buttonBox{nullptr};
 
+  QAction* m_includeRelatedAct{nullptr};
   QToolBar* m_controlBar{nullptr};
   QHBoxLayout* m_nameEditLayout{nullptr};
   QVBoxLayout* m_mainLayout{nullptr};

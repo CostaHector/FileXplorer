@@ -1,4 +1,5 @@
 #include "AdvanceRenamer.h"
+#include "FileBatchOps.h"
 #include "RenamerKey.h"
 #include "SizeTool.h"
 #include "Configuration.h"
@@ -38,6 +39,10 @@ AdvanceRenamer::AdvanceRenamer(QWidget* parent) //
   regexValidLabel = new (std::nothrow) StateLabel{tr("Regex expression state"), this};
   CHECK_NULLPTR_RETURN_VOID(regexValidLabel)
 
+  m_includeRelatedAct = new QAction{QIcon{":img/EXPAND_ALL"}, tr("Include Related"), this};
+  m_includeRelatedAct->setCheckable(true);
+  m_includeRelatedAct->setChecked(getConfig(RenamerKey::INCLUDING_RELATED_FILES).toBool());
+
   m_mainLayout = new (std::nothrow) QVBoxLayout{this};
   CHECK_NULLPTR_RETURN_VOID(m_mainLayout);
 
@@ -46,6 +51,7 @@ AdvanceRenamer::AdvanceRenamer(QWidget* parent) //
 
 AdvanceRenamer::~AdvanceRenamer() {
   saveDialogGeometry();
+  setConfig(RenamerKey::INCLUDING_RELATED_FILES, IsIncludingRelatedFiles());
 }
 
 void AdvanceRenamer::showEvent(QShowEvent* event) {
@@ -151,6 +157,8 @@ void AdvanceRenamer::init() {
 
   m_controlBar = InitControlTB();
   CHECK_NULLPTR_RETURN_VOID(m_controlBar)
+  m_controlBar->addAction(m_includeRelatedAct);
+
   m_nameEditLayout = GetNameEditsLayout();
   CHECK_NULLPTR_RETURN_VOID(m_nameEditLayout)
   m_buttonBox = GetDlgButtonBox();
@@ -174,6 +182,7 @@ void AdvanceRenamer::init() {
 void AdvanceRenamer::Subscribe() {
   connect(m_nameExtIndependent, &QCheckBox::stateChanged, this, &AdvanceRenamer::onNameExtRespective);
   connect(m_recursiveCB, &QCheckBox::stateChanged, this, &AdvanceRenamer::onIncludingSub);
+  connect(m_includeRelatedAct, &QAction::toggled, this, &AdvanceRenamer::onIncludingRelatedFilesToggled);
 
   connect(m_nBaseTE->verticalScrollBar(), &QScrollBar::valueChanged, this, [this](const int position) {
     m_relNameTE->verticalScrollBar()->setValue(position);
@@ -286,15 +295,14 @@ void AdvanceRenamer::UpdateNameAndExt() {
   setNewDotExts(newSuffixs);
 }
 
-void AdvanceRenamer::InitTextEditContent(const QString& workPath, const QStringList& selectedNames) {
-  mWorkPath = workPath;           // will never change
-  mSelectedNames = selectedNames; // will never change
+void AdvanceRenamer::onIncludingRelatedFilesToggled(bool bInclude) {
+  const QStringList needRenames{bInclude ? FileBatchOps::ExpandRelatedFiles(mWorkPath, mSelectedNames) : mSelectedNames};
 
   const bool bSubDir{m_recursiveCB->isChecked()};
   const bool bSuffixInsideFilename{!m_nameExtIndependent->isChecked()};
 
   FileOsWalker osWalker{mWorkPath, bSuffixInsideFilename};
-  osWalker(mSelectedNames, bSubDir);
+  osWalker(needRenames, bSubDir);
   FilterNames(osWalker);
   mRelToNameWithNoRoot.swap(osWalker.relToNames);
   mNames.swap(osWalker.completeNames);
@@ -306,6 +314,12 @@ void AdvanceRenamer::InitTextEditContent(const QString& workPath, const QStringL
   UpdateNameAndExt();
 
   setWindowTitle(windowTitleFormat.arg(mNames.size()).arg(mWorkPath));
+}
+
+void AdvanceRenamer::InitTextEditContent(const QString& workPath, const QStringList& selectedNames) {
+  mWorkPath = workPath;           // will never change
+  mSelectedNames = selectedNames; // will never change
+  onIncludingRelatedFilesToggled(IsIncludingRelatedFiles());
 }
 
 void AdvanceRenamer::OnlyTriggerRenameCore() {
