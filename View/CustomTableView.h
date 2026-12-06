@@ -22,6 +22,7 @@ class CustomTableView : public QTableView {
 
   void InitTableView();
   QModelIndexList selectedRowsSource() const;
+  QModelIndex currentIndexSource() const;
 
   int rowHeight() const;
   bool setRowHeight(int newRowHeight);

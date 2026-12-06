@@ -57,7 +57,7 @@ private:
 
   QStringList FsmSelectedItems() const;
 
-  bool on_searchKeywordInSystemDefaultExplorer() const;
+  bool on_searchKeywordUsingSystemApp(bool usingEverything) const;
   bool on_calcMD5() const;
 
   bool on_properties() const;

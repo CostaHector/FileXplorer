@@ -44,9 +44,8 @@ protected:
   QLineEdit* durationDevLE{nullptr};
   QLineEdit* sizeDevLE{nullptr};
   QLineEdit* tableNameFilterLE{nullptr};
-  QAction* m_RecycleSelections{nullptr};
-  QAction* m_RenameSelectionsReplace{nullptr};
-  QAction* m_showVideoPlayer{nullptr};
+  QAction* m_previousGroup{nullptr}, *m_nextGroup{nullptr};
+  QAction* m_showVideoPlayers{nullptr};
 
   DuplicateVideosMetaInfoTable* m_leftTables{nullptr};
   DuplicateVideoGroupsTable* m_RightGrpsTbl{nullptr};

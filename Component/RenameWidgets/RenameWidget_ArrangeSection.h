@@ -16,7 +16,7 @@ class RenameWidget_ArrangeSection : public AdvanceRenamer {
   QToolBar* InitControlTB() override;
   void extraSubscribe() override;
   void InitExtraMemberWidget() override;
-  QStringList RenameCore(const QStringList& replaceeList) override;
+  QStringList RenameCore(const QStringList& replaceeList) const override;
 
  private:
   QAction* _CHOP_POSTFIX{nullptr};

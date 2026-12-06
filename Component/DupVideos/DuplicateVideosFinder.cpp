@@ -50,17 +50,17 @@ DuplicateVideosFinder::DuplicateVideosFinder(QWidget* parent) : QSplitter{Qt::Or
   }
 
   {
-    // selection function
-    m_RecycleSelections = m_tb->addAction(QIcon{":img/MOVE_TO_TRASH_BIN"}, "Recycle");
-    CHECK_NULLPTR_RETURN_VOID(m_RecycleSelections);
-    m_RecycleSelections->setShortcut(QKeySequence(Qt::Key_Delete));
-    m_RecycleSelections->setToolTip(QString("(%1) Move selected items to recycle bin").arg(m_RecycleSelections->shortcut().toString()));
+    m_tb->addSeparator();
 
-    m_RenameSelectionsReplace = m_tb->addAction(QIcon(":img/NAME_STR_REPLACER_PATH"), "Rename Replace");
-    CHECK_NULLPTR_RETURN_VOID(m_RenameSelectionsReplace);
-    m_RenameSelectionsReplace->setShortcut(QKeySequence(Qt::KeyboardModifier::ControlModifier | Qt::KeyboardModifier::ShiftModifier | Qt::Key::Key_R));
-    m_RenameSelectionsReplace->setToolTip(QString("<b>%1 (%2)</b><br/> Replace a substring in file name with another string.")
-                                              .arg(m_RenameSelectionsReplace->text(), m_RenameSelectionsReplace->shortcut().toString()));
+    m_previousGroup = m_tb->addAction(QIcon{":img/ITERATE_PREVIOUS_FOLDER"}, tr("Previous group"));
+    m_previousGroup->setShortcut(QKeySequence{Qt::ControlModifier | Qt::Key_BracketLeft});
+    m_previousGroup->setToolTip(QString{"<b>%1 (%2)</b><br/>Go to the previous sibling group."}
+                                       .arg(m_previousGroup->text(), m_previousGroup->shortcut().toString()));
+
+    m_nextGroup = m_tb->addAction(QIcon{":img/ITERATE_NEXT_FOLDER"}, tr("Next group"));
+    m_nextGroup->setShortcut(QKeySequence{Qt::ControlModifier | Qt::Key_BracketRight});
+    m_nextGroup->setToolTip(QString{"<b>%1 (%2)</b><br/>Go to the next sibling group."}
+                                       .arg(m_nextGroup->text(), m_nextGroup->shortcut().toString()));
   }
 
   {
@@ -79,9 +79,9 @@ DuplicateVideosFinder::DuplicateVideosFinder(QWidget* parent) : QSplitter{Qt::Or
   }
 
   {
-    m_showVideoPlayer = m_tb->addAction(QIcon{":/VideoPlayer/VIDEO_PLAYER_BASIC"}, "Video Players");
-    m_showVideoPlayer->setCheckable(true);
-    m_showVideoPlayer->setChecked(videoPlayersEnabled);
+    m_showVideoPlayers = m_tb->addAction(QIcon{":/VideoPlayer/VIDEO_PLAYER_BASIC"}, "Video Players");
+    m_showVideoPlayers->setCheckable(true);
+    m_showVideoPlayers->setChecked(videoPlayersEnabled);
   }
 
   {
@@ -125,7 +125,7 @@ DuplicateVideosFinder::DuplicateVideosFinder(QWidget* parent) : QSplitter{Qt::Or
 }
 
 DuplicateVideosFinder::~DuplicateVideosFinder() {
-  setConfig(VideoPlayerKey::DUPLICATE_VIDEO_PLAYERS_ENABLED, m_showVideoPlayer->isChecked());
+  setConfig(VideoPlayerKey::DUPLICATE_VIDEO_PLAYERS_ENABLED, m_showVideoPlayers->isChecked());
 }
 
 void DuplicateVideosFinder::ReadSettings() {
@@ -203,9 +203,10 @@ void DuplicateVideosFinder::subscribe() {
   connect(m_leftTables, &DuplicateVideosMetaInfoTable::windowTitleChanged, this, &DuplicateVideosFinder::UpdateWindowsTitleMetaInfo);
   connect(m_RightGrpsTbl, &DuplicateVideoGroupsTable::windowTitleChanged, this, &DuplicateVideosFinder::UpdateWindowsTitleGroupInfo);
 
-  connect(m_RenameSelectionsReplace, &QAction::triggered, m_bottomDetailsTbl, &DuplicateVideoDetailsTable::on_RenameReplace);
-  connect(m_RecycleSelections, &QAction::triggered, m_bottomDetailsTbl, &DuplicateVideoDetailsTable::on_RecycleSelection);
-  connect(m_showVideoPlayer, &QAction::toggled, m_videoPlayers, &VideoPlayerSplitter::onShowViewPlayer);
+  connect(m_showVideoPlayers, &QAction::toggled, m_videoPlayers, &VideoPlayerSplitter::onShowViewPlayer);
+
+  connect(m_previousGroup, &QAction::triggered, m_RightGrpsTbl, [this](){ m_RightGrpsTbl->onIteratorGroup(-1); });
+  connect(m_nextGroup, &QAction::triggered, m_RightGrpsTbl, [this](){ m_RightGrpsTbl->onIteratorGroup(1); });
 }
 
 void DuplicateVideosFinder::invalidateLeftGrpTblData() {

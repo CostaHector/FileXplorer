@@ -119,7 +119,7 @@ void MovieDBSearchToolBar::extraSignalSubscribe() {
 
 QString MovieDBSearchToolBar::GetMovieTableMountPath() const {
   bool isPathParseOk{false};
-  return MountPathTableNameMapper::toMountPath(GetCurrentTableName(), isPathParseOk);
+  return MountHelper::toMountPath(GetCurrentTableName(), isPathParseOk);
 }
 
 QString MovieDBSearchToolBar::AskUserDropWhichTable() {

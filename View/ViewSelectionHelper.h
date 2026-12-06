@@ -6,6 +6,7 @@ class QAbstractItemView;
 
 namespace ViewSelectionHelper {
 QModelIndexList selectedRowsSourceCore(const QAbstractItemView& view);
+QModelIndex currentIndexSourceCore(const QAbstractItemView& view);
 }
 
 #endif // VIEWSELECTIONHELPER_H

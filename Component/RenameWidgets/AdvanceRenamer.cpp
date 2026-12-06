@@ -281,7 +281,9 @@ void AdvanceRenamer::UpdateNameAndExt() {
 
   const QStringList newCompleteNames = RenameCore(mNames);
   setNewBaseNames(newCompleteNames);
-  m_nExtTE->setPlainText(suffixs);
+
+  const QStringList& newSuffixs = RenameCoreSuffix(mExts);
+  setNewDotExts(newSuffixs);
 }
 
 void AdvanceRenamer::InitTextEditContent(const QString& workPath, const QStringList& selectedNames) {
@@ -299,6 +301,7 @@ void AdvanceRenamer::InitTextEditContent(const QString& workPath, const QStringL
   mExts.swap(osWalker.suffixs);
   mSelectedFilesFullPath.swap(osWalker.filesFullPath);
   m_relNameTE->setPlainText(mRelToNameWithNoRoot.join(NAME_SEP));
+  InitDefaultConfigAfterItemsSpecified();
 
   UpdateNameAndExt();
 
@@ -310,6 +313,8 @@ void AdvanceRenamer::OnlyTriggerRenameCore() {
   setWindowTitle(windowTitleFormat.arg(mNames.size()).arg(mWorkPath));
   const QStringList newCompleteNames = RenameCore(mNames);
   setNewBaseNames(newCompleteNames);
+  const QStringList& newSuffixs = RenameCoreSuffix(mExts);
+  setNewDotExts(newSuffixs);
 }
 
 QStringList AdvanceRenamer::MultiLineStr2StrList(const KV& kv) {

@@ -59,7 +59,7 @@ void RenameWidget_LongPath::FilterNames(FileOsWalker& walker) const {
   isFiles.swap(walker.isFiles);
 }
 
-QStringList RenameWidget_LongPath::RenameCore(const QStringList& replaceeList) {
+QStringList RenameWidget_LongPath::RenameCore(const QStringList& replaceeList) const {
   return m_lpf.GetNamesAfterSectionDropped(replaceeList);
 }
 

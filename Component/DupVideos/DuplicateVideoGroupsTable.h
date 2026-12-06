@@ -25,6 +25,7 @@ class DuplicateVideoGroupsTable : public CustomTableView {
 
  public slots:
   int onDuplicateVideosListChanged(const DupVidMetaInfoList& needAnalyzeVidLst);
+  void onIteratorGroup(int step);
 
  private:
   void subscribe();

@@ -1,7 +1,10 @@
 #include "DuplicateVideoGroupsTable.h"
+#include "NotificatorMacro.h"
 #include "PublicCheckMacro.h"
 
 DuplicateVideoGroupsTable::DuplicateVideoGroupsTable(QWidget* parent) : CustomTableView{"LeftVideoGroupsTable", parent} {
+  setSelectionMode(QAbstractItemView::SelectionMode::SingleSelection);
+
   m_leftGrpModel = new (std::nothrow) DuplicateVideoGroupsModel{this};
   CHECK_NULLPTR_RETURN_VOID(m_leftGrpModel);
   m_leftSortProxy = new (std::nothrow) QSortFilterProxyModel;
@@ -47,6 +50,29 @@ int DuplicateVideoGroupsTable::onDuplicateVideosListChanged(const DupVidMetaInfo
   int rowCountDelta = m_leftGrpModel->onDuplicateVideosListChanged(needAnalyzeVidLst);
   emit windowTitleChanged(GetCurrentDupVideoGroupInfo());
   return rowCountDelta;
+}
+
+void DuplicateVideoGroupsTable::onIteratorGroup(int step) {
+  if (step == 0) {
+    return;
+  }
+  const QModelIndex proInd = currentIndex();
+  if (!proInd.isValid()) {
+    LOG_INFO_NP("Skip", "No current index in group model");
+    return;
+  }
+  const int newRow = proInd.row() + step;
+  if (newRow < 0 || newRow >= m_leftSortProxy->rowCount()) {
+    LOG_INFO_P("Reach First/Last", "No more group found in [step=%d]", step);
+    return;
+  }
+  const QModelIndex dstInd = proInd.siblingAtRow(newRow);
+  if (!dstInd.isValid()) {
+    LOG_INFO_NP("Skip", "Destination proxy index invalid");
+    return;
+  }
+  setCurrentIndex(dstInd);
+  scrollTo(dstInd, QAbstractItemView::EnsureVisible);
 }
 
 int DuplicateVideoGroupsTable::GetCurSrcIndexRow(const QItemSelection& selected) const {

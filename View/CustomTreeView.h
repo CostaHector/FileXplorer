@@ -20,6 +20,7 @@ class CustomTreeView : public QTreeView {
   void PushFrontExclusiveActions(const QList<QAction*>& acts);
   void InitTreeView();
   QModelIndexList selectedRowsSource() const;
+  QModelIndex currentIndexSource() const;
 
   int rowHeight() const;
   bool setRowHeight(int newRowHeight);

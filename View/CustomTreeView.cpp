@@ -157,6 +157,10 @@ QModelIndexList CustomTreeView::selectedRowsSource() const {
   return ViewSelectionHelper::selectedRowsSourceCore(*this);
 }
 
+QModelIndex CustomTreeView::currentIndexSource() const {
+  return ViewSelectionHelper::currentIndexSourceCore(*this);
+}
+
 void CustomTreeView::AddItselfAction2Menu() {
   m_menu->addSeparator();
   m_menu->addAction(mExpandAll);

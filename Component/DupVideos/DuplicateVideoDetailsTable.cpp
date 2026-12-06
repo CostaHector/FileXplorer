@@ -1,13 +1,12 @@
 #include "DuplicateVideoDetailsTable.h"
-#include "FileOperatorPub.h"
+#include "JsonRenameRegex.h"
 #include "PublicCheckMacro.h"
 #include "FileTool.h"
 #include "NotificatorMacro.h"
-#include "UndoRedo.h"
 #include "PathTool.h"
 #include "FileBatchOps.h"
 #include "RenameWidget_Replace.h"
-#include "FileOpActs.h"
+#include "SystemAppHelper.h"
 #include <QFile>
 
 DuplicateVideoDetailsTable::DuplicateVideoDetailsTable(QWidget* parent) //
@@ -23,10 +22,37 @@ DuplicateVideoDetailsTable::DuplicateVideoDetailsTable(QWidget* parent) //
   m_rightSortProxy->setSourceModel(m_detailsModel);
   setModel(m_rightSortProxy);
 
+  m_seachInEverything = new (std::nothrow) QAction(QIcon(":/TopSideToolBar/_SEARCH_IN_EVERYTHING"), tr("Search in Everything"));
+  CHECK_NULLPTR_RETURN_VOID(m_seachInEverything)
+  m_seachInEverything->setShortcut(QKeySequence(Qt::Key::Key_F9));
+  m_seachInEverything->setShortcutVisibleInContextMenu(true);
+  m_seachInEverything->setToolTip(
+      QString("<b>%1 (%2)</b><br/>Search selected item file name in everything.").arg(m_seachInEverything->text(), m_seachInEverything->shortcut().toString()));
+
+  // selection function
+  m_recycleSelections = new (std::nothrow) QAction(QIcon{":img/MOVE_TO_TRASH_BIN"}, tr("Recycle"));
+  CHECK_NULLPTR_RETURN_VOID(m_recycleSelections);
+  m_recycleSelections->setShortcut(QKeySequence(Qt::Key_Delete));
+  m_recycleSelections->setToolTip(QString("(%1) Move selected items to recycle bin").arg(m_recycleSelections->shortcut().toString()));
+
+  m_renameSelectionsReplace = new (std::nothrow) QAction(QIcon(":img/NAME_STR_REPLACER_PATH"), tr("Rename Replace"));
+  CHECK_NULLPTR_RETURN_VOID(m_renameSelectionsReplace);
+  m_renameSelectionsReplace->setShortcut(QKeySequence(Qt::KeyboardModifier::ControlModifier | Qt::KeyboardModifier::ShiftModifier | Qt::Key::Key_R));
+  m_renameSelectionsReplace->setToolTip(QString("<b>%1 (%2)</b><br/> Replace a substring in file name with another string.")
+                                            .arg(m_renameSelectionsReplace->text(), m_renameSelectionsReplace->shortcut().toString()));
+
   subscribe();
 
   InitTableView();
   setSortingEnabled(true);
+
+  QList<QAction *> exclusiveActs {
+      m_seachInEverything,       //
+      m_recycleSelections,       //
+      m_renameSelectionsReplace, //
+  };
+  addActions(exclusiveActs);
+  PushFrontExclusiveActions(exclusiveActs);
 }
 
 QStringList DuplicateVideoDetailsTable::selectedFilesFullPath() const {
@@ -62,7 +88,7 @@ bool DuplicateVideoDetailsTable::on_cellDoubleClicked(const QModelIndex& proInd)
 }
 
 bool DuplicateVideoDetailsTable::setSharedMember(GroupedDupVidListArr* pGroupedVidsList,
-                                                  DuplicateVideoDetectionCriteria::DVCriteriaE* pCurDifferType) {
+                                                 DuplicateVideoDetectionCriteria::DVCriteriaE* pCurDifferType) {
   CHECK_NULLPTR_RETURN_FALSE(pGroupedVidsList);
   CHECK_NULLPTR_RETURN_FALSE(pCurDifferType);
   return m_detailsModel->SetSharedMemberSrc(pGroupedVidsList, pCurDifferType);
@@ -141,9 +167,20 @@ int DuplicateVideoDetailsTable::onLeftVideoGroupsTableSelectionChanged(int newRo
 
 void DuplicateVideoDetailsTable::subscribe() {
   connect(this, &QTableView::doubleClicked, this, &DuplicateVideoDetailsTable::on_cellDoubleClicked);
+  connect(m_seachInEverything, &QAction::triggered, this, &DuplicateVideoDetailsTable::on_SearchInEverything);
+  connect(m_recycleSelections, &QAction::triggered, this, &DuplicateVideoDetailsTable::on_RecycleSelection);
+  connect(m_renameSelectionsReplace, &QAction::triggered, this, &DuplicateVideoDetailsTable::on_RenameReplace);
 }
 
 bool DuplicateVideoDetailsTable::on_RenameReplace() {
   RenameWidget_Replace pReplacer;
   return on_Rename(pReplacer);
+}
+
+bool DuplicateVideoDetailsTable::on_SearchInEverything() {
+  QModelIndex srcInd = currentIndexSource();
+  QString fileName = m_detailsModel->fileName(srcInd);
+  QString fileBaseName = PathTool::GetBaseName(fileName);
+  QString forSearch = fileBaseName.replace(JSON_RENAME_REGEX::INVALID_GOOGLE_SEARCH_LETTER, " ");
+  return SystemAppHelper::SearchKeyword(forSearch, true);
 }

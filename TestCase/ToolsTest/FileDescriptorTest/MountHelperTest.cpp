@@ -11,7 +11,7 @@ public:
 private slots:
 
   void mountPath_tableName_bidirection_conversion_ok() {
-    using namespace MountPathTableNameMapper;
+    using namespace MountHelper;
     {
       bool bIsValid = false;
       QCOMPARE(toTableName(toMountPath("C__DISKS_DD2T4", bIsValid)), "C__DISKS_DD2T4");

@@ -17,7 +17,6 @@ private slots:
     QVERIFY(CrystalDiskInfoOutputAnalyzer::s_smartPatternSSD.isValid());
     QVERIFY(CrystalDiskInfoOutputAnalyzer::s_datePat.isValid());
     QVERIFY(CrystalDiskInfoOutputAnalyzer::s_diskStartPat.isValid());
-    QVERIFY(CrystalDiskInfoOutputAnalyzer::s_snPat.isValid());
     QVERIFY(CrystalDiskInfoOutputAnalyzer::s_smartHeaderPat.isValid());
 
     s_rawContents_time1 = R"(
@@ -84,7 +83,7 @@ ID Cur Wor Thr RawValues(6) Attribute Name
   Power On Hours : 9063 hours
   Power On Count : 41 count
      Temperature : 31 C (87 F)
-   Health Status : Good
+   Health Status : Good (98 %)
         Features : S.M.A.R.T., APM, NCQ, Streaming, GPL
        APM Level : 00FEh [OFF]
        AAM Level : ----
@@ -95,6 +94,7 @@ ID Cur Wor Thr RawValues(6) Attribute Name
 01 100 100 __1 000000000000 Read Error Rate
 02 135 135 _54 000000000064 Throughput Performance
 
+-- IDENTIFY_DEVICE ---------------------------------------------------------
         )";
 
     s_rawContents_time2 = R"(----------------------------------------------------------------------------
@@ -154,7 +154,10 @@ CrystalDiskInfo 9.7.1 Aoi Edition x64 (C) 2008-2025 hiyohiyo
 ID Cur Wor Thr RawValues(6) Attribute Name
 01 100 100 __1 000000000000 Read Error Rate
 02 137 137 _54 00000000005C Throughput Performance
-03 _83 _83 __1 000701630161 Spin-Up Time)";
+03 _83 _83 __1 000701630161 Spin-Up Time
+
+-- IDENTIFY_DEVICE ---------------------------------------------------------
+)"; // smart块后必须有空行
   }
 
   void AnalyzeSmartSection_SSD_ok() {
@@ -182,32 +185,32 @@ ID Cur Wor Thr RawValues(6) Attribute Name
 1B 000000000000 Thermal Management Temperature 2 Transition Count
 1C 000000000000 Total Time For Thermal Management Temperature 1
 1D 000000000000 Total Time For Thermal Management Temperature 2)"};
-    const Attribute2Values expectedValue{
-                                         {"Critical Warning", Measurement{1, 0, 0, 0, 0x000000000000}},
-                                         {"Composite Temperature", Measurement{2, 0, 0, 0, 0x000000000149}},
-                                         {"Available Spare", Measurement{3, 0, 0, 0, 0x000000000064}},
-                                         {"Available Spare Threshold", Measurement{4, 0, 0, 0, 0x000000000001}},
-                                         {"Percentage Used", Measurement{5, 0, 0, 0, 0x000000000002}},
-                                         {"Data Units Read", Measurement{6, 0, 0, 0, 0x00000062C492}},
-                                         {"Data Units Written", Measurement{7, 0, 0, 0, 0x00000128A4AC}},
-                                         {"Host Read Commands", Measurement{8, 0, 0, 0, 0x000005411B54}},
-                                         {"Host Write Commands", Measurement{9, 0, 0, 0, 0x00000B525456}},
-                                         {"Controller Busy Time", Measurement{10, 0, 0, 0, 0x00000000011A}},
-                                         {"Power Cycles", Measurement{11, 0, 0, 0, 0x000000000083}},
-                                         {"Power On Hours", Measurement{12, 0, 0, 0, 0x000000000CFD}},
-                                         {"Unsafe Shutdowns", Measurement{13, 0, 0, 0, 0x000000000008}},
-                                         {"Media and Data Integrity Errors", Measurement{14, 0, 0, 0, 0x000000000000}},
-                                         {"Number of Error Information Log Entries", Measurement{15, 0, 0, 0, 0x000000000000}},
-                                         {"Warning Composite Temperature Time", Measurement{16, 0, 0, 0, 0x000000000000}},
-                                         {"Critical Composite Temperature Time", Measurement{17, 0, 0, 0, 0x000000000000}},
-                                         {"Temperature Sensor 1", Measurement{18, 0, 0, 0, 0x000000000149}},
-                                         {"Temperature Sensor 2", Measurement{19, 0, 0, 0, 0x00000000013B}},
-                                         {"Thermal Management Temperature 1 Transition Count", Measurement{26, 0, 0, 0, 0x000000000000}},
-                                         {"Thermal Management Temperature 2 Transition Count", Measurement{27, 0, 0, 0, 0x000000000000}},
-                                         {"Total Time For Thermal Management Temperature 1", Measurement{28, 0, 0, 0, 0x000000000000}},
-                                         {"Total Time For Thermal Management Temperature 2", Measurement{29, 0, 0, 0, 0x000000000000}},
-                                         };
-    const Attribute2Values actualValue = CrystalDiskInfoOutputAnalyzer::AnalyzeSmartSection(smartRawContentsSSD);
+    const SmartAttribute2Values expectedValue{
+                                              {"Critical Warning", SmartMeasurement{1, 0, 0, 0, 0x000000000000}},
+                                              {"Composite Temperature", SmartMeasurement{2, 0, 0, 0, 0x000000000149}},
+                                              {"Available Spare", SmartMeasurement{3, 0, 0, 0, 0x000000000064}},
+                                              {"Available Spare Threshold", SmartMeasurement{4, 0, 0, 0, 0x000000000001}},
+                                              {"Percentage Used", SmartMeasurement{5, 0, 0, 0, 0x000000000002}},
+                                              {"Data Units Read", SmartMeasurement{6, 0, 0, 0, 0x00000062C492}},
+                                              {"Data Units Written", SmartMeasurement{7, 0, 0, 0, 0x00000128A4AC}},
+                                              {"Host Read Commands", SmartMeasurement{8, 0, 0, 0, 0x000005411B54}},
+                                              {"Host Write Commands", SmartMeasurement{9, 0, 0, 0, 0x00000B525456}},
+                                              {"Controller Busy Time", SmartMeasurement{10, 0, 0, 0, 0x00000000011A}},
+                                              {"Power Cycles", SmartMeasurement{11, 0, 0, 0, 0x000000000083}},
+                                              {"Power On Hours", SmartMeasurement{12, 0, 0, 0, 0x000000000CFD}},
+                                              {"Unsafe Shutdowns", SmartMeasurement{13, 0, 0, 0, 0x000000000008}},
+                                              {"Media and Data Integrity Errors", SmartMeasurement{14, 0, 0, 0, 0x000000000000}},
+                                              {"Number of Error Information Log Entries", SmartMeasurement{15, 0, 0, 0, 0x000000000000}},
+                                              {"Warning Composite Temperature Time", SmartMeasurement{16, 0, 0, 0, 0x000000000000}},
+                                              {"Critical Composite Temperature Time", SmartMeasurement{17, 0, 0, 0, 0x000000000000}},
+                                              {"Temperature Sensor 1", SmartMeasurement{18, 0, 0, 0, 0x000000000149}},
+                                              {"Temperature Sensor 2", SmartMeasurement{19, 0, 0, 0, 0x00000000013B}},
+                                              {"Thermal Management Temperature 1 Transition Count", SmartMeasurement{26, 0, 0, 0, 0x000000000000}},
+                                              {"Thermal Management Temperature 2 Transition Count", SmartMeasurement{27, 0, 0, 0, 0x000000000000}},
+                                              {"Total Time For Thermal Management Temperature 1", SmartMeasurement{28, 0, 0, 0, 0x000000000000}},
+                                              {"Total Time For Thermal Management Temperature 2", SmartMeasurement{29, 0, 0, 0, 0x000000000000}},
+                                              };
+    const SmartAttribute2Values actualValue = CrystalDiskInfoOutputAnalyzer::AnalyzeSmartSection(smartRawContentsSSD);
     QCOMPARE(smartRawContentsSSD.trimmed().count('\n'), 23); // Ensure we have 23 lines of SMART data
     QCOMPARE(actualValue.size(), 23);                        // Currently returns an empty dict, adjust as needed
     QCOMPARE(actualValue, expectedValue);
@@ -237,31 +240,31 @@ C8 100 100 __1 000000000000 Write Error Rate
 F0 100 253 __0 987A0000016C Head Flying Hours
 F1 100 253 __0 000948A05B27 Total Host Writes
 F2 100 253 __0 0037FC69C2D8 Total Host Reads)"};
-    const Attribute2Values expectedValue{
-                                         {"Read Error Rate", Measurement{1, 82, 64, 44, 0x000008FD2E90}},
-                                         {"Spin-Up Time", Measurement{3, 90, 90, 0, 0x000000000000}},
-                                         {"Start/Stop Count", Measurement{4, 100, 100, 20, 0x000000000388}},
-                                         {"Reallocated Sectors Count", Measurement{5, 100, 100, 10, 0x000000000000}},
-                                         {"Seek Error Rate", Measurement{7, 76, 60, 45, 0x00000248C0ED}},
-                                         {"Power-On Hours", Measurement{9, 94, 94, 0, 0x0000000016D4}},
-                                         {"Spin Retry Count", Measurement{10, 100, 100, 97, 0x000000000000}},
-                                         {"Power Cycle Count", Measurement{12, 100, 100, 20, 0x00000000001F}},
-                                         {"Vendor Specific", Measurement{18, 100, 100, 50, 0x000000000000}},
-                                         {"Reported Uncorrectable Errors", Measurement{187, 100, 100, 0, 0x000000000000}},
-                                         {"Command Timeout", Measurement{188, 100, 97, 0, 0x000200020007}},
-                                         {"Airflow Temperature", Measurement{190, 69, 53, 0, 0x00001F1E001F}},
-                                         {"Power-off Retract Count", Measurement{192, 100, 100, 0, 0x000000000003}},
-                                         {"Load/Unload Cycle Count", Measurement{193, 99, 99, 0, 0x00000000086C}},
-                                         {"Temperature", Measurement{194, 31, 47, 0, 0x000C0000001F}},
-                                         {"Current Pending Sector Count", Measurement{197, 100, 100, 0, 0x000000000000}},
-                                         {"Uncorrectable Sector Count", Measurement{198, 100, 100, 0, 0x000000000000}},
-                                         {"UltraDMA CRC Error Count", Measurement{199, 200, 200, 0, 0x000000000000}},
-                                         {"Write Error Rate", Measurement{200, 100, 100, 1, 0x000000000000}},
-                                         {"Head Flying Hours", Measurement{240, 100, 253, 0, 0x987A0000016C}},
-                                         {"Total Host Writes", Measurement{241, 100, 253, 0, 0x000948A05B27}},
-                                         {"Total Host Reads", Measurement{242, 100, 253, 0, 0x0037FC69C2D8}},
-                                         };
-    const Attribute2Values actualValue = CrystalDiskInfoOutputAnalyzer::AnalyzeSmartSection(smartRawContentsHDD);
+    const SmartAttribute2Values expectedValue{
+                                              {"Read Error Rate", SmartMeasurement{1, 82, 64, 44, 0x000008FD2E90}},
+                                              {"Spin-Up Time", SmartMeasurement{3, 90, 90, 0, 0x000000000000}},
+                                              {"Start/Stop Count", SmartMeasurement{4, 100, 100, 20, 0x000000000388}},
+                                              {"Reallocated Sectors Count", SmartMeasurement{5, 100, 100, 10, 0x000000000000}},
+                                              {"Seek Error Rate", SmartMeasurement{7, 76, 60, 45, 0x00000248C0ED}},
+                                              {"Power-On Hours", SmartMeasurement{9, 94, 94, 0, 0x0000000016D4}},
+                                              {"Spin Retry Count", SmartMeasurement{10, 100, 100, 97, 0x000000000000}},
+                                              {"Power Cycle Count", SmartMeasurement{12, 100, 100, 20, 0x00000000001F}},
+                                              {"Vendor Specific", SmartMeasurement{18, 100, 100, 50, 0x000000000000}},
+                                              {"Reported Uncorrectable Errors", SmartMeasurement{187, 100, 100, 0, 0x000000000000}},
+                                              {"Command Timeout", SmartMeasurement{188, 100, 97, 0, 0x000200020007}},
+                                              {"Airflow Temperature", SmartMeasurement{190, 69, 53, 0, 0x00001F1E001F}},
+                                              {"Power-off Retract Count", SmartMeasurement{192, 100, 100, 0, 0x000000000003}},
+                                              {"Load/Unload Cycle Count", SmartMeasurement{193, 99, 99, 0, 0x00000000086C}},
+                                              {"Temperature", SmartMeasurement{194, 31, 47, 0, 0x000C0000001F}},
+                                              {"Current Pending Sector Count", SmartMeasurement{197, 100, 100, 0, 0x000000000000}},
+                                              {"Uncorrectable Sector Count", SmartMeasurement{198, 100, 100, 0, 0x000000000000}},
+                                              {"UltraDMA CRC Error Count", SmartMeasurement{199, 200, 200, 0, 0x000000000000}},
+                                              {"Write Error Rate", SmartMeasurement{200, 100, 100, 1, 0x000000000000}},
+                                              {"Head Flying Hours", SmartMeasurement{240, 100, 253, 0, 0x987A0000016C}},
+                                              {"Total Host Writes", SmartMeasurement{241, 100, 253, 0, 0x000948A05B27}},
+                                              {"Total Host Reads", SmartMeasurement{242, 100, 253, 0, 0x0037FC69C2D8}},
+                                              };
+    const SmartAttribute2Values actualValue = CrystalDiskInfoOutputAnalyzer::AnalyzeSmartSection(smartRawContentsHDD);
     QCOMPARE(smartRawContentsHDD.trimmed().count('\n'), 22); // Ensure we have 22 lines of SMART data
     QCOMPARE(actualValue.size(), 22);                        // Currently returns an empty dict, adjust as needed
     QCOMPARE(actualValue, expectedValue);
@@ -272,19 +275,22 @@ F2 100 253 __0 0037FC69C2D8 Total Host Reads)"};
     SerialNumber2Property expectSerial2MeasuresTbl //
         {
          {"ZR52JSQW",
-          Attribute2Values{
-                           {"Read Error Rate", Measurement{1, 82, 64, 44, 0x000008FD2E90}},
-                           }},
+          SmartAttribute2Values{
+                                {"Read Error Rate", SmartMeasurement{1, 82, 64, 44, 0x000008FD2E90}},
+                                {"Health Status", SmartMeasurement{0xFF, 100, 100, 80, 100}},
+                                }},
          {"3FHDSZXT",
-          Attribute2Values{
-          {"Read Error Rate", Measurement{1, 100, 100, 1, 0x000000000000}},
-          {"Throughput Performance", Measurement{2, 135, 135, 54, 0x000000000064}},
+          SmartAttribute2Values{
+          {"Read Error Rate", SmartMeasurement{1, 100, 100, 1, 0x000000000000}},
+          {"Throughput Performance", SmartMeasurement{2, 135, 135, 54, 0x000000000064}},
+          {"Health Status", SmartMeasurement{0xFF, 98, 98, 80, 98}},
           }},
          };
 
     std::pair<int, SerialNumber2Property> expectValue{expectTimeStamp, expectSerial2MeasuresTbl};
 
     std::pair<int, SerialNumber2Property> actualValue = CrystalDiskInfoOutputAnalyzer::AnalyzeAFileContents(s_rawContents_time1);
+
     QCOMPARE(actualValue, expectValue);
   }
 

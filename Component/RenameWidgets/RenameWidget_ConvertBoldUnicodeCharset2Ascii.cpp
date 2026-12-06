@@ -13,7 +13,7 @@ QToolBar* RenameWidget_ConvertBoldUnicodeCharset2Ascii::InitControlTB() {
   return unicode2AsciiTb;
 }
 
-QStringList RenameWidget_ConvertBoldUnicodeCharset2Ascii::RenameCore(const QStringList& replaceeList) {
+QStringList RenameWidget_ConvertBoldUnicodeCharset2Ascii::RenameCore(const QStringList& replaceeList) const {
   ConvertUnicodeCharsetToAscii cbuctt;
   return cbuctt.BatchCovert2Text(replaceeList);
 }

@@ -27,7 +27,7 @@ QToolBar* RenameWidget_SwapFileNames::InitControlTB() {
   return reverseLstTb;
 }
 
-QStringList RenameWidget_SwapFileNames::RenameCore(const QStringList& replaceeList) {
+QStringList RenameWidget_SwapFileNames::RenameCore(const QStringList& replaceeList) const {
   if (replaceeList.isEmpty()) {
     return replaceeList;
   }

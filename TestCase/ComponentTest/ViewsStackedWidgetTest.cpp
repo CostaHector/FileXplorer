@@ -1030,7 +1030,7 @@ private slots:
     {  // Preparation:
       const QString dbName{mTDir.itemPath("SelectionOnMovieViewTest.db")};
       const QString connName{"SelectionOnMovieViewTestConn"};
-      const QString tableName{MountPathTableNameMapper::toTableName(footballOriPath)}; // base32 code path
+      const QString tableName{MountHelper::toTableName(footballOriPath)}; // base32 code path
       QVERIFY(tableName != "MOVIE");
 
       MOCKER(SystemPath::VIDS_DATABASE).expects(exactly(1)).will(returnValue(dbName));

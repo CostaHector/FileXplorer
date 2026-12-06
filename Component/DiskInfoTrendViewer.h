@@ -15,20 +15,21 @@ class QValueAxis;
 
 class DiskInfoTrendViewer : public QDialog {
 public:
-  explicit DiskInfoTrendViewer(QWidget* parent = nullptr);
+  explicit DiskInfoTrendViewer(const QString& sn2NameLF = "", QWidget* parent = nullptr);
   QSize sizeHint() const {
     return {1024, 768};
   }
   void ScanTxtUnderAFolder(const QString& workPath);
+  void MockScanTxtUnderAFolder(QString&& workPath, Time2DiskInfoMap&& diskInfoSnaps);
 
 private:
   void subscribe();
-  void onSerialNumberChanged(const QString& sn);
+  void onSerialNumberChanged(const QString& mountPointNameAndSerialNumber);
   void onAttributeChanged();
   void onRescan();
 
   QStringList getAllSerialNumbers();
-  QStringList getAttrListForSn(const QString& sn);
+  QStringList getAttrListForSn(const QString& newSerialNumber);
   void refreshSnList();
   void drawPlot();
 
@@ -50,5 +51,10 @@ private:
   QtCharts::QDateTimeAxis* m_axisX = nullptr;
   QtCharts::QValueAxis* m_axisLeftY = nullptr;
   QtCharts::QValueAxis* m_axisRightY = nullptr;
+
+  static std::vector<std::pair<QString, QString>> ParseSerialNumber2MountPointText(QString rawContentLF);
+  const std::vector<std::pair<QString, QString>> m_serialNumber2MountPointNameList; // used in sort
+  const std::map<QString, QString> m_serialNumber2MountPointName;
+  const QStringList m_IMPORTANT_ATTRIBUTES_LIST;
 };
 #endif // DISKINFOTRENDVIEWER_H

@@ -1,7 +1,7 @@
 #include "SceneListView.h"
 #include "NotificatorMacro.h"
 #include "ScenesListModel.h"
-#include "PlayVideo.h"
+#include "SystemAppHelper.h"
 #include "PublicCheckMacro.h"
 #include "NotificatorMacro.h"
 #include "PathTool.h"
@@ -67,13 +67,12 @@ SceneListView::~SceneListView() {
 }
 
 bool SceneListView::onOpenCorrespondingFolder() {
-  const QModelIndex& curInd = currentIndex();
-  if (!curInd.isValid()) {
+  const QModelIndex srcInd = currentIndexSource();
+  if (!srcInd.isValid()) {
     return false;
   }
-  const QModelIndex& srcInd = _sceneSortProxyModel->mapToSource(curInd);
-  const QString& scenePath = _sceneModel->absolutePath(srcInd);
-  bool openResult = on_ShiftEnterPlayVideo(scenePath);
+  const QString scenePath = _sceneModel->absolutePath(srcInd);
+  const bool openResult = SystemAppHelper::onShiftEnterPlayVideo(scenePath);
   LOG_D("Play path: [%s]", qPrintable(scenePath));
   return openResult;
 }
@@ -240,7 +239,8 @@ bool SceneListView::onClickEvent(const QModelIndex& current) {
     emit currentSceneChanged("Nothing selected", "", {}, {});
     return false;
   }
-  const QModelIndex& srcInd = _sceneSortProxyModel->mapToSource(current);
+  const QModelIndex srcInd = _sceneSortProxyModel->mapToSource(current);
+
   const QString& name = _sceneModel->baseName(srcInd);
   const QString& jsonPath = _sceneModel->GetJson(srcInd);
   TagsHelper::GetInst().UpdateTagsActionCheckedStatus(JsonParser::GetTagsFromJsonFile(jsonPath));

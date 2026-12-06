@@ -4,11 +4,11 @@
 #include <QString>
 #include <QStringList>
 
-namespace MountPathTableNameMapper {
+namespace MountHelper {
 bool isMountPointOnline(const QString& mountPoint);
 QString toTableName(const QString& mountPath);
 QString toMountPath(const QString& tableName, bool& bConversionOk);
 QStringList CandidateTableNamesList();
-}  // namespace MountPathTableNameMapper
+}  // namespace MountHelper
 
 #endif  // MOUNTHELPER_H

@@ -7,6 +7,7 @@
 #include "JsonUpdater.h"
 #include "RenameActions.h"
 #include "RightClickMenuActions.h"
+#include "SystemAppHelper.h"
 #include "VideoMetaRecordNormalizer.h"
 #include "ViewActions.h"
 #include "FileLeafAction.h"
@@ -45,7 +46,6 @@
 #include "CopyStringListToClipboard.h"
 #include "LowResImgsRemover.h"
 #include "FilesNameBatchStandardizer.h"
-#include "PlayVideo.h"
 #include "ViewTypeTool.h"
 #include "VideoStoryboard.h"
 
@@ -71,15 +71,12 @@
 #include "ShadowRenamer.h"
 #include "ShadowRenamerActions.h"
 #include "StagingStatisticsDialog.h"
+#include "SystemPath.h"
+
 
 #include <QApplication>
 #include <QInputDialog>
-#include <QTextStream>
 #include <QMessageBox>
-#include <QProcess>
-#include <QUrl>
-#include <QDesktopServices>
-#include <QFontDialog>
 
 using namespace ViewTypeTool;
 
@@ -436,7 +433,7 @@ QStringList FileXplorerEvent::FsmSelectedItems() const { // for file-systemmodel
   return filePaths;
 }
 
-bool FileXplorerEvent::on_searchKeywordInSystemDefaultExplorer() const {
+bool FileXplorerEvent::on_searchKeywordUsingSystemApp(bool usingEverything) const {
   ViewTypeTool::ViewType vt = _contentPane->GetVt();
   if (!ViewTypeTool::IsChromeSearchAvail(vt)) {
     LOG_WARN_NP("Current View type not support search keyword", ViewTypeTool::c_str(vt));
@@ -448,22 +445,7 @@ bool FileXplorerEvent::on_searchKeywordInSystemDefaultExplorer() const {
   m_clipboard->setText(imgFileAbsPathGuess, QClipboard::Mode::Clipboard);
   QString fileBaseName = PathTool::GetBaseName(absFilePath);
   QString forSearch = fileBaseName.replace(JSON_RENAME_REGEX::INVALID_GOOGLE_SEARCH_LETTER, " ");
-
-  QString url;
-  if (!forSearch.isEmpty()) {
-    static const QString HTML_URL_TEMPLATE{"https://www.google.com/search?&q=%1&udm=2"};
-    static const QString HTML_URL_TEMPLATE_YANDEX{"https://yandex.ru/images/search?text=%1"};
-    url = HTML_URL_TEMPLATE.arg(forSearch);
-  } else {
-    url = "https://www.google.com/";
-  }
-
-  if (!QDesktopServices::openUrl(QUrl{url})) {
-    LOG_WARN_NP("[Failed] Cannot open URL in default browser:", url);
-    return false;
-  }
-  LOG_OK_NP("[Ok] opened URL in default browser:", url);
-  return true;
+  return SystemAppHelper::SearchKeyword(forSearch, usingEverything);
 }
 
 bool FileXplorerEvent::on_calcMD5() const {
@@ -625,7 +607,8 @@ void FileXplorerEvent::subscribe() {
 
   {
     auto& rightClickMenuInst = g_rightClickActions();
-    connect(rightClickMenuInst._SEARCH_IN_NET_EXPLORER, &QAction::triggered, this, &FileXplorerEvent::on_searchKeywordInSystemDefaultExplorer);
+    connect(rightClickMenuInst._SEARCH_IN_NET_EXPLORER, &QAction::triggered, this, [this](){ on_searchKeywordUsingSystemApp(false); });
+    connect(rightClickMenuInst._SEARCH_IN_EVERYTHING, &QAction::triggered, this, [this](){ on_searchKeywordUsingSystemApp(true); });
     connect(rightClickMenuInst._CALC_MD5_ACT, &QAction::triggered, this, &FileXplorerEvent::on_calcMD5);
     connect(rightClickMenuInst._PROPERTIES, &QAction::triggered, this, &FileXplorerEvent::on_properties);
     connect(rightClickMenuInst._FORCE_REFRESH_FILESYSTEMMODEL, &QAction::triggered, this, &FileXplorerEvent::on_forceRefreshFileSystemModel);
@@ -815,18 +798,7 @@ bool FileXplorerEvent::on_OpenInTerminal() const {
     LOG_D("path[%s] not exist", qPrintable(path));
     return false;
   }
-#ifdef _WIN32
-  LOG_W("WINDOWS not support now");
-  return false;
-#else
-  const QString pth = QDir::toNativeSeparators(path);
-  QProcess process;
-  QStringList args;
-  process.setProgram("gnome-terminal");
-  args << QString("--working-directory=%1").arg(pth);
-  process.setArguments(args);
-  return process.startDetached(); // Start the process in detached mode instead of start
-#endif
+  return SystemAppHelper::OpenPathInTerminal(path);
 }
 
 bool FileXplorerEvent::on_forceRefreshFileSystemModel() {
@@ -1079,7 +1051,8 @@ int FileXplorerEvent::on_ShowDiskInfoTrendViewer() {
               qPrintable(workPath));
     return -1;
   }
-  DiskInfoTrendViewer dlg;
+  const QString fileFullPath = SystemPath::SERIAL_NUMBER_TO_MOUNT_POINT_FOLDER_NAME_TABLE();
+  DiskInfoTrendViewer dlg{QFileInfo{fileFullPath}.isFile() ? FileTool::StringTextReader(fileFullPath) : ""};
   dlg.ScanTxtUnderAFolder(workPath);
   return dlg.exec();
 }
@@ -1100,7 +1073,7 @@ bool FileXplorerEvent::on_PlayVideo() const {
     LOG_INFO_P("[Abort] Play", "playPath[%s]", qPrintable(playPath));
     return true;
   }
-  if (!on_ShiftEnterPlayVideo(playPath)) {
+  if (!SystemAppHelper::onShiftEnterPlayVideo(playPath)) {
     LOG_INFO_NP("[Failed] Play", playPath);
     return false;
   }

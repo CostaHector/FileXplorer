@@ -4,8 +4,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
-#include <QFile>
-#include <QIODevice>
+#include <QFileInfo>
 #include <QRegularExpression>
 
 const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_smartPatternHDD{R"(^(?<id>[0-9A-Fa-f]+)\s+)"
@@ -17,14 +16,23 @@ const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_smartPatternHDD{R"(^(?
 const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_smartPatternSSD{R"(^(?<id>[0-9A-Fa-f]+)\s+)"
                                                                           R"((?<raw_hex>[0-9A-Fa-f]{12})\s+)"
                                                                           R"((?<attr_name>.+)$)"};
-const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_datePat{R"(^\s*Date\s*:\s*(\d{4}/\d{2}/\d{2}\s+\d{2}:\d{2}:\d{2}))"};
+const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_datePat{R"(^\s*Date\s*:\s*(\d{4}/\d{2}/\d{2}\s+\d{1,2}:\d{1,2}:\d{1,2}))"};
 const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_diskStartPat{R"(^\s*\(\d+\)\s+.+)"};
-const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_snPat{R"(^\s*Serial Number\s*:\s*(\S+))"};
 const QRegularExpression CrystalDiskInfoOutputAnalyzer::s_smartHeaderPat{R"(^\s*-- S\.M\.A\.R\.T\. --------------------------------------------------------------)"};
 
+bool CrystalDiskInfoOutputAnalyzer::isLineDiskStart(const QStringList &lines, int lineNo) {
+  bool bInputValid{lines.size() >= 3 && 1 <= lineNo && lineNo <= lines.size() - 1};
+  if (!bInputValid) {
+    return false;
+  }
+  return s_diskStartPat.match(lines[lineNo]).hasMatch()              //
+         && lines[lineNo - 1].count('-') == lines[lineNo - 1].size() //
+         && lines[lineNo + 1].count('-') == lines[lineNo + 1].size();
+};
+
 // 解析单个 -- S.M.A.R.T. 块, 支持SSD和HDD
-Attribute2Values CrystalDiskInfoOutputAnalyzer::AnalyzeSmartSection(const QString &smartRawContentsLF) {
-  Attribute2Values diskMeasurements;
+SmartAttribute2Values CrystalDiskInfoOutputAnalyzer::AnalyzeSmartSection(const QString &smartRawContentsLF) {
+  SmartAttribute2Values diskMeasurements;
   const QString normalized = smartRawContentsLF.trimmed();
   if (normalized.isEmpty()) {
     return diskMeasurements;
@@ -100,29 +108,77 @@ Attribute2Values CrystalDiskInfoOutputAnalyzer::AnalyzeSmartSection(const QStrin
     int id = gid.toInt(&ok, 16);
     qint64 rawValue = grawhex.toLongLong(&ok, 16);
 
-    Measurement meas{id, current, worst, threshold, rawValue};
+    SmartMeasurement meas{id, current, worst, threshold, rawValue};
     diskMeasurements[gname] = meas;
   }
 
   return diskMeasurements;
 }
 
+bool ParseSerialNumberAndHealthStatus(const QStringList& lines, int i,
+                                      QString& serialNumber, int& healthStatusValue, int& endIndexGeneralDiskInfoBlock) {
+  endIndexGeneralDiskInfoBlock = lines.indexOf("", i);
+  if (endIndexGeneralDiskInfoBlock == -1) {
+    LOG_W("No empty line find after disk general info block[%d]", i);
+    return false;
+  }
+  const QString generalDiskInfo = lines.mid(i, endIndexGeneralDiskInfoBlock - i).join('\n');
+  int serialNumberStartIndex = generalDiskInfo.indexOf("Serial Number : ", Qt::CaseInsensitive);
+  if (serialNumberStartIndex == -1) {
+    LOG_W("No serial number find in disk general info block[%s]", qPrintable(generalDiskInfo));
+    return false;
+  }
+  serialNumberStartIndex += sizeof("Serial Number : ") - 1;
+  const int serialNumberEndIndex = generalDiskInfo.indexOf('\n', serialNumberStartIndex);
+  if (serialNumberEndIndex == -1) {
+    LOG_W("No newline find after Serial Number : [%s]", qPrintable(generalDiskInfo));
+    return false;
+  }
+  serialNumber = generalDiskInfo.mid(serialNumberStartIndex, serialNumberEndIndex - serialNumberStartIndex);
+  int healthStatusStartIndex = generalDiskInfo.indexOf("Health Status : ", Qt::CaseInsensitive);
+  if (healthStatusStartIndex == -1) {
+    LOG_W("No health status find in disk general info block[%s]", qPrintable(generalDiskInfo));
+    return false;
+  }
+  healthStatusStartIndex += sizeof("Health Status : ") - 1;
+  int healthStatusPerLeftBraceStartIndex = generalDiskInfo.indexOf('(', healthStatusStartIndex);
+  healthStatusValue = 100;
+  if (healthStatusPerLeftBraceStartIndex != -1) {
+    // 没有左括号时视为100
+    int healthStatusPerNumberStart = healthStatusPerLeftBraceStartIndex + 1;
+    int healthStatusPerNumberEnd = generalDiskInfo.indexOf(" %)", healthStatusPerNumberStart);
+    if (healthStatusPerNumberEnd != -1) {
+      bool isNumber{false};
+      QString numberStr = generalDiskInfo.mid(healthStatusPerNumberStart, healthStatusPerNumberEnd - healthStatusPerNumberStart);
+      healthStatusValue = numberStr.toInt(&isNumber);
+      if (!isNumber) {
+        LOG_W("Health status[%s] not a number", qPrintable(numberStr));
+        return false;
+      }
+    } else {
+      LOG_W("No percentage mark find in after left brace[%d]", healthStatusPerNumberStart);
+      return false;
+    }
+  }
+  return true;
+}
+
 Time2DiskInfoMapValue CrystalDiskInfoOutputAnalyzer::AnalyzeAFileContents(const QString &rawContentsLFSeperated) {
   /*
    * 1个输入rawContentsLFSeperated, 里面可能有多个Disk
      提取Date 信息, 转成int时间
-     提取 Serial Number
-     解析每一个 -- S.M.A.R.T. -------------------------------------------------------------- 下方信息作为 Measurement 结构体的构造函数入参
+     提取 Serial Number, 通用信息
+     解析每一个 -- S.M.A.R.T. -------------------------------------------------------------- 下方信息作为 SmartMeasurement 结构体的构造函数入参
    */
   const QString content = rawContentsLFSeperated.trimmed();
-  const QStringList lines = content.split('\n');
+  const QStringList lines = content.split('\n', Qt::KeepEmptyParts);
 
   qint64 timestamp{-1};
   for (const QString &line : lines) {
     const QRegularExpressionMatch m_date = s_datePat.match(line);
     if (m_date.hasMatch()) {
       QString dtStr = m_date.captured(1);
-      QDateTime dt = QDateTime::fromString(dtStr, "yyyy/MM/dd HH:mm:ss");
+      QDateTime dt = QDateTime::fromString(dtStr, "yyyy/MM/dd H:m:s");
       // dt.setTimeSpec(Qt::LocalTime); // 考虑跨时区统一到+0区
       timestamp = dt.toMSecsSinceEpoch(); // 毫秒秒级别
       break;
@@ -139,16 +195,6 @@ Time2DiskInfoMapValue CrystalDiskInfoOutputAnalyzer::AnalyzeAFileContents(const 
  (06) WDC  WUH721818ALE6L4
 ----------------------------------------------------------------------------
    */
-  const auto isLineDiskStart = [](const QStringList &lines, int lineNo) -> bool {
-    bool bInputValid{lines.size() >= 3 && 1 <= lineNo && lineNo <= lines.size() - 1};
-    if (!bInputValid) {
-      return false;
-    }
-    return s_diskStartPat.match(lines[lineNo]).hasMatch()              //
-           && lines[lineNo - 1].count('-') == lines[lineNo - 1].size() //
-           && lines[lineNo + 1].count('-') == lines[lineNo + 1].size();
-  };
-
   SerialNumber2Property ret;
 
   int i = 0;
@@ -161,46 +207,32 @@ Time2DiskInfoMapValue CrystalDiskInfoOutputAnalyzer::AnalyzeAFileContents(const 
     // 找到了一个新磁盘块, 开始行=当前行+2
     i += 2;
 
-    QString sn;
-    QStringList smartBlockLines;
-    bool inSmart = false;
-
-    while (i < total) {
-      // 遇到下一个磁盘起始标记，终止当前磁盘
-      if (isLineDiskStart(lines, i)) {
-        break;
-      }
-
-      const QString &subline = lines[i];
-      const QRegularExpressionMatch m_sn = s_snPat.match(subline);
-      if (m_sn.hasMatch()) {
-        sn = m_sn.captured(1);
-      }
-
-      // 命中 SMART 分隔线，开始收集 SMART 内容
-      if (s_smartHeaderPat.match(subline).hasMatch()) {
-        inSmart = true;
-        ++i;
-        continue;
-      }
-
-      // SMART 收集阶段，直到空行
-      if (inSmart) {
-        if (subline.isEmpty()) {
-          inSmart = false;
-          break;
-        }
-        smartBlockLines << subline;
-      }
-      ++i;
+    // 解析通用信息块中的序列号和健康度
+    QString serialNumber;
+    int healthStatusValue{100};
+    int endIndexGeneralDiskInfoBlock{i};
+    if (!ParseSerialNumberAndHealthStatus(lines, i, serialNumber, healthStatusValue, endIndexGeneralDiskInfoBlock)) {
+      break;
     }
+
+    i = endIndexGeneralDiskInfoBlock + 1;
+    if (!s_smartHeaderPat.match(lines[i]).hasMatch()) {
+      LOG_W("No smart seperated line find");
+      break;
+    }
+
+    ++i;
+    const int smartBlockEndIndex = lines.indexOf("", i);
+    if (smartBlockEndIndex == -1) {
+      LOG_W("No new line after smart block start line[%d]", i);
+      break;
+    }
+    const QString smartText = lines.mid(i, smartBlockEndIndex - i).join('\n');
 
     // 解析 SMART 区块
-    if (!sn.isEmpty() && !smartBlockLines.isEmpty()) {
-      QString smartText = smartBlockLines.join('\n');
-      Attribute2Values smartMap = AnalyzeSmartSection(smartText);
-      ret[sn] = smartMap;
-    }
+    SmartAttribute2Values smartMap = AnalyzeSmartSection(smartText);
+    smartMap["Health Status"] = SmartMeasurement{0xFF, healthStatusValue, healthStatusValue, 80, healthStatusValue};
+    ret[serialNumber] = smartMap;
   }
 
   return {timestamp, ret};

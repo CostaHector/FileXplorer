@@ -15,7 +15,7 @@ public:
   void InitExtraMemberWidget() override;
   void initExclusiveSetting() override;
 
-  QStringList RenameCore(const QStringList& replaceeList) override;
+  QStringList RenameCore(const QStringList& replaceeList) const override;
   void initCoreName2CastListMap(QMap<QString, QStringList>& initValue) {
     m_relativeJson2CastList.swap(initValue);
   }

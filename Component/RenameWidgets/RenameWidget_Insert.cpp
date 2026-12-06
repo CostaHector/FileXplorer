@@ -5,10 +5,21 @@
 
 RenameWidget_Insert::RenameWidget_Insert(QWidget* parent) //
   : AdvanceRenamer(parent) {
-  insertStrCB = new (std::nothrow) QComboBox;
+  insertStrCB = new (std::nothrow) QComboBox{this};
   CHECK_NULLPTR_RETURN_VOID(insertStrCB)
-  insertAtCB = new (std::nothrow) QComboBox;
+  insertStrCB->setEditable(true);
+  insertStrCB->setCompleter(nullptr);
+  insertStrCB->addItems(MultiLineStr2StrList(RenamerKey::INS_OLD_STR_LIST));
+  insertStrCB->setFocusPolicy(Qt::FocusPolicy::StrongFocus);
+  insertStrCB->setSizePolicy(QSizePolicy::Policy::Expanding, QSizePolicy::Policy::Preferred);
+
+  insertAtCB = new (std::nothrow) QComboBox{this};
   CHECK_NULLPTR_RETURN_VOID(insertAtCB)
+  insertAtCB->setEditable(true);
+  insertAtCB->setCompleter(nullptr);
+  insertAtCB->addItems(MultiLineStr2StrList(RenamerKey::INSERT_INDEXES_LIST));
+  insertAtCB->setFocusPolicy(Qt::FocusPolicy::StrongFocus);
+  insertAtCB->setSizePolicy(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Preferred);
 }
 
 void RenameWidget_Insert::initExclusiveSetting() {
@@ -21,22 +32,11 @@ void RenameWidget_Insert::extraSubscribe() {
 }
 
 void RenameWidget_Insert::InitExtraMemberWidget() {
-  insertStrCB->setEditable(true);
-  insertStrCB->setCompleter(nullptr);
-  insertStrCB->addItems(MultiLineStr2StrList(RenamerKey::INS_OLD_STR_LIST));
-  insertStrCB->setFocusPolicy(Qt::FocusPolicy::StrongFocus);
-  insertStrCB->setSizePolicy(QSizePolicy::Policy::Expanding, QSizePolicy::Policy::Preferred);
-
-  insertAtCB->setEditable(true);
-  insertAtCB->setCompleter(nullptr);
-  insertAtCB->addItems(MultiLineStr2StrList(RenamerKey::INSERT_INDEXES_LIST));
-  insertAtCB->setFocusPolicy(Qt::FocusPolicy::StrongFocus);
-  insertAtCB->setSizePolicy(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Preferred);
 }
 
-QStringList RenameWidget_Insert::RenameCore(const QStringList& replaceeList) {
-  const QString& insertString = insertStrCB->currentText();
-  const QString& insertAtStr = insertAtCB->currentText();
+QStringList RenameWidget_Insert::RenameCore(const QStringList& replaceeList) const {
+  const QString insertString = insertStrCB->currentText();
+  const QString insertAtStr = insertAtCB->currentText();
   bool isnumeric = false;
   int insertAt = insertAtStr.toInt(&isnumeric);
   if (!isnumeric) {

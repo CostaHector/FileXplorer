@@ -19,6 +19,7 @@ class CustomListView : public QListView {
 
   void InitListView();
   QModelIndexList selectedRowsSource() const;
+  QModelIndex currentIndexSource() const;
 
 signals:
   void onUseThumbnailAsDecorationRoleChanged(bool bEnableUse);

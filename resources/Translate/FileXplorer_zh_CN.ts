@@ -524,7 +524,7 @@
 <context>
     <name>DiskInfoTrendViewer</name>
     <message>
-        <location filename="../../Component/DiskInfoTrendViewer.cpp" line="+23"/>
+        <location filename="../../Component/DiskInfoTrendViewer.cpp" line="+72"/>
         <source>Rescan</source>
         <translation>重新扫描</translation>
     </message>
@@ -604,6 +604,37 @@
         <location filename="../../Component/DupImages/DuplicateImagesTable.cpp" line="+24"/>
         <source>Select Same Hash Rows(Ignore first one)</source>
         <translation>选中相同哈希行(保留首个)</translation>
+    </message>
+</context>
+<context>
+    <name>DuplicateVideoDetailsTable</name>
+    <message>
+        <location filename="../../Component/DupVideos/DuplicateVideoDetailsTable.cpp" line="+25"/>
+        <source>Search in Everything</source>
+        <translation>在Everything中搜索</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Recycle</source>
+        <translation>回收</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rename Replace</source>
+        <translation>重命名替换</translation>
+    </message>
+</context>
+<context>
+    <name>DuplicateVideosFinder</name>
+    <message>
+        <location filename="../../Component/DupVideos/DuplicateVideosFinder.cpp" line="+55"/>
+        <source>Previous group</source>
+        <translation>上一个组</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Next group</source>
+        <translation>下一个组</translation>
     </message>
 </context>
 <context>
@@ -2350,6 +2381,11 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <location filename="../../Actions/RightClickMenuActions.cpp" line="+7"/>
         <source>Search in Net Explorer</source>
         <translation>在浏览器中搜索</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Search in Everything</source>
+        <translation>在Everything中搜索</translation>
     </message>
     <message>
         <location line="+7"/>

@@ -10,12 +10,12 @@
 #include <algorithm>
 
 #define OLD_STR_DEFAULT_MODE_MAPPING \
-OLD_STR_DEFAULT_MODE_ITEM(KEEP_EMPTY, 0, "keep empty")\
-    OLD_STR_DEFAULT_MODE_ITEM(LONGEST_COMMON_PREFIX, 1, "longest common prefix")\
+    OLD_STR_DEFAULT_MODE_ITEM(LONGEST_COMMON_PREFIX, 0, "longest common prefix")\
+    OLD_STR_DEFAULT_MODE_ITEM(KEEP_EMPTY, 1, "keep empty")\
     OLD_STR_DEFAULT_MODE_ITEM(SHORTEST_ONE, 2, "shortest one")\
     OLD_STR_DEFAULT_MODE_ITEM(LONGEST_ONE, 3, "longest one")\
 
-    enum OldStrDefaultMode{
+    enum StrReplaceRangeMode{
       OLD_STR_DEFAULT_MODE_BEGIN,
 #define OLD_STR_DEFAULT_MODE_ITEM(enumName, enumVal, enumStr) OLD_STR_DEFAULT_MODE_##enumName = enumVal,
       OLD_STR_DEFAULT_MODE_MAPPING
@@ -23,17 +23,17 @@ OLD_STR_DEFAULT_MODE_ITEM(KEEP_EMPTY, 0, "keep empty")\
           OLD_STR_DEFAULT_MODE_BUTT
     };
 
-bool isOldStrDefaultModeValid(int oldStrDefaultMode) {
+bool isStrReplaceRangeModeValid(int oldStrDefaultMode) {
   return OLD_STR_DEFAULT_MODE_BEGIN <= oldStrDefaultMode && oldStrDefaultMode < OLD_STR_DEFAULT_MODE_BUTT;
 }
 
-OldStrDefaultMode GetOldStrDefaultModeFromMemory() {
+StrReplaceRangeMode GetOldStrDefaultModeFromMemory() {
   bool bOk{false};
   int oldStrDefaultMode = getConfig(RenamerKey::OLD_STR_DEFAULT_MODE_SELECT).toInt(&bOk);
-  if (!bOk || !isOldStrDefaultModeValid(oldStrDefaultMode)) {
+  if (!bOk || !isStrReplaceRangeModeValid(oldStrDefaultMode)) {
     return OLD_STR_DEFAULT_MODE_BEGIN;
   }
-  return static_cast<OldStrDefaultMode>(oldStrDefaultMode);;
+  return static_cast<StrReplaceRangeMode>(oldStrDefaultMode);;
 }
 
 QToolBar* RenameWidget_Replace::InitControlTB() {
@@ -49,7 +49,7 @@ QToolBar* RenameWidget_Replace::InitControlTB() {
   replaceControl->addWidget(pNewLabel);
   replaceControl->addWidget(m_newStrCB);
   replaceControl->addSeparator();
-  replaceControl->addWidget(m_oldStrDefaultModeCB);
+  replaceControl->addWidget(m_strReplaceRangeModeCB);
   replaceControl->addSeparator();
   replaceControl->addWidget(m_caseSensitive);
   replaceControl->addWidget(m_regexCB);
@@ -73,10 +73,10 @@ void RenameWidget_Replace::onCaseSensitiveModeChanged(int caseSensitiveState) {
   OnlyTriggerRenameCore();
 }
 
-QString GetOldStrDefault(const QStringList& oldStrList, OldStrDefaultMode oldStrDefaultMode) {
+QString GetOldStrDefault(const QStringList& oldStrList, StrReplaceRangeMode oldStrDefaultMode) {
   switch (oldStrDefaultMode) {
-    case OLD_STR_DEFAULT_MODE_KEEP_EMPTY: return "";
     case OLD_STR_DEFAULT_MODE_LONGEST_COMMON_PREFIX: return PathTool::longestCommonPrefix(oldStrList);
+    case OLD_STR_DEFAULT_MODE_KEEP_EMPTY: return "";
     case OLD_STR_DEFAULT_MODE_SHORTEST_ONE:
       return oldStrList.isEmpty() ? "" : *std::min_element(oldStrList.begin(), oldStrList.end(),
                                                            [](const QString& a, const QString& b) { return a.length() < b.length(); });
@@ -90,12 +90,12 @@ QString GetOldStrDefault(const QStringList& oldStrList, OldStrDefaultMode oldStr
 
 bool RenameWidget_Replace::UpdateOldStrCbCurrentText() {
   // return false when invalid or unchange
-  int oldStrDefaultMode = m_oldStrDefaultModeCB->currentIndex();
-  if (!isOldStrDefaultModeValid(oldStrDefaultMode)) {
-    LOG_E("oldStrDefaultMode[%d] out of range", oldStrDefaultMode);
+  const int strReplaceRangeMode = m_strReplaceRangeModeCB->currentIndex();
+  if (!isStrReplaceRangeModeValid(strReplaceRangeMode)) {
+    LOG_E("strReplaceRangeMode[%d] out of range", strReplaceRangeMode);
     return false;
   }
-  const OldStrDefaultMode oldStrMode = static_cast<OldStrDefaultMode>(oldStrDefaultMode);
+  const StrReplaceRangeMode oldStrMode = static_cast<StrReplaceRangeMode>(strReplaceRangeMode);
   Configuration().setValue(RenamerKey::OLD_STR_DEFAULT_MODE_SELECT.name, oldStrMode);
 
   const QString beforeOldName = m_oldStrCB->currentText();
@@ -103,7 +103,11 @@ bool RenameWidget_Replace::UpdateOldStrCbCurrentText() {
   if (afterOldName == beforeOldName) {
     return false;
   }
-  setOldNameAndNewName(afterOldName, afterOldName);
+
+  m_oldStrCB->setCurrentText(afterOldName);
+  if (m_newStrCB->isEnabled()) {
+    m_newStrCB->setCurrentText(afterOldName);
+  }
   return true;
 }
 
@@ -140,14 +144,14 @@ void RenameWidget_Replace::InitExtraMemberWidget() {
   m_newStrCB->setEditable(true);
   m_newStrCB->setCompleter(nullptr);
 
-  m_oldStrDefaultModeCB = new (std::nothrow) QComboBox{this};
+  m_strReplaceRangeModeCB = new (std::nothrow) QComboBox{this};
   {
-    CHECK_NULLPTR_RETURN_VOID(m_oldStrDefaultModeCB)
-    m_oldStrDefaultModeCB->addItems(GetOldStrDefaultModeCandidatesList());
-    m_oldStrDefaultModeCB->setCurrentIndex(GetOldStrDefaultModeFromMemory());
-    m_oldStrDefaultModeCB->setFocusPolicy(Qt::FocusPolicy::StrongFocus);
-    m_oldStrDefaultModeCB->setSizePolicy(QSizePolicy::Policy::Minimum, QSizePolicy::Policy::Minimum);
-    m_oldStrDefaultModeCB->setEditable(false);
+    CHECK_NULLPTR_RETURN_VOID(m_strReplaceRangeModeCB)
+    m_strReplaceRangeModeCB->addItems(GetOldStrDefaultModeCandidatesList());
+    m_strReplaceRangeModeCB->setCurrentIndex(GetOldStrDefaultModeFromMemory());
+    m_strReplaceRangeModeCB->setFocusPolicy(Qt::FocusPolicy::StrongFocus);
+    m_strReplaceRangeModeCB->setSizePolicy(QSizePolicy::Policy::Minimum, QSizePolicy::Policy::Minimum);
+    m_strReplaceRangeModeCB->setEditable(false);
   }
 
   m_caseSensitive = new (std::nothrow) QCheckBox{this};
@@ -167,18 +171,17 @@ void RenameWidget_Replace::initExclusiveSetting() {
   regexValidLabel->setVisible(true);
 }
 
-QStringList RenameWidget_Replace::RenameCore(const QStringList& replaceeList) {
-  if (!m_oldStrInited) {
-    // init lineedit only at first time. when lineedit editted by user. lineedit should not init
-    m_oldStrInited = true;
-    UpdateOldStrCbCurrentText();
-    if (m_oldStrCB->lineEdit() != nullptr) {
-      m_oldStrCB->lineEdit()->selectAll();
-    }
-    using CURRENT_INDEX_CHANGED_MEMBER_FUNC = void (QComboBox::*)(int);
-    connect(m_oldStrDefaultModeCB, (CURRENT_INDEX_CHANGED_MEMBER_FUNC)&QComboBox::currentIndexChanged, this, &RenameWidget_Replace::onOldStrDefaultModeChanged);
+void RenameWidget_Replace::InitDefaultConfigAfterItemsSpecified() {
+  // init lineedit only at first time. when lineedit editted by user. lineedit should not init
+  UpdateOldStrCbCurrentText();
+  if (m_oldStrCB->lineEdit() != nullptr) {
+    m_oldStrCB->lineEdit()->selectAll();
   }
+  using CURRENT_INDEX_CHANGED_MEMBER_FUNC = void (QComboBox::*)(int);
+  connect(m_strReplaceRangeModeCB, (CURRENT_INDEX_CHANGED_MEMBER_FUNC)&QComboBox::currentIndexChanged, this, &RenameWidget_Replace::onOldStrDefaultModeChanged);
+}
 
+QStringList RenameWidget_Replace::RenameCore(const QStringList& replaceeList) const {
   const bool isCaseSensitive{m_caseSensitive->checkState() == Qt::CheckState::Checked};
 
   const QString& oldString = m_oldStrCB->currentText();
@@ -200,15 +203,6 @@ QStringList RenameWidget_Replace::RenameCore(const QStringList& replaceeList) {
   return RenameHelper::ReplaceRename(replaceeList, oldString, newString, isCaseSensitive);
 }
 
-void RenameWidget_Replace::setOldLineEditDisabled(bool bDisabled) {
-  m_oldStrCB->setDisabled(bDisabled);
-}
-
-void RenameWidget_Replace::setOldNameAndNewName(const QString& oldName, const QString& newName) {
-  m_oldStrCB->setCurrentText(oldName);
-  m_newStrCB->setCurrentText(newName);
-}
-
 void RenameWidget_Replace::InitExtraCommonVariable() {
   windowTitleFormat = QString("Replace name string | %1 item(s) under [%2]");
   setWindowTitle(windowTitleFormat);
@@ -221,6 +215,7 @@ RenameWidget_Delete::RenameWidget_Delete(QWidget* parent)  //
 void RenameWidget_Delete::initExclusiveSetting() {
   m_newStrCB->setCurrentText("");
   m_newStrCB->setEnabled(false);
+  m_newStrCB->setHidden(true);
   m_newStrCB->setToolTip("New str is identically equal to empty str");
   RenameWidget_Replace::initExclusiveSetting();
 }

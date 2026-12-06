@@ -75,7 +75,7 @@ auto RenameWidget_ArrangeSection::InitExtraMemberWidget() -> void {
   m_recordWasted->setToolTip("If some section(s) is wasted, record it.");
 }
 
-QStringList RenameWidget_ArrangeSection::RenameCore(const QStringList& replaceeList) {
+QStringList RenameWidget_ArrangeSection::RenameCore(const QStringList& replaceeList) const {
   const bool bChopPostFix = _CHOP_POSTFIX->isChecked();
   NameSectionArrange nsa;
 

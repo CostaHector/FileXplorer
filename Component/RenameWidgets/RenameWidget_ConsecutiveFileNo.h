@@ -14,7 +14,7 @@ class RenameWidget_ConsecutiveFileNo : public AdvanceRenamer {
   QToolBar* InitControlTB() override;
   void extraSubscribe() override;
 
-  QStringList RenameCore(const QStringList& replaceeList) override;
+  QStringList RenameCore(const QStringList& replaceeList) const override;
 
  private:
   QLineEdit* m_fileNoStartIndex{nullptr};

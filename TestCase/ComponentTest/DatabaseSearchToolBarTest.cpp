@@ -24,7 +24,7 @@ class DatabaseSearchToolBarTest : public PlainTestSuite {
  private slots:
   void initTestCase() {
     GlobalMockObject::reset();
-    using namespace MountPathTableNameMapper;
+    using namespace MountHelper;
     using namespace MountPathTableNameMapperMock;
     MOCKER(toMountPath).stubs().will(invoke(invokeToMountPath));
     MOCKER(toTableName).stubs().will(invoke(invokeToTableName));

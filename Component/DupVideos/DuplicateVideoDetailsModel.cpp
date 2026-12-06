@@ -127,15 +127,15 @@ int DuplicateVideoDetailsModel::onChangeDetailIndex(int newLeftSelectedRow) {
   const int beforeRowN = rowCount();
   int afterRowN = 0;
   if (newLeftSelectedRow == INVALID_LEFT_SELECTED_ROW) {
-    afterRowN = 0;
-    RowsCountBeginChange(beforeRowN, afterRowN);
+    beginResetModel();
     invalidDataLeftSelectedRows();
-    RowsCountEndChange();
+    endResetModel();
+    afterRowN = rowCount();
   } else {
-    afterRowN = rowCountHelper(newLeftSelectedRow);
-    RowsCountBeginChange(beforeRowN, afterRowN);
+    beginResetModel();
     m_leftSelectedRow = newLeftSelectedRow;
-    RowsCountEndChange();
+    endResetModel();
+    afterRowN = rowCount();
   }
   LOG_D("Details rowCount %d->%d. (left selected row=%d)", beforeRowN, afterRowN, getLeftSelectedRow());
   return afterRowN - beforeRowN;

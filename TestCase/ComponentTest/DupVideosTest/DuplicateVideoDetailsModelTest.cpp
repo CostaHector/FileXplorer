@@ -1,13 +1,10 @@
 #include <QtTest/QtTest>
 #include "PlainTestSuite.h"
 
-
 #include "BeginToExposePrivateMember.h"
 #include "DuplicateVideoDetailsModel.h"
 #include "EndToExposePrivateMember.h"
 
-#include <QDir>
-#include <QDirIterator>
 
 void createTestData(GroupedDupVidListArr& data) {
   // SIZE

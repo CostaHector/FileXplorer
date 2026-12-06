@@ -49,13 +49,15 @@ class AdvanceRenamer : public QDialog {
   virtual void InitExtraMemberWidget() {}
   virtual QToolBar* InitControlTB() = 0;
   virtual void extraSubscribe() {}
-  virtual QStringList RenameCore(const QStringList& replaceeList) = 0;
+  virtual QStringList RenameCore(const QStringList& replaceeList) const = 0;
+  virtual const QStringList& RenameCoreSuffix(const QStringList& replaceeList) const { return replaceeList; }
 
   QString windowTitleFormat = "%1 | %2";
 
  protected:
   static constexpr char NAME_SEP = '\n';
   void showEvent(QShowEvent* event) override;
+  virtual void InitDefaultConfigAfterItemsSpecified() {}
 
   QString preAt(int i) const {
     if (i < 0 || i >= mNames.size()) return "";

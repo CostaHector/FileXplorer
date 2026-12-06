@@ -109,6 +109,15 @@ void RenameWidget_Numerize::extraSubscribe() {
   connect(m_dragToReorderNames, &QAction::triggered, this, &RenameWidget_Numerize::reorderNamesInListView);
 }
 
+void RenameWidget_Numerize::InitDefaultConfigAfterItemsSpecified() {
+  // init lineedit only at first time. when lineedit editted by user. lineedit should not init
+  if (!mNames.isEmpty()) {
+    m_completeBaseName->setText(mNames[0]);
+    m_completeBaseName->selectAll();
+  }
+  connect(m_completeBaseName, &QLineEdit::textChanged, this, &RenameWidget_Numerize::OnlyTriggerRenameCore);
+}
+
 bool RenameWidget_Numerize::reorderNamesInListView() {
   const QString& baseName = m_completeBaseName->text();
   const int startNoInt = m_startNo->currentText().toInt();
@@ -119,21 +128,12 @@ bool RenameWidget_Numerize::reorderNamesInListView() {
     LOG_INFO_NP("Cancel", "User cancelled reorder");
     return false;
   }
-  const QStringList& newNames = dlg.getOrderedNames();
+  const QStringList newNames = dlg.getOrderedNames();
   setNewBaseNames(newNames);
   return true;
 }
 
-QStringList RenameWidget_Numerize::RenameCore(const QStringList& replaceeList) {
-  if (!m_baseNameInited) {
-    // init lineedit only at first time. when lineedit editted by user. lineedit should not init
-    m_baseNameInited = true;
-    if (!replaceeList.isEmpty()) {
-      m_completeBaseName->setText(replaceeList[0]);
-      m_completeBaseName->selectAll();
-    }
-    connect(m_completeBaseName, &QLineEdit::textChanged, this, &RenameWidget_Numerize::OnlyTriggerRenameCore);
-  }
+QStringList RenameWidget_Numerize::RenameCore(const QStringList& replaceeList) const {
   const QStringList& suffixs = mExts;
   const QString& baseName = m_completeBaseName->text();
   const QString& namePattern = m_numberPattern->currentText();

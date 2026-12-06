@@ -93,7 +93,7 @@ private slots:
 
   void init() {
     GlobalMockObject::reset();
-    using namespace MountPathTableNameMapper;
+    using namespace MountHelper;
     using namespace MountPathTableNameMapperMock;
     MOCKER(toMountPath).stubs().will(invoke(invokeToMountPath));
     MOCKER(toTableName).stubs().will(invoke(invokeToTableName));

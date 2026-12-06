@@ -44,7 +44,7 @@ private slots:
     GlobalMockObject::reset();
     MOCKER(QDesktopServices::openUrl).stubs().will(returnValue(true));
     
-    using namespace MountPathTableNameMapper;
+    using namespace MountHelper;
     using namespace MountPathTableNameMapperMock;
     MOCKER(toMountPath).stubs().will(invoke(invokeToMountPath));
     MOCKER(toTableName).stubs().will(invoke(invokeToTableName));

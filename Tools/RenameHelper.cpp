@@ -1,6 +1,6 @@
 #include "RenameHelper.h"
 #include "Logger.h"
-#include <QRegularExpression>
+#include "ItemsPileCategory.h"
 
 namespace RenameHelper {
 QStringList SpecialDigitReplace2Char(const QStringList& replaceeList) {
@@ -127,6 +127,7 @@ QStringList NumerizeRename(const QStringList& replaceeList,
   }
 }
 
+/// @par insertAt: >=0 代表在指定位置插入, <0 代表在末尾编号前插入, 没有编号时则在末尾插入
 QStringList InsertRename(const QStringList& replaceeList, const QString& insertString, const int insertAt) {
   if (replaceeList.isEmpty()) {
     return {};
@@ -135,9 +136,19 @@ QStringList InsertRename(const QStringList& replaceeList, const QString& insertS
     return replaceeList;
   }
   QStringList afterInsert;
-  for (const QString& replacee : replaceeList) {
-    int realInsertAt = (insertAt > replacee.size()) ? replacee.size() : insertAt;
-    afterInsert.append(replacee.left(realInsertAt) + insertString + replacee.mid(realInsertAt));
+  if (insertAt < 0) {
+    // 末尾编号前
+    QRegularExpressionMatch matchResult;
+    for (const QString& replacee : replaceeList) {
+      matchResult = ItemsPileCategory::IMG_PILE_NAME_PATTERN_STRICT.match(replacee);
+      int realInsertAt = matchResult.hasMatch() ? matchResult.captured(1).size() : replacee.size();
+      afterInsert.append(replacee.left(realInsertAt) + insertString + replacee.mid(realInsertAt));
+    }
+  } else {
+    for (const QString& replacee : replaceeList) {
+      int realInsertAt = (insertAt > replacee.size()) ? replacee.size() : insertAt;
+      afterInsert.append(replacee.left(realInsertAt) + insertString + replacee.mid(realInsertAt));
+    }
   }
   return afterInsert;
 }

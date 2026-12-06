@@ -328,7 +328,7 @@ int DbManager::DeleteByWhereClause(const QString& tableName, const QString& wher
 
 bool DbManager::IsTableVolumeOnline(const QString& tableName) {
   bool isPathParseOk{false};
-  QString mountPath = MountPathTableNameMapper::toMountPath(tableName, isPathParseOk);
+  QString mountPath = MountHelper::toMountPath(tableName, isPathParseOk);
   return QFileInfo(mountPath).isDir();
 }
 

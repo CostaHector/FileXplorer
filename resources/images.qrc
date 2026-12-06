@@ -138,7 +138,6 @@
         <file alias="FILE_STRUCTURE_FLATTEN">FileOperation/FILE_STRUCTURE_FLATTEN.svg</file>
         <file alias="FILE_STRUCTURE_PRESERVE">FileOperation/FILE_STRUCTURE_PRESERVE.svg</file>
         <file alias="EXPORT_TO">FileOperation/EXPORT_TO.svg</file>
-        <file alias="_SEARCH_IN_NET_EXPLORER">FileOperation/_SEARCH_IN_NET_EXPLORER.svg</file>
         <file alias="FORCE_RESEARCH">FileOperation/FORCE_RESEARCH.svg</file>
         <file alias="SQLITE_APP">FileOperation/SQLITE_APP.svg</file>
         <file alias="MOVE_TO_TRASH_BIN">FileOperation/MOVE_TO_TRASH_BIN.svg</file>
@@ -344,6 +343,8 @@
         <file alias="NFO_XML_FILE">TopSideToolBarIcons/NFO_XML_FILE.svg</file>
         <file alias="META_INFO_RECORD_NORMALIZER">TopSideToolBarIcons/META_INFO_RECORD_NORMALIZER.svg</file>
         <file alias="MERGE_TEXT_FILE_INTO_JSON">TopSideToolBarIcons/MERGE_TEXT_FILE_INTO_JSON.svg</file>
+        <file alias="_SEARCH_IN_NET_EXPLORER">TopSideToolBarIcons/_SEARCH_IN_NET_EXPLORER.svg</file>
+        <file alias="_SEARCH_IN_EVERYTHING">TopSideToolBarIcons/_SEARCH_IN_EVERYTHING.png</file>
     </qresource>
 
     <qresource prefix="/FramelessWindow">

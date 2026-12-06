@@ -20,7 +20,7 @@ QToolBar* RenameWidget_Digit2Alpha::InitControlTB() {
   return prependTb;
 }
 
-QStringList RenameWidget_Digit2Alpha::RenameCore(const QStringList& replaceeList) {
+QStringList RenameWidget_Digit2Alpha::RenameCore(const QStringList& replaceeList) const {
   if (replaceeList.isEmpty()) {
     return replaceeList;
   }
