@@ -100,8 +100,8 @@ QStringList ExpandRelatedFiles(const QString& path, const QStringList& relPatter
         continue;
       }
       std::tie(fileBaseName, fileExt) = PathTool::GetBaseNameExt(fileName);
-      // fileBaseName == (jsonBaseName + extraContent) + fileExt.
-      // extraContent can be:
+      // fileBaseName == (jsonBaseName + noBaseNameContent) + fileExt.
+      // noBaseNameContent can be:
       // 1. "":           (fileBaseName == jsonBaseName)
       // 2. "_tn"
       // 3.1 " - number": len(fileBaseName) > len(jsonBaseName)
@@ -109,18 +109,18 @@ QStringList ExpandRelatedFiles(const QString& path, const QStringList& relPatter
       // fileName can be endswith:
       // 4.1 "_20260818_155313.075.jpg"
       // 4.2 "_011050.075.jpg"
-      const QString extraContent = fileBaseName.mid(jsonBaseName.size());
-      if (extraContent.isEmpty()) {
+      const QString noBaseNameContent = fileBaseName.mid(jsonBaseName.size()); // 这里要用去除末尾序号的图片的baseName长度
+      if (noBaseNameContent.isEmpty()) {
         filesNeedRename.push_back(isRel ? relPath + '/' + fileName : fileName);
         if (pFile2Pattern) (*pFile2Pattern)[filesNeedRename.back()] = rel2Json;
         continue;
       }
-      if (extraContent == PathTool::THUMBNAIL_FILE_ABBR) {
+      if (noBaseNameContent == PathTool::THUMBNAIL_FILE_ABBR) {
         filesNeedRename.push_back(isRel ? relPath + '/' + fileName : fileName);
         if (pFile2Pattern) (*pFile2Pattern)[filesNeedRename.back()] = rel2Json;
         continue;
       }
-      if (ItemsPileCategory::IMG_PILE_NAME_PATTERN.match(extraContent).hasMatch()) {
+      if (ItemsPileCategory::IMG_PILE_NO_CORE_NAME_PATTERN.match(noBaseNameContent).hasMatch()) {
         filesNeedRename.push_back(isRel ? relPath + '/' + fileName : fileName);
         if (pFile2Pattern) (*pFile2Pattern)[filesNeedRename.back()] = rel2Json;
         continue;
