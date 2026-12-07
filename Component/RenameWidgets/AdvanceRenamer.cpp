@@ -309,10 +309,12 @@ void AdvanceRenamer::onIncludingRelatedFilesToggled(bool bInclude) {
   mExts.swap(osWalker.suffixs);
   mSelectedFilesFullPath.swap(osWalker.filesFullPath);
   m_relNameTE->setPlainText(mRelToNameWithNoRoot.join(NAME_SEP));
-  InitDefaultConfigAfterItemsSpecified();
+  if (!m_hasInitDefaultConfigAfterItemsSpecified) {
+    InitDefaultConfigAfterItemsSpecified();
+    m_hasInitDefaultConfigAfterItemsSpecified = true;
+  }
 
   UpdateNameAndExt();
-
   setWindowTitle(windowTitleFormat.arg(mNames.size()).arg(mWorkPath));
 }
 

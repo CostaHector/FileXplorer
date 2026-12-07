@@ -98,6 +98,7 @@ class AdvanceRenamer : public QDialog {
   void SetApplyResult(bool applyResult) { m_bApplyResult = applyResult; }
   bool IsIncludingRelatedFiles() const {return m_includeRelatedAct != nullptr && m_includeRelatedAct->isChecked(); }
   void onIncludingRelatedFilesToggled(bool bInclude);
+  bool m_hasInitDefaultConfigAfterItemsSpecified{false};
 
   QTextBrowser* m_commandsPreview{nullptr};
   QDialogButtonBox* m_buttonBox{nullptr};
