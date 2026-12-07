@@ -117,7 +117,7 @@ void ThumbnailActions::subscribe() {
   connect(_CUSTOM_RANGE_IMGS, &QAction::triggered, this, &ThumbnailActions::emitCustomFramesRange);
 
   connect(GRAB_A_FRAME, &QAction::triggered, this, [this]() {
-    emit grabFrames(ImageTool::DEFAULT_START_POSITION_SECOND, ImageTool::DEFAULT_INTERVAL_SECOND, ImageTool::DEFAULT_FRAMES_COUNT, isSkipIfAlreadyExist());
+    emit grabFrames(ImageTool::DEFAULT_START_POSITION_MS, ImageTool::DEFAULT_INTERVAL_MS, ImageTool::DEFAULT_FRAMES_COUNT, isSkipIfAlreadyExist());
   });
 
   connect(GRAB_FRAMES_ADVANCE, &QAction::triggered, this, [this]() {
@@ -126,7 +126,7 @@ void ThumbnailActions::subscribe() {
       LOG_INFO_NP("Skip grab", "user cancelled");
       return;
     }
-    emit grabFrames(dlg.startPositionSecond(), dlg.intervalSecond(), dlg.framesCount(), isSkipIfAlreadyExist());
+    emit grabFrames(dlg.startPositionMs(), dlg.intervalMs(), dlg.framesCount(), isSkipIfAlreadyExist());
   });
 }
 

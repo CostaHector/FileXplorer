@@ -6,14 +6,14 @@
 GrabFramesDialog::GrabFramesDialog(QWidget *parent)
   : QDialog(parent) {
   m_startSpin = new QSpinBox(this);
-  m_startSpin->setRange(0, 3600);
-  m_startSpin->setValue(ImageTool::DEFAULT_START_POSITION_SECOND);
-  m_startSpin->setSuffix(tr(" s"));
+  m_startSpin->setRange(0, 60 * 60 * 1000); // [0, 1] hour
+  m_startSpin->setValue(ImageTool::DEFAULT_START_POSITION_MS);
+  m_startSpin->setSuffix(tr(" ms"));
 
   m_intervalSpin = new QSpinBox(this);
-  m_intervalSpin->setRange(1, 600);
-  m_intervalSpin->setValue(ImageTool::DEFAULT_INTERVAL_SECOND);
-  m_intervalSpin->setSuffix(tr(" s"));
+  m_intervalSpin->setRange(1, 60 * 60 * 1000); // [1 ms, 1 hour]
+  m_intervalSpin->setValue(ImageTool::DEFAULT_INTERVAL_MS);
+  m_intervalSpin->setSuffix(tr(" ms"));
 
   m_countSpin = new QSpinBox(this);
   m_countSpin->setRange(1, 100);
@@ -40,11 +40,11 @@ GrabFramesDialog::GrabFramesDialog(QWidget *parent)
   setWindowTitle(tr("Grab Frames Settings"));
 }
 
-int GrabFramesDialog::startPositionSecond() const {
-  return m_startSpin == nullptr ? ImageTool::DEFAULT_START_POSITION_SECOND : m_startSpin->value();
+int GrabFramesDialog::startPositionMs() const {
+  return m_startSpin == nullptr ? ImageTool::DEFAULT_START_POSITION_MS : m_startSpin->value();
 }
-int GrabFramesDialog::intervalSecond() const {
-  return m_intervalSpin == nullptr ? ImageTool::DEFAULT_INTERVAL_SECOND : m_intervalSpin->value();
+int GrabFramesDialog::intervalMs() const {
+  return m_intervalSpin == nullptr ? ImageTool::DEFAULT_INTERVAL_MS : m_intervalSpin->value();
 }
 int GrabFramesDialog::framesCount() const {
   return m_countSpin == nullptr ? ImageTool::DEFAULT_FRAMES_COUNT : m_countSpin->value();

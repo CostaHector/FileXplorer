@@ -8,8 +8,8 @@ class GrabFramesDialog : public QDialog {
   Q_OBJECT
 public:
   explicit GrabFramesDialog(QWidget *parent = nullptr);
-  int startPositionSecond() const;
-  int intervalSecond() const;
+  int startPositionMs() const;
+  int intervalMs() const;
   int framesCount() const;
 
 private:

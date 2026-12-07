@@ -321,7 +321,7 @@ bool FileXplorerEvent::on_ExtractImagesFromThumbnail(int beg, int end, bool skip
   return true;
 }
 
-bool FileXplorerEvent::on_GrabFramesFromVideos(int startPositionSecond, int intervalSecond, int framesCount, bool bSkipIfExist) {
+bool FileXplorerEvent::on_GrabFramesFromVideos(int startPositionMs, int intervalMs, int framesCount, bool bSkipIfExist) {
   if (!__CanNewItem()) {
     return false;
   }
@@ -338,8 +338,8 @@ bool FileXplorerEvent::on_GrabFramesFromVideos(int startPositionSecond, int inte
     LOG_INFO_NP("Skip grab frames", "No video selected");
     return true;
   }
-  const int cnt = ImageTool::GrabFramesFromVideos(videoFiles, startPositionSecond, intervalSecond, framesCount, bSkipIfExist);
-  LOG_OK_P("Grab frames", "%d videos frame grabbed", cnt);
+  const int cnt = ImageTool::GrabFramesFromVideos(videoFiles, startPositionMs, intervalMs, framesCount, bSkipIfExist);
+  LOG_OK_P("Grab frames", "%d videos frame grabbed parm[start:%d interval:%d cnt:%d]", cnt, startPositionMs, intervalMs, framesCount);
   return true;
 }
 

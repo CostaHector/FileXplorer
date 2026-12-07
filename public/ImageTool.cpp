@@ -179,7 +179,8 @@ bool CreateThumbnailCore(const QString& srcImgAbsPath, const QString& dstThumbna
   return true;
 }
 
-int GrabFramesFromVideos(const QStringList& videosAbsPath, int startPositionMS, int intervalSecond, int framesCount, bool bSkipIfExist) {
+// return number of video generated frame image
+int GrabFramesFromVideos(const QStringList& videosAbsPath, int startPositionMS, int intervalMs, int framesCount, bool bSkipIfExist) {
   if (videosAbsPath.isEmpty()) {
     return 0;
   }
@@ -196,7 +197,7 @@ int GrabFramesFromVideos(const QStringList& videosAbsPath, int startPositionMS, 
 
     bool bNeedGrab{false};
     for (int i = 0; i < framesCount; ++i) {
-      const int positionMs = startPositionMS + i * intervalSecond * 1000;
+      const int positionMs = startPositionMS + i * intervalMs;
       const QString timeStamp = QDateTime::fromMSecsSinceEpoch(positionMs, Qt::UTC).toString("HHmmss.zzz");
       const QString destOutputImgPath{PathTool::GetFileNameExtRemoved(vidAbsPath) + "_" + timeStamp + ".jpg"};
       if (bSkipIfExist && QFile::exists(destOutputImgPath)) {

@@ -28,8 +28,8 @@ int CreateThumbnailForAllDirectFoldersUnder(const QString& folderPath, bool bSki
 bool CreateThumbnailCore(const QString& srcImgAbsPath, const QString& dstThumbnailAbsPath, bool bSkipIfExist = true);
 constexpr int EXPECT_THUMBNAIL_SIDE = 256;
 
-constexpr int DEFAULT_START_POSITION_SECOND = 5, DEFAULT_INTERVAL_SECOND = 5, DEFAULT_FRAMES_COUNT = 1;
-int GrabFramesFromVideos(const QStringList& videosAbsPath, int startPositionMS, int intervalSecond, int framesCount, bool bSkipIfExist = true);
+constexpr int DEFAULT_START_POSITION_MS = 5000, DEFAULT_INTERVAL_MS = 5000, DEFAULT_FRAMES_COUNT = 1;
+int GrabFramesFromVideos(const QStringList& videosAbsPath, int startPositionMS, int intervalMs, int framesCount, bool bSkipIfExist = true);
 } // namespace ImageTool
 
 struct IMAGE_SIZE {

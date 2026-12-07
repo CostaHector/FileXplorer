@@ -5,7 +5,6 @@
 #include "TDir.h"
 #include "FileTool.h"
 #include "VideoTestPrecoditionTools.h"
-#include "OnScopeExit.h"
 #include <QPixmapCache>
 
 class ImageToolTest : public PlainTestSuite {
@@ -24,7 +23,7 @@ private:
 
   const QString mExistVidPath{VideoTestPrecoditionTools::VID_DUR_GETTER_SAMPLE_PATH + QString("/Big Buck Bunny SampleVideo_360x240_1mb 13s.mp4")};
   const int mStartPositionMs{5000};
-  const int mIntervalSecond{2};
+  const int mIntervalMs{2000};
   const int mFramesCount{2};
   const QString mExistVidPathSceenshotAt5s{VideoTestPrecoditionTools::VID_DUR_GETTER_SAMPLE_PATH + QString("/Big Buck Bunny SampleVideo_360x240_1mb 13s_000005.000.jpg")}; // 5s
   const QString mExistVidPathSceenshotAt7s{VideoTestPrecoditionTools::VID_DUR_GETTER_SAMPLE_PATH + QString("/Big Buck Bunny SampleVideo_360x240_1mb 13s_000007.000.jpg")}; // 5+2=7s
@@ -171,16 +170,16 @@ private slots:
   }
 
   void GrabFramesFromVideos_ok() { //
-    QCOMPARE(ImageTool::GrabFramesFromVideos({}, mStartPositionMs, mIntervalSecond, mFramesCount, true), 0);
-    QCOMPARE(ImageTool::GrabFramesFromVideos({"inexist video.mp4"}, mStartPositionMs, mIntervalSecond, mFramesCount, true), 0);
+    QCOMPARE(ImageTool::GrabFramesFromVideos({}, mStartPositionMs, mIntervalMs, mFramesCount, true), 0);
+    QCOMPARE(ImageTool::GrabFramesFromVideos({"inexist video.mp4"}, mStartPositionMs, mIntervalMs, mFramesCount, true), 0);
 
     QVERIFY(!QFile::exists(mExistVidPathSceenshotAt5s));
     QVERIFY(!QFile::exists(mExistVidPathSceenshotAt7s));
-    QCOMPARE(ImageTool::GrabFramesFromVideos({mExistVidPath}, mStartPositionMs, mIntervalSecond, mFramesCount, true), 1);  // skip if exist
+    QCOMPARE(ImageTool::GrabFramesFromVideos({mExistVidPath}, mStartPositionMs, mIntervalMs, mFramesCount, true), 1);  // skip if exist
     QVERIFY(QFile::exists(mExistVidPathSceenshotAt5s));
     QVERIFY(QFile::exists(mExistVidPathSceenshotAt7s));
-    QCOMPARE(ImageTool::GrabFramesFromVideos({mExistVidPath}, mStartPositionMs, mIntervalSecond, mFramesCount, true), 0);  // skip if exist
-    QCOMPARE(ImageTool::GrabFramesFromVideos({mExistVidPath}, mStartPositionMs, mIntervalSecond, mFramesCount, false), 1); // override if exist
+    QCOMPARE(ImageTool::GrabFramesFromVideos({mExistVidPath}, mStartPositionMs, mIntervalMs, mFramesCount, true), 0);  // skip if exist
+    QCOMPARE(ImageTool::GrabFramesFromVideos({mExistVidPath}, mStartPositionMs, mIntervalMs, mFramesCount, false), 1); // override if exist
   }
 };
 
