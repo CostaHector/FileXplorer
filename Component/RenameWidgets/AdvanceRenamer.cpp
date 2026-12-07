@@ -258,11 +258,11 @@ void AdvanceRenamer::onIncludingSub(int includingSubState) {
 }
 
 void AdvanceRenamer::onNameExtRespective(int bStateIndependent) {
-  const bool bNameExtIndependent{bStateIndependent == Qt::Checked};
-  setConfig(RenamerKey::NAME_EXT_INDEPENDENT, bNameExtIndependent);
-  m_oExtTE->setVisible(bNameExtIndependent);
-  m_nExtTE->setVisible(bNameExtIndependent);
-  if (bNameExtIndependent) {
+  const bool bNameExt{bStateIndependent == Qt::Checked};
+  setConfig(RenamerKey::NAME_EXT_INDEPENDENT, bNameExt);
+  m_oExtTE->setHidden(!bNameExt);
+  m_nExtTE->setHidden(!bNameExt);
+  if (bNameExt) {
     for (int i = 0; i < mExts.size(); ++i) {
       std::tie(mNames[i], mExts[i]) = PathTool::GetBaseNameExt(mNames[i]);
     }

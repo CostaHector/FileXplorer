@@ -3,14 +3,10 @@
 #include "PathTool.h"
 #include "FileTool.h"
 #include "RelatedHelper.h"
-#include "RecycleCfmDlg.h"
 #include "ImageViewerActions.h"
 #include "FileBatchOps.h"
-#include "FileOperatorPub.h"
-#include "UndoRedo.h"
 #include "FileOpActs.h"
 #include "PublicCheckMacro.h"
-#include "NotificatorMacro.h"
 
 #include <QPixmap>
 #include <QMenu>
@@ -47,13 +43,13 @@ FileImageViewer::FileImageViewer(const QString& memoryKeyName, QWidget* parent) 
   mNaviToolBar->addSeparator();
   mRenameImageRelatedFilesAct = mNaviToolBar->addAction(QIcon{":img/NAME_STR_REPLACER_PATH"}, "Rename(Replace)");
   CHECK_NULLPTR_RETURN_VOID(mRenameImageRelatedFilesAct);
-  mRenameImageRelatedFilesAct->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key::Key_M));
+  mRenameImageRelatedFilesAct->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key::Key_R));
   mRenameImageRelatedFilesAct->setToolTip(QString("<b>%1 (%2)</b><br/>Rename current image and its related files.").arg(mRenameImageRelatedFilesAct->text(), mRenameImageRelatedFilesAct->shortcut().toString()));
 
   mNaviToolBar->addSeparator();
   m_recycleThisImageButton = mNaviToolBar->addAction(QIcon{":img/MOVE_TO_TRASH_BIN"}, "Recycle");
   CHECK_NULLPTR_RETURN_VOID(m_recycleThisImageButton);
-  m_recycleThisImageButton->setShortcut(QKeySequence(Qt::KeyboardModifier::ControlModifier | Qt::Key_D));
+  m_recycleThisImageButton->setShortcut(QKeySequence(Qt::Key_Delete));
   m_recycleThisImageButton->setShortcutVisibleInContextMenu(true);
   m_recycleThisImageButton->setToolTip(
       QString("<b>%1 (%2)</b><br/>Move the current image to the trash bin.")
@@ -63,7 +59,7 @@ FileImageViewer::FileImageViewer(const QString& memoryKeyName, QWidget* parent) 
 
   m_recyleThisImageAndRelatedButton = mNaviToolBar->addAction(QIcon{":img/MOVE_TO_TRASH_BIN_INCLUDE_RELATED"}, "Recyle Related");
   CHECK_NULLPTR_RETURN_VOID(m_recyleThisImageAndRelatedButton);
-  m_recyleThisImageAndRelatedButton->setShortcut(QKeySequence(Qt::Key_Delete));
+  m_recyleThisImageAndRelatedButton->setShortcut(QKeySequence(Qt::KeyboardModifier::ControlModifier | Qt::Key_D));
   m_recyleThisImageAndRelatedButton->setShortcutVisibleInContextMenu(true);
   m_recyleThisImageAndRelatedButton->setToolTip(
       QString("<b>%1 (%2)</b><br/>Delete the current image along with all associated sidecar files (e.g., .xmp, .pp3, or paired RAW+JPEG).")
