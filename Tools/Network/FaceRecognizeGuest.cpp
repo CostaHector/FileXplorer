@@ -46,6 +46,7 @@ bool FaceRecognizeGuest::PostRecognize(const QPixmap &pixmap, QLabel* pResultLab
   {
     QUrlQuery query;
     query.addQueryItem("topK", QString::number(topK > 0 ? topK : 1));
+    query.addQueryItem("withText", QString::number(1));
     url.setQuery(query);
   }
 
@@ -89,23 +90,29 @@ bool FaceRecognizeGuest::PostRecognize(const QPixmap &pixmap, QLabel* pResultLab
 
     const QJsonArray faceNamesList = obj.value("faceNamesList").toArray();
     const QJsonArray similarityScoresList  = obj.value("similarityScoresList").toArray();
-
-    QString matchResult = GetMatchResultStr(faceNamesList, similarityScoresList);
+    const QString textInImage  = obj.value("text").toString();
+    QString matchResult = GetMatchResultStr(faceNamesList, similarityScoresList, textInImage);
     LOG_W("Recognize Result:%s", qPrintable(matchResult));
     if (pResultLabel != nullptr) pResultLabel->setText(matchResult);
   });
   return true;
 }
 
-QString FaceRecognizeGuest::GetMatchResultStr(const QJsonArray &names, const QJsonArray &scores) {
-  if (names.isEmpty() || names.size() != scores.size()) {
-    return QString::asprintf("No Match find at all [%d, %d]", names.size(), scores.size());
-  }
+QString FaceRecognizeGuest::GetMatchResultStr(const QJsonArray &names, const QJsonArray &scores, const QString& textInImage) {
   QString msg;
-  msg += "Rate Name\n";
-  const int n = qMin(names.size(), scores.size());
-  for (int i = 0; i < n; ++i) {
-    msg += QString::asprintf("%.2f %s\n", scores[i].toDouble(0), qPrintable(names[i].toString()));
+  if (!names.isEmpty() && names.size() == scores.size()) {
+    msg += "Rate Name\n";
+    const int n = qMin(names.size(), scores.size());
+    for (int i = 0; i < n; ++i) {
+      msg += QString::asprintf("%.2f %s\n", scores[i].toDouble(0), qPrintable(names[i].toString()));
+    }
+  } else {
+    msg += QString::asprintf("No Match find at all [%d, %d]", names.size(), scores.size());
+  }
+
+  if (!textInImage.isEmpty()) {
+    msg += '\n';
+    msg += textInImage;
   }
   return msg;
 }

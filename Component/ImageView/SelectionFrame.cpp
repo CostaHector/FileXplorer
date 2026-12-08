@@ -14,6 +14,7 @@ SelectionFrame::SelectionFrame(QWidget *parent) : QFrame{parent} {
   mControlToolBar = new QToolBar{"SelectionFrameControlTb", this};
   mControlToolBar->setOrientation(Qt::Orientation::Horizontal);
   mControlToolBar->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonIconOnly);
+  mControlToolBar->setMaximumHeight(32);
 
   QAction* pFaceRecognizeAction = mControlToolBar->addAction(QIcon{":img/FACE_RECOGNIZE"}, "Recognize Face");
   pFaceRecognizeAction->setShortcut(QKeySequence(Qt::Key_F1));
@@ -29,15 +30,16 @@ SelectionFrame::SelectionFrame(QWidget *parent) : QFrame{parent} {
   pCancelImageRectSelection->setToolTip(QString{"<b>%1 (%2)</b><br/>Clear the current selection."}
                                             .arg(pCancelImageRectSelection->text(), pCancelImageRectSelection->shortcut().toString()));
 
-  auto* v = new QVBoxLayout(this);
-  v->setContentsMargins(0, 0, 0, 0);
-  v->setSpacing(0);
   auto* h = new QHBoxLayout;
   h->setSpacing(2);
   h->addStretch();
   h->addWidget(mControlToolBar);
-  v->addLayout(h);
-  v->addWidget(m_faceRecognizeResult);
+
+  auto* v = new QVBoxLayout(this);
+  v->setContentsMargins(0, 0, 0, 0);
+  v->setSpacing(0);
+  v->addLayout(h, 0);
+  v->addWidget(m_faceRecognizeResult, 3);
 
   connect(pFaceRecognizeAction, &QAction::triggered, this, &SelectionFrame::faceRecognizeRequested);
   connect(pSaveImageRectSelection,  &QAction::triggered, this, &SelectionFrame::saveRequested);

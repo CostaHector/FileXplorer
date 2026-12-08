@@ -12,7 +12,7 @@ public:
   FaceRecognizeGuest() = default;
   bool PostRecognize(const QPixmap& pixmap, QLabel* pResultLabel, int topK = 1);
 
-  QString GetMatchResultStr(const QJsonArray& names, const QJsonArray& scores);
+  QString GetMatchResultStr(const QJsonArray& names, const QJsonArray& scores, const QString& textInImage);
 private:
   QNetworkAccessManager mManager;
 };
