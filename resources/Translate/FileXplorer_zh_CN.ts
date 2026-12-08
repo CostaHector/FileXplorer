@@ -124,9 +124,14 @@
         <translation>含相关文件</translation>
     </message>
     <message>
-        <location line="+105"/>
+        <location line="+109"/>
         <source>See commands...</source>
         <translation>查看命令...</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>View Diff</source>
+        <translation>显示差异</translation>
     </message>
 </context>
 <context>
@@ -726,7 +731,7 @@
 <context>
     <name>FileImageViewer</name>
     <message>
-        <location filename="../../Component/ImageView/FileImageViewer.cpp" line="+213"/>
+        <location filename="../../Component/ImageView/FileImageViewer.cpp" line="+209"/>
         <source>Open in system application</source>
         <translation>用系统应用打开</translation>
     </message>
@@ -1092,8 +1097,8 @@
     <message>
         <location filename="../../Component/VideoPlayer/GrabFramesDialog.cpp" line="+11"/>
         <location line="+5"/>
-        <source> s</source>
-        <translation> 秒</translation>
+        <source> ms</source>
+        <translation> 毫秒</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -2210,7 +2215,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_Case</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_Case.cpp" line="+84"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_Case.cpp" line="+82"/>
         <source>Uppercase</source>
         <translation>纯大写</translation>
     </message>

@@ -12,8 +12,8 @@
 #include "RenameNamesUnique.h"
 #include "CommandsPreview.h"
 #include "FileOpActs.h"
+#include "TextDiffLineByLine.h"
 
-#include <QDataStream>
 #include <QScrollBar>
 #include <QPushButton>
 
@@ -141,13 +141,27 @@ QDialogButtonBox* AdvanceRenamer::GetDlgButtonBox() {
     pOkBtn->setToolTip(QString("<b>%1 (%2)</b><br/> Apply changes right now.") //
                            .arg(pOkBtn->text(), pOkBtn->shortcut().toString()));
     StyleSheet::UpdateApplyPushButton(pOkBtn);
+
+    connect(pOkBtn, &QPushButton::clicked, this, &AdvanceRenamer::onApply);
   }
+
+  connect(m_buttonBox, &QDialogButtonBox::rejected, this, &QDialog::close);
 
   if (QPushButton* pHelpBtn = buttonBox->button(QDialogButtonBox::Help)) {
     pHelpBtn->setText(tr("See commands..."));
     pHelpBtn->setCheckable(true);
     pHelpBtn->setChecked(false);
+    connect(pHelpBtn, &QPushButton::toggled, this, &AdvanceRenamer::onHelpRequested);
   }
+
+  if (QPushButton* pDiffBtn = buttonBox->addButton(tr("View Diff"), QDialogButtonBox::ButtonRole::ActionRole)) {
+    pDiffBtn->setShortcut(QKeySequence(Qt::Key_F5));
+    pDiffBtn->setToolTip(QString("<b>%1 (%2)</b><br/> View diff between old and new base names.") //
+                             .arg(pDiffBtn->text(), pDiffBtn->shortcut().toString()));
+    buttonBox->addButton(pDiffBtn, QDialogButtonBox::ActionRole);
+    connect(pDiffBtn, &QPushButton::clicked, this, &AdvanceRenamer::onDiffApplyNow);
+  }
+
   return buttonBox;
 }
 
@@ -190,26 +204,35 @@ void AdvanceRenamer::Subscribe() {
     m_oExtTE->verticalScrollBar()->setValue(position);
     m_nExtTE->verticalScrollBar()->setValue(position);
   });
+}
 
-  connect(m_buttonBox, &QDialogButtonBox::accepted, this, [this]() {
-    SetApplyResult(onApply(false));
-    QDialog::accept();
-  });
-  connect(m_buttonBox->button(QDialogButtonBox::StandardButton::Help), &QPushButton::toggled, this, [this](const bool bShowCmd) {
-    if (m_commandsPreview == nullptr) {
-      m_commandsPreview = new (std::nothrow) CommandsPreview{"COMMANDS_PREVIEW", this};
-      CHECK_NULLPTR_RETURN_VOID(m_commandsPreview);
-      m_mainLayout->insertWidget(m_mainLayout->count() - 1, m_commandsPreview);
-    }
-    m_commandsPreview->setHidden(!bShowCmd);
-    if (bShowCmd) {
-      onApply(true);
-    }
-  });
-  connect(m_buttonBox, &QDialogButtonBox::rejected, this, &QDialog::close);
+void AdvanceRenamer::onHelpRequested(bool bShowCmd) {
+  if (m_commandsPreview == nullptr) {
+    m_commandsPreview = new (std::nothrow) CommandsPreview{"COMMANDS_PREVIEW", this};
+    CHECK_NULLPTR_RETURN_VOID(m_commandsPreview);
+    m_mainLayout->insertWidget(m_mainLayout->count() - 1, m_commandsPreview);
+  }
+  m_commandsPreview->setHidden(!bShowCmd);
+  if (bShowCmd) {
+    onApply(true);
+  }
+}
+
+void AdvanceRenamer::onDiffApplyNow(bool bSkipIfLinesOverLimit) {
+  // 初始化场景时： bSkipIfLinesOverLimit=true， 点击按钮场景时bSkipIfLinesOverLimit=false
+  // only show diff in 128 lines
+  constexpr int DIFF_APPLY_LINES_LIMIT = 128;
+  if (bSkipIfLinesOverLimit && mNames.size() > DIFF_APPLY_LINES_LIMIT) {
+    return;
+  }
+  if (m_diffApplier == nullptr) {
+    m_diffApplier = new TextDiffLineByLine::DiffApplier{m_oBaseTE->document(), m_nBaseTE->document(), this};
+  }
+  m_diffApplier->onContentsChanged(mNames, m_nBaseTE->toPlainText().split(NAME_SEP));
 }
 
 bool AdvanceRenamer::onApply(const bool isOnlyHelp) {
+  // 点击应用按钮时， isOnlyHelp=false， 点击帮助按钮时isOnlyHelp=true；
   const QStringList& relNameList = mRelToNameWithNoRoot;
   const QStringList& oldCompleteNameList = mNames;
   const QStringList& oldSuffixList = mExts;
@@ -237,7 +260,12 @@ bool AdvanceRenamer::onApply(const bool isOnlyHelp) {
     return true;
   }
   emit FileOpActs::GetInst().unlockOccupiedFiles();
-  if (!UndoRedo::GetInst().Do(renameCmds)) {
+
+  const bool allSucceed{UndoRedo::GetInst().Do(renameCmds)};
+  SetApplyResult(allSucceed);
+  QDialog::accept();
+
+  if (!allSucceed) {
     LOG_ERR_NP("Batch commands partially failed", "See details in log");
     return false;
   }
@@ -275,8 +303,8 @@ void AdvanceRenamer::onNameExtRespective(int bStateIndependent) {
   UpdateNameAndExt();
 }
 
-void AdvanceRenamer::setNewBaseNames(const QStringList& newBaseNames) {
-  m_nBaseTE->setPlainText(newBaseNames.join(NAME_SEP));
+void AdvanceRenamer::setNewBaseNames(const QStringList& newCompleteBaseNames) {
+  m_nBaseTE->setPlainText(newCompleteBaseNames.join(NAME_SEP));
 }
 
 void AdvanceRenamer::setNewDotExts(const QStringList& dotExts) {
@@ -288,11 +316,7 @@ void AdvanceRenamer::UpdateNameAndExt() {
   m_oBaseTE->setPlainText(mNames.join(NAME_SEP));
   m_oExtTE->setPlainText(suffixs);
 
-  const QStringList newCompleteNames = RenameCore(mNames);
-  setNewBaseNames(newCompleteNames);
-
-  const QStringList& newSuffixs = RenameCoreSuffix(mExts);
-  setNewDotExts(newSuffixs);
+  OnlyTriggerRenameCore();
 }
 
 void AdvanceRenamer::onIncludingRelatedFilesToggled(bool bInclude) {
@@ -326,11 +350,14 @@ void AdvanceRenamer::InitTextEditContent(const QString& workPath, const QStringL
 
 void AdvanceRenamer::OnlyTriggerRenameCore() {
   // will not call OSWalker; only update complete name;
-  setWindowTitle(windowTitleFormat.arg(mNames.size()).arg(mWorkPath));
-  const QStringList newCompleteNames = RenameCore(mNames);
-  setNewBaseNames(newCompleteNames);
+  const QStringList newCompleteBaseNames = RenameCore(mNames);
+  setNewBaseNames(newCompleteBaseNames);
   const QStringList& newSuffixs = RenameCoreSuffix(mExts);
   setNewDotExts(newSuffixs);
+
+  onDiffApplyNow(true);
+
+  setWindowTitle(windowTitleFormat.arg(mNames.size()).arg(mWorkPath));
 }
 
 QStringList AdvanceRenamer::MultiLineStr2StrList(const KV& kv) {

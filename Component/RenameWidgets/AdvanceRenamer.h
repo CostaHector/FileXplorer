@@ -14,6 +14,9 @@
 
 class FileOsWalker;
 struct KV;
+namespace TextDiffLineByLine {
+class DiffApplier;
+}
 
 class AdvanceRenamer : public QDialog {
   Q_OBJECT
@@ -95,6 +98,8 @@ class AdvanceRenamer : public QDialog {
   static QStringList MultiLineStr2StrList(const KV& kv);
 
  private:
+  void onHelpRequested(bool bShowCmd);
+  void onDiffApplyNow(bool bSkipIfLinesOverLimit);
   void SetApplyResult(bool applyResult) { m_bApplyResult = applyResult; }
   bool IsIncludingRelatedFiles() const {return m_includeRelatedAct != nullptr && m_includeRelatedAct->isChecked(); }
   void onIncludingRelatedFilesToggled(bool bInclude);
@@ -108,6 +113,8 @@ class AdvanceRenamer : public QDialog {
   QHBoxLayout* m_nameEditLayout{nullptr};
   QVBoxLayout* m_mainLayout{nullptr};
   bool m_bApplyResult{false};
+
+  TextDiffLineByLine::DiffApplier *m_diffApplier{nullptr};
 
   void saveDialogGeometry();
   QByteArray m_dialogGeometry;
