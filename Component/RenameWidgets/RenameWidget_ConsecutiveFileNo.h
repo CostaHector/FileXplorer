@@ -7,16 +7,16 @@
 class RenameWidget_ConsecutiveFileNo : public AdvanceRenamer {
   Q_OBJECT
  public:
-  explicit RenameWidget_ConsecutiveFileNo(QWidget* parent = nullptr);
+  using AdvanceRenamer::AdvanceRenamer;
+
+ private:
   void initExclusiveSetting() override;
   void InitExtraCommonVariable() override;
   void InitExtraMemberWidget() override;
   QToolBar* InitControlTB() override;
   void extraSubscribe() override;
-
   QStringList RenameCore(const QStringList& replaceeList) const override;
 
- private:
   QLineEdit* m_fileNoStartIndex{nullptr};
 };
 

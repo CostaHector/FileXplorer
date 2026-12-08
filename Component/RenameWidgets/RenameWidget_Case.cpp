@@ -138,7 +138,7 @@ QToolBar* RenameWidget_Case::InitControlTB() {
   caseControlTb->addSeparator();
   caseControlTb->addAction(m_lowerCaseFileExtension);
   caseControlTb->addSeparator();
-  caseControlTb->addWidget(m_nameExtIndependent);
+  caseControlTb->addWidget(m_nameSeparateExtCB);
   caseControlTb->addWidget(m_recursiveCB);
   caseControlTb->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextUnderIcon);
   return caseControlTb;

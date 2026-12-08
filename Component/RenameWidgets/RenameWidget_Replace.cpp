@@ -53,10 +53,10 @@ QToolBar* RenameWidget_Replace::InitControlTB() {
   replaceControl->addSeparator();
   replaceControl->addWidget(m_caseSensitive);
   replaceControl->addWidget(m_regexCB);
-  replaceControl->addWidget(m_nameExtIndependent);
+  replaceControl->addWidget(m_nameSeparateExtCB);
   replaceControl->addWidget(m_recursiveCB);
   replaceControl->addSeparator();
-  replaceControl->addWidget(regexValidLabel);
+  replaceControl->addWidget(m_statusLabel);
   return replaceControl;
 }
 
@@ -70,6 +70,12 @@ void RenameWidget_Replace::extraSubscribe() {
 void RenameWidget_Replace::onCaseSensitiveModeChanged(int caseSensitiveState) {
   const bool isCaseSensitive{caseSensitiveState == Qt::Checked};
   setConfig(RenamerKey::REPLACE_CASE_SENSITIVE, isCaseSensitive);
+  OnlyTriggerRenameCore();
+}
+
+void RenameWidget_Replace::onRegex(const int regexState) {
+  const bool isRegexEnabled{regexState == Qt::Checked};
+  setConfig(RenamerKey::REGEX_ENABLED, isRegexEnabled);
   OnlyTriggerRenameCore();
 }
 
@@ -168,7 +174,7 @@ void RenameWidget_Replace::InitExtraMemberWidget() {
 }
 
 void RenameWidget_Replace::initExclusiveSetting() {
-  regexValidLabel->setVisible(true);
+  m_statusLabel->setVisible(false);
 }
 
 void RenameWidget_Replace::InitDefaultConfigAfterItemsSpecified() {
@@ -189,17 +195,17 @@ QStringList RenameWidget_Replace::RenameCore(const QStringList& replaceeList) co
   if (m_regexCB->isChecked()) {
     QRegularExpression repRegex = StringTool::GetRegularExpression(oldString);
     if (!repRegex.isValid()) {
-      regexValidLabel->ToNotSaved();
+      m_statusLabel->ToNotSaved();
       LOG_W("regular expression invalid[%s]", qPrintable(oldString));
       return {};
     }
-    regexValidLabel->ToSaved();
+    m_statusLabel->ToSaved();
     if (!isCaseSensitive) {
       repRegex.setPatternOptions(QRegularExpression::PatternOption::CaseInsensitiveOption);
     }
     return RenameHelper::ReplaceRename(replaceeList, repRegex, newString);
   }
-  regexValidLabel->ToSaved();
+  m_statusLabel->ToSaved();
   return RenameHelper::ReplaceRename(replaceeList, oldString, newString, isCaseSensitive);
 }
 
@@ -208,9 +214,6 @@ void RenameWidget_Replace::InitExtraCommonVariable() {
   setWindowTitle(windowTitleFormat);
   setWindowIcon(QIcon(":img/NAME_STR_REPLACER_PATH"));
 }
-
-RenameWidget_Delete::RenameWidget_Delete(QWidget* parent)  //
-  : RenameWidget_Replace(parent) {}
 
 void RenameWidget_Delete::initExclusiveSetting() {
   m_newStrCB->setCurrentText("");

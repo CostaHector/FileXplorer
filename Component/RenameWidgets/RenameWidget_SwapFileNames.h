@@ -6,7 +6,9 @@
 class RenameWidget_SwapFileNames : public AdvanceRenamer {
   Q_OBJECT
  public:
-  explicit RenameWidget_SwapFileNames(QWidget* parent = nullptr);
+  using AdvanceRenamer::AdvanceRenamer;
+
+ private:
   void initExclusiveSetting() override;
   void InitExtraCommonVariable() override;
   QToolBar* InitControlTB() override;

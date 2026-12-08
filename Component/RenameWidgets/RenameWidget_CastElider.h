@@ -5,17 +5,11 @@
 #include <QLineEdit>
 
 class RenameWidget_CastElider : public AdvanceRenamer {
+  Q_OBJECT
 public:
   using AdvanceRenamer::AdvanceRenamer;
   ~RenameWidget_CastElider();
 
-  void InitExtraCommonVariable() override;
-  QToolBar* InitControlTB() override;
-  void extraSubscribe() override;
-  void InitExtraMemberWidget() override;
-  void initExclusiveSetting() override;
-
-  QStringList RenameCore(const QStringList& replaceeList) const override;
   void initCoreName2CastListMap(QMap<QString, QStringList>& initValue) {
     m_relativeJson2CastList.swap(initValue);
   }
@@ -24,6 +18,13 @@ public:
   }
 
 private:
+  void InitExtraCommonVariable() override;
+  QToolBar* InitControlTB() override;
+  void extraSubscribe() override;
+  void InitExtraMemberWidget() override;
+  void initExclusiveSetting() override;
+  QStringList RenameCore(const QStringList& replaceeList) const override;
+
   bool onJsonBaseNameMaxLengthChanged(const QString& maxNameLengthStr);
 
   static constexpr int JSON_BASENAME_LENGTH_MIN{0}, JSON_BASENAME_LENGTH_MAX{255};

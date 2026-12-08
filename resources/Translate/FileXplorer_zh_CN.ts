@@ -104,27 +104,27 @@
 <context>
     <name>AdvanceRenamer</name>
     <message>
-        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+29"/>
-        <source>Name Ext Independent</source>
-        <translation>名|扩展</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+34"/>
         <source>Recursive</source>
         <translation>穿透</translation>
     </message>
     <message>
+        <location line="-5"/>
+        <source>Sep Ext</source>
+        <translation>分离后缀</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Regex Valid</source>
+        <translation>正则合法</translation>
+    </message>
+    <message>
         <location line="+5"/>
-        <source>Regex expression state</source>
-        <translation>正则表达式状态</translation>
+        <source>Related</source>
+        <translation>关联</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Include Related</source>
-        <translation>含相关文件</translation>
-    </message>
-    <message>
-        <location line="+109"/>
+        <location line="+111"/>
         <source>See commands...</source>
         <translation>查看命令...</translation>
     </message>
@@ -2256,15 +2256,15 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_ConsecutiveFileNo</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_ConsecutiveFileNo.cpp" line="+44"/>
-        <source>Start no.:</source>
+        <location filename="../../Component/RenameWidgets/RenameWidget_ConsecutiveFileNo.cpp" line="+40"/>
+        <source>Start number:</source>
         <translation>编号起点:</translation>
     </message>
 </context>
 <context>
     <name>RenameWidget_ConvertBoldUnicodeCharset2Ascii</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_ConvertBoldUnicodeCharset2Ascii.cpp" line="+9"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_ConvertBoldUnicodeCharset2Ascii.cpp" line="+6"/>
         <source>Unicode to ASCII</source>
         <translation>Unicode字符转ASCII字符</translation>
     </message>
@@ -2272,18 +2272,18 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_Insert</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_Insert.cpp" line="+56"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_Insert.cpp" line="+48"/>
         <source>Insert string</source>
         <translation>插入字符串</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>String:</source>
-        <translation>字符串:</translation>
+        <source>Text:</source>
+        <translation>文本:</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Index:</source>
+        <source>Pos:</source>
         <translation>位置:</translation>
     </message>
 </context>
@@ -2309,23 +2309,23 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
     </message>
     <message>
         <location line="+16"/>
-        <source>Extension Unique Counter</source>
-        <translation>扩展名独立计数</translation>
+        <source>Per-Ext Counter</source>
+        <translation>按后缀计数</translation>
     </message>
     <message>
-        <location line="+40"/>
-        <source>Base name:</source>
-        <translation>基础名:</translation>
+        <location line="+42"/>
+        <source>Base:</source>
+        <translation>基础:</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Start no.:</source>
-        <translation>编号起点:</translation>
+        <source>Start:</source>
+        <translation>起点:</translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>No. format:</source>
-        <translation>编号格式:</translation>
+        <source>Format:</source>
+        <translation>格式:</translation>
     </message>
 </context>
 <context>
@@ -2341,7 +2341,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <translation>新:</translation>
     </message>
     <message>
-        <location line="+119"/>
+        <location line="+125"/>
         <source>Regex</source>
         <translation>正则</translation>
     </message>
@@ -2349,9 +2349,14 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_SwapFileNames</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_SwapFileNames.cpp" line="+21"/>
-        <source>Swap 2 file names</source>
-        <translation>交换二者文件名</translation>
+        <location filename="../../Component/RenameWidgets/RenameWidget_SwapFileNames.cpp" line="+15"/>
+        <source>Reverse Name Order</source>
+        <translation>反转文件名顺序</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Reverse Order</source>
+        <translation>反转顺序</translation>
     </message>
 </context>
 <context>

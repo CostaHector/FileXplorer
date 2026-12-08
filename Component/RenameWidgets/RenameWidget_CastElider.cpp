@@ -14,8 +14,8 @@ void RenameWidget_CastElider::initExclusiveSetting() {
   m_recursiveCB->setEnabled(false);
   m_recursiveCB->setChecked(false);
 
-  m_nameExtIndependent->setEnabled(false);
-  m_nameExtIndependent->setChecked(true);
+  m_nameSeparateExtCB->setEnabled(false);
+  m_nameSeparateExtCB->setChecked(true);
 }
 
 QToolBar* RenameWidget_CastElider::InitControlTB() {
@@ -28,7 +28,7 @@ QToolBar* RenameWidget_CastElider::InitControlTB() {
   elideSectionTb->addWidget(m_maxNameLength);
   elideSectionTb->addSeparator();
   elideSectionTb->addWidget(m_recursiveCB);
-  elideSectionTb->addWidget(m_nameExtIndependent);
+  elideSectionTb->addWidget(m_nameSeparateExtCB);
   return elideSectionTb;
 }
 

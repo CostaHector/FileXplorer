@@ -24,24 +24,26 @@ void RenameWidget_Numerize::InitExtraMemberWidget() {
   CHECK_NULLPTR_RETURN_VOID(m_startNo);
   m_startNo->setEditable(true);
   m_startNo->setDuplicatesEnabled(false);
-  m_startNo->setToolTip("Starting no for the sequence");
+  m_startNo->setToolTip("Starting number for the sequence");
   m_startNo->addItems({"0", "1", "10", "100", "-10", "-100"});
 
-  m_isUniqueCounterPerExtension = new (std::nothrow) QCheckBox{tr("Extension Unique Counter"), this};
-  CHECK_NULLPTR_RETURN_VOID(m_isUniqueCounterPerExtension);
-  m_isUniqueCounterPerExtension->setToolTip("Controls whether file renaming uses a shared counter across extensions:\n"
-                                            "✔ Enabled: Files with the same base name share a counter (e.g., 'A 1.jpeg', 'A 1.jpg').\n"
-                                            "✖ Disabled: Each extension gets an independent counter (e.g., 'A 1.jpeg', 'A 2.jpg').\n"
-                                            "Use case: Preserve version links for multi-format files (e.g., JPEG/WEBP variants).");
-  const bool uniqueCnter{getConfig(RenamerKey::NUMERIAZER_UNIQUE_EXT_COUNTER).toBool()};
-  m_isUniqueCounterPerExtension->setChecked(uniqueCnter);
+  m_perExtCounterCB = new (std::nothrow) QCheckBox{tr("Per-Ext Counter"), this};
+  CHECK_NULLPTR_RETURN_VOID(m_perExtCounterCB);
+  m_perExtCounterCB->setToolTip("Count independently for each extension:\n"
+                                "When Enabled(by default): Each extension has its own counter. No number if only one file for that extension.\n"
+                                "Example 1: a.jpeg, a.jpg → a, a\n"
+                                "Example 2: a.jpeg, a.jpg, b.jpeg, b.jpg → a 0, a 1, b 0, b 1\n"
+                                "When Disabled: Shared continuous counter across all extensions.\n"
+                                "Example: a.jpeg, a.jpg → a 0, a 1");
+  const bool uniqueCnter{getConfig(RenamerKey::NUMERIAZER_PER_EXT_COUNTER).toBool()};
+  m_perExtCounterCB->setChecked(uniqueCnter);
 
   m_numberPattern = new (std::nothrow) QComboBox{this}; // " - %1"
   CHECK_NULLPTR_RETURN_VOID(m_numberPattern)
   m_numberPattern->setEditable(true);
   m_numberPattern->setDuplicatesEnabled(false);
   m_numberPattern->setMaximumWidth(60);
-  const QStringList& noFormatCandidate{MultiLineStr2StrList(RenamerKey::NUMERIAZER_NO_FORMAT)};
+  const QStringList noFormatCandidate{MultiLineStr2StrList(RenamerKey::NUMERIAZER_NO_FORMAT)};
   if (noFormatCandidate.isEmpty()) {
     return;
   }
@@ -67,20 +69,20 @@ QToolBar* RenameWidget_Numerize::InitControlTB() {
   QToolBar* numerizeControlTb{new (std::nothrow) QToolBar{this}};
   CHECK_NULLPTR_RETURN_NULLPTR(numerizeControlTb);
 
-  numerizeControlTb->addWidget(new (std::nothrow) QLabel{tr("Base name:"), numerizeControlTb});
+  numerizeControlTb->addWidget(new (std::nothrow) QLabel{tr("Base:"), numerizeControlTb});
   numerizeControlTb->addWidget(m_completeBaseName);
   numerizeControlTb->addSeparator();
-  numerizeControlTb->addWidget(new (std::nothrow) QLabel{tr("Start no.:"), numerizeControlTb});
+  numerizeControlTb->addWidget(new (std::nothrow) QLabel{tr("Start:"), numerizeControlTb});
   numerizeControlTb->addWidget(m_startNo);
   numerizeControlTb->addSeparator();
   numerizeControlTb->addAction(m_dragToReorderNames);
   numerizeControlTb->addSeparator();
-  numerizeControlTb->addWidget(m_isUniqueCounterPerExtension);
+  numerizeControlTb->addWidget(m_perExtCounterCB);
   numerizeControlTb->addSeparator();
-  numerizeControlTb->addWidget(new (std::nothrow) QLabel{tr("No. format:"), numerizeControlTb});
+  numerizeControlTb->addWidget(new (std::nothrow) QLabel{tr("Format:"), numerizeControlTb});
   numerizeControlTb->addWidget(m_numberPattern);
   numerizeControlTb->addSeparator();
-  numerizeControlTb->addWidget(m_nameExtIndependent);
+  numerizeControlTb->addWidget(m_nameSeparateExtCB);
   numerizeControlTb->addWidget(m_recursiveCB);
   return numerizeControlTb;
 }
@@ -95,8 +97,8 @@ void RenameWidget_Numerize::extraSubscribe() {
     OnlyTriggerRenameCore();
   });
 
-  connect(m_isUniqueCounterPerExtension, &QCheckBox::stateChanged, this, [this](int checked) -> void {
-    setConfig(RenamerKey::NUMERIAZER_UNIQUE_EXT_COUNTER, checked == Qt::Checked);
+  connect(m_perExtCounterCB, &QCheckBox::stateChanged, this, [this](int checked) -> void {
+    setConfig(RenamerKey::NUMERIAZER_PER_EXT_COUNTER, checked == Qt::Checked);
     OnlyTriggerRenameCore();
   });
 
@@ -137,7 +139,7 @@ QStringList RenameWidget_Numerize::RenameCore(const QStringList& replaceeList) c
   const QStringList& suffixs = mExts;
   const QString& baseName = m_completeBaseName->text();
   const QString& namePattern = m_numberPattern->currentText();
-  const bool bUniqueExtCounter = m_isUniqueCounterPerExtension->checkState() == Qt::Checked;
+  const bool bUniqueExtCounter = m_perExtCounterCB->isChecked();
 
   const int startNoInt = m_startNo->currentText().toInt();
   return RenameHelper::NumerizeRename(replaceeList, suffixs, baseName, startNoInt, namePattern, bUniqueExtCounter);

@@ -722,15 +722,15 @@ void FileXplorerEvent::on_Rename(AdvanceRenamer& renameWid) {
     LOG_WARN_NP("[Abort] Current view not support rename", _contentPane->GetCurViewName());
     return;
   }
-  const QString& currentPath{_contentPane->getRootPath()};
+  const QString currentPath{_contentPane->getRootPath()};
   if (PathTool::isLinuxRootOrWinEmpty(currentPath)) {
     LOG_WARN_NP("[Abort] Path root or empty", currentPath);
     return;
   }
 
-  const QStringList& preNames = _contentPane->getFileNamesRelativeToRootPath();
+  const QStringList preNames = _contentPane->getFileNamesRelativeToRootPath();
   if (preNames.isEmpty()) {
-    LOG_WARN_NP("[Skip] Nothing selected", "return");
+    LOG_WARN_NP("[Skip] Nothing selected", "select some items at first");
     return;
   }
   FileBatchOps::prepareRenameDialog(renameWid, currentPath, preNames);
@@ -740,7 +740,7 @@ void FileXplorerEvent::on_Rename(AdvanceRenamer& renameWid) {
 
   const FileBatchOps::OpStatus r = FileBatchOps::execRenameDialog(renameWid);
   if (r == FileBatchOps::OpStatus::SKIP) {
-    LOG_INFO_P("[Cancel] rename", "User cancel rename %d item(s)", preNames.size());
+    LOG_INFO_P("[Cancel] rename", "User cancel rename %d item(s) bIncludeRelated:%d", preNames.size(), renameWid.IsIncludingRelatedFiles());
     guard.disable();
   }
 }

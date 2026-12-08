@@ -6,17 +6,15 @@
 class RenameWidget_Insert : public AdvanceRenamer {
   Q_OBJECT
  public:
-  explicit RenameWidget_Insert(QWidget* parent = nullptr);
-  void initExclusiveSetting() override;
+  using AdvanceRenamer::AdvanceRenamer;
+
+ private:
   void InitExtraCommonVariable() override;
   QToolBar* InitControlTB() override;
   void extraSubscribe() override;
   void InitExtraMemberWidget() override;
   QStringList RenameCore(const QStringList& replaceeList) const override;
 
-  void setStrInsertAndIndex(const QString& strInsert, const int index);
-
- private:
   QComboBox* insertStrCB{nullptr};
   QComboBox* insertAtCB{nullptr};
 };

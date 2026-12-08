@@ -4,12 +4,12 @@
 #include "AdvanceRenamer.h"
 
 class RenameWidget_ConvertBoldUnicodeCharset2Ascii : public AdvanceRenamer {
-  Q_OBJECT
  public:
-  explicit RenameWidget_ConvertBoldUnicodeCharset2Ascii(QWidget* parent = nullptr);
+  using AdvanceRenamer::AdvanceRenamer;
+
+ private:
   void InitExtraCommonVariable() override;
   QToolBar* InitControlTB() override;
-
   QStringList RenameCore(const QStringList& replaceeList) const override;
 };
 

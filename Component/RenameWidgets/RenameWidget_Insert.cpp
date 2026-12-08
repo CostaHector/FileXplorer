@@ -3,8 +3,12 @@
 #include "PublicCheckMacro.h"
 #include "RenameHelper.h"
 
-RenameWidget_Insert::RenameWidget_Insert(QWidget* parent) //
-  : AdvanceRenamer(parent) {
+void RenameWidget_Insert::extraSubscribe() {
+  connect(insertAtCB, &QComboBox::currentTextChanged, this, &AdvanceRenamer::OnlyTriggerRenameCore);
+  connect(insertStrCB, &QComboBox::currentTextChanged, this, &AdvanceRenamer::OnlyTriggerRenameCore);
+}
+
+void RenameWidget_Insert::InitExtraMemberWidget() {
   insertStrCB = new (std::nothrow) QComboBox{this};
   CHECK_NULLPTR_RETURN_VOID(insertStrCB)
   insertStrCB->setEditable(true);
@@ -20,18 +24,6 @@ RenameWidget_Insert::RenameWidget_Insert(QWidget* parent) //
   insertAtCB->addItems(MultiLineStr2StrList(RenamerKey::INSERT_INDEXES_LIST));
   insertAtCB->setFocusPolicy(Qt::FocusPolicy::StrongFocus);
   insertAtCB->setSizePolicy(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Preferred);
-}
-
-void RenameWidget_Insert::initExclusiveSetting() {
-  regexValidLabel->setVisible(true);
-}
-
-void RenameWidget_Insert::extraSubscribe() {
-  connect(insertAtCB, &QComboBox::currentTextChanged, this, &AdvanceRenamer::OnlyTriggerRenameCore);
-  connect(insertStrCB, &QComboBox::currentTextChanged, this, &AdvanceRenamer::OnlyTriggerRenameCore);
-}
-
-void RenameWidget_Insert::InitExtraMemberWidget() {
 }
 
 QStringList RenameWidget_Insert::RenameCore(const QStringList& replaceeList) const {
@@ -55,9 +47,9 @@ void RenameWidget_Insert::InitExtraCommonVariable() {
 QToolBar* RenameWidget_Insert::InitControlTB() {
   QToolBar* insertControlTb{new (std::nothrow) QToolBar{tr("Insert string"), this}};
   CHECK_NULLPTR_RETURN_NULLPTR(insertControlTb);
-  auto* insertStringLabel = new (std::nothrow) QLabel{tr("String:"), insertControlTb};
+  auto* insertStringLabel = new (std::nothrow) QLabel{tr("Text:"), insertControlTb};
   CHECK_NULLPTR_RETURN_NULLPTR(insertStringLabel);
-  auto* insertAtLabel = new (std::nothrow) QLabel{tr("Index:"), insertControlTb};
+  auto* insertAtLabel = new (std::nothrow) QLabel{tr("Pos:"), insertControlTb};
   CHECK_NULLPTR_RETURN_NULLPTR(insertAtLabel);
 
   insertControlTb->addWidget(insertStringLabel);
@@ -65,14 +57,8 @@ QToolBar* RenameWidget_Insert::InitControlTB() {
   insertControlTb->addWidget(insertAtLabel);
   insertControlTb->addWidget(insertAtCB);
   insertControlTb->addSeparator();
-  insertControlTb->addWidget(m_nameExtIndependent);
+  insertControlTb->addWidget(m_nameSeparateExtCB);
   insertControlTb->addWidget(m_recursiveCB);
   insertControlTb->addSeparator();
-  insertControlTb->addWidget(regexValidLabel);
   return insertControlTb;
-}
-
-void RenameWidget_Insert::setStrInsertAndIndex(const QString& strInsert, const int index) {
-  insertStrCB->setCurrentText(strInsert);
-  insertAtCB->setCurrentText(QString::number(index));
 }

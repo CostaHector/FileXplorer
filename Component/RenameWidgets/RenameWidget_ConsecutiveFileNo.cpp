@@ -3,13 +3,9 @@
 #include "NotificatorMacro.h"
 #include "PublicCheckMacro.h"
 
-RenameWidget_ConsecutiveFileNo::RenameWidget_ConsecutiveFileNo(QWidget* parent)  //
-    : AdvanceRenamer(parent)                                                     //
-{ }
-
 void RenameWidget_ConsecutiveFileNo::initExclusiveSetting() {
-  m_nameExtIndependent->setEnabled(false);
-  m_nameExtIndependent->setCheckState(Qt::CheckState::Unchecked);
+  m_nameSeparateExtCB->setEnabled(false);
+  m_nameSeparateExtCB->setCheckState(Qt::CheckState::Unchecked);
   m_recursiveCB->setEnabled(false);
   m_recursiveCB->setCheckState(Qt::CheckState::Unchecked);
 }
@@ -41,7 +37,7 @@ void RenameWidget_ConsecutiveFileNo::InitExtraCommonVariable() {
 QToolBar* RenameWidget_ConsecutiveFileNo::InitControlTB() {
   QToolBar* consecutiveControlTb = new (std::nothrow) QToolBar{"Consecutive file no", this};
   CHECK_NULLPTR_RETURN_NULLPTR(consecutiveControlTb);
-  auto* startNoLabel = new (std::nothrow) QLabel{tr("Start no.:"), consecutiveControlTb};
+  auto* startNoLabel = new (std::nothrow) QLabel{tr("Start number:"), consecutiveControlTb};
   CHECK_NULLPTR_RETURN_NULLPTR(startNoLabel);
   consecutiveControlTb->addWidget(startNoLabel);
   consecutiveControlTb->addWidget(m_fileNoStartIndex);

@@ -53,7 +53,7 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
     pNumerize.m_recursiveCB->setChecked(true);         // including sub
 
     pNumerize.m_startNo->setCurrentText("1");
-    pNumerize.m_isUniqueCounterPerExtension->setChecked(false);
+    pNumerize.m_perExtCounterCB->setChecked(false);
     pNumerize.m_numberPattern->setCurrentText(" (%1)");
 
     QCOMPARE(pNumerize.m_completeBaseName->text(), "");
@@ -107,7 +107,7 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
     }
 
     {  // when unique counter per ext changed
-      pNumerize.m_isUniqueCounterPerExtension->setChecked(true);
+      pNumerize.m_perExtCounterCB->setChecked(true);
       const QString sNewName = pNumerize.m_nBaseTE->toPlainText();
       const QString sNewExt = pNumerize.m_nExtTE->toPlainText();
       // the folder and the pson has only itself, no need add number
@@ -128,7 +128,7 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
     pNumerize.m_recursiveCB->setChecked(false);        // not include sub
 
     pNumerize.m_startNo->setCurrentText("1");
-    pNumerize.m_isUniqueCounterPerExtension->setChecked(false);
+    pNumerize.m_perExtCounterCB->setChecked(false);
     pNumerize.m_numberPattern->setCurrentText(" %1");
 
     QCOMPARE(pNumerize.m_completeBaseName->text(), "");

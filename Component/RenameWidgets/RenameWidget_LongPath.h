@@ -10,18 +10,16 @@ class RenameWidget_LongPath : public AdvanceRenamer {
  public:
   using AdvanceRenamer::AdvanceRenamer;
 
+ private:
   void InitExtraCommonVariable() override;
   QToolBar* InitControlTB() override;
   void extraSubscribe() override;
   void InitExtraMemberWidget() override;
-
   void FilterNames(FileOsWalker& walker) const override;
   QStringList RenameCore(const QStringList& replaceeList) const override;
 
- protected:
   void DropSectionChanged(const QString& newDropSectionStr);
 
- private:
   QLineEdit* m_dropSectionLE{nullptr};
   QLineEdit* m_maxPathLengthLE{nullptr};
   QToolBar* m_dropControlBar{nullptr};

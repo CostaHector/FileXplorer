@@ -8,19 +8,18 @@ class RenameWidget_Replace : public AdvanceRenamer {
  public:
   using AdvanceRenamer::AdvanceRenamer;
 
-  void InitExtraCommonVariable() override;
-  QToolBar* InitControlTB() override;
-  void extraSubscribe() override;
-  void InitExtraMemberWidget() override;
-  void initExclusiveSetting() override;
-
-  QStringList RenameCore(const QStringList& replaceeList) const override;
-  QString GetNewName() const { return m_newStrCB->currentText(); }
-
  protected:
+  void InitExtraCommonVariable() override;
+  void initExclusiveSetting() override;
   QComboBox* m_newStrCB{nullptr};
 
  private:
+  QToolBar* InitControlTB() override;
+  void extraSubscribe() override;
+  void InitExtraMemberWidget() override;
+  QStringList RenameCore(const QStringList& replaceeList) const override;
+
+  void onRegex(const int regexState);
   void onOldStrDefaultModeChanged(int oldStrDefaultMode);
   void onCaseSensitiveModeChanged(int caseSensitiveState);
   bool UpdateOldStrCbCurrentText();
@@ -34,7 +33,9 @@ class RenameWidget_Replace : public AdvanceRenamer {
 
 class RenameWidget_Delete : public RenameWidget_Replace {
  public:
-  explicit RenameWidget_Delete(QWidget* parent = nullptr);
+  using RenameWidget_Replace::RenameWidget_Replace;
+
+ private:
   void initExclusiveSetting() override;
   void InitExtraCommonVariable() override;
 };
