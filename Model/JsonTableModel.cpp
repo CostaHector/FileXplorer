@@ -700,7 +700,7 @@ int JsonTableModel::JsonFieldValueUpdateCore(const QModelIndexList& rowIndexes, 
     }
   }
   if (maxRow < 0 || minRow > maxRow) {
-    LOG_W("Cast Field of %d row(s) NO format at all", rowIndexes.size());
+    LOG_D("Json Field of %d row(s) NO change at all", rowIndexes.size());
     return 0;
   }
   const QModelIndex& frontInd = sibling(minRow, field, {});

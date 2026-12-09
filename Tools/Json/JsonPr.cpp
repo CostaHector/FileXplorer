@@ -157,6 +157,10 @@ bool JsonPr::UpdateDurationField(QString videoAbsPath) {
     LOG_D("Video correspond to json file[%s] not found", qPrintable(jsonFileName));
     return false;
   }
+  if (m_Duration > 0 && videoAbsPath.endsWith(".iso", Qt::CaseInsensitive)) {
+    LOG_D("Skip duration probe ISO: path=[%s], already initialized duration=%d", qPrintable(videoAbsPath), m_Duration);
+    return false;
+  }
   VideoDurationGetter mi;
   int newDuration = VideoDurationGetter::GetLengthQuickStatic(mi, videoAbsPath);
   if (newDuration <= 0 || m_Duration == newDuration) { // when unchange skip
