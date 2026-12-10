@@ -34,7 +34,7 @@ class RenameWidget_LongPathTest : public PlainTestSuite {
     emit pLongPath.m_dropSectionLE->textEdited("1");
     pLongPath.m_maxPathLengthLE->setText("10");
 
-    pLongPath.m_nameExtIndependent->setChecked(true);
+    pLongPath.m_nameSeparateExtCB->setChecked(true);
     pLongPath.m_recursiveCB->setChecked(true);
 
     pLongPath.InitTextEditContent(longPath, selectFileNames);

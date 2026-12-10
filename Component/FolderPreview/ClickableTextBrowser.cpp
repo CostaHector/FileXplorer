@@ -193,9 +193,21 @@ int ClickableTextBrowser::onAppendMultiSelectionToCastDbReq() {
 #ifdef RUNNING_UNIT_TESTS
   std::tie(bAccept, perfsText) = UserSpecifiedBrowerInteractMock::mockMultiLinePerfsText();
 #else
-  perfsText =                                       //
-      QInputDialog::getMultiLineText(this, "Edit 'Casts(, alias)'",  //
-                                     "Example:\n Guardiola, Pep\nHugh Jackman, Wolverine", rawStringFromSelection, &bAccept);
+  constexpr const char LABEL_TEXT_ARRAY[] {
+    R"(Example 1(freqName):
+Guardiola
+Hugh Jackman
+
+Example 2(freqName, alias):
+Guardiola, Pep
+Hugh Jackman, Wolverine
+
+Example 3(freqName, alias; ori):
+Guardiola, Pep; Football
+Hugh Jackman, Wolverine;Movie)"
+  };
+
+  perfsText = QInputDialog::getMultiLineText(this, "Input casts below", LABEL_TEXT_ARRAY, rawStringFromSelection, &bAccept);
 #endif
   if (!bAccept) {
     LOG_OK_NP("[skip] User cancel append", "return");

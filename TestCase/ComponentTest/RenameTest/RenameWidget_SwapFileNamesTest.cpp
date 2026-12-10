@@ -29,7 +29,7 @@ class RenameWidget_SwapFileNamesTest : public PlainTestSuite {
     RenameWidget_SwapFileNames pReverse;
     pReverse.init();
     pReverse.setModal(true);
-    pReverse.m_nameExtIndependent->setChecked(true);
+    pReverse.m_nameSeparateExtCB->setChecked(true);
 
     pReverse.InitTextEditContent(reversePath, selectFileNames);
     QCOMPARE(pReverse.mSelectedNames, (QStringList{"Henry Cavill 0.jpg", "Henry Cavill 1.jpg"}));

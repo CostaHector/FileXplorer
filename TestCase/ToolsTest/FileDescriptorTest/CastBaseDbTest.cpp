@@ -1,15 +1,19 @@
-#include <QCoreApplication>
-#include <QtTest>
-#include <QSqlRecord>
-#include <QSqlField>
+#include <QtTest/QtTest>
 #include "PlainTestSuite.h"
+
+#include "BeginToExposePrivateMember.h"
 #include "CastBaseDb.h"
+#include "EndToExposePrivateMember.h"
+
 #include "TDir.h"
 #include "PublicVariable.h"
 #include "PublicStringMacro.h"
 #include "StringTool.h"
 #include "CastPsonFileHelper.h"
+
 #include <QMap>
+#include <QSqlRecord>
+#include <QSqlField>
 
 using namespace CastPsonFileHelper;
 struct CastStructureProperty {
@@ -97,12 +101,12 @@ escape folder
   };
   const QMap<QString, QString> mPerf2OtherAkaMaps // 6
       { //
-          {"Chris Evans", "Captain America"},
-          {"Hugh Jackman", ""},
-          {"Ricky Martin", "Enrique Martin Morales"},
-          {"Jake Gyllenhaal", "Jacob Benjamin Gyllenhaal"},
-          {"Brad Pitt", "William Bradley Pitt"},
-          {"Frank Grillo", "Crossbones"}
+      {"Chris Evans", "Captain America"},
+      {"Hugh Jackman", ""},
+      {"Ricky Martin", "Enrique Martin Morales"},
+      {"Jake Gyllenhaal", "Jacob Benjamin Gyllenhaal"},
+      {"Brad Pitt", "William Bradley Pitt"},
+      {"Frank Grillo", "Crossbones"}
       };
 private slots:
 
@@ -111,18 +115,33 @@ private slots:
     QCOMPARE(mDir.createEntries(mNodeEntries), mNodeEntries.size());
   }
 
-  void test_aka_name_split() {
-    const QMap<QString, QString>& noPerfFromEmptyText = CastBaseDb::GetFreqName2AkaNames("");
-    QVERIFY(noPerfFromEmptyText.isEmpty());
+  void ParseFreqName2AkaNameList_ok() {
+    QVERIFY(CastBaseDb::ParseFreqName2AkaNameList("").isEmpty());
+    QVERIFY(CastBaseDb::ParseFreqName2AkaNameList("\n\n\n").isEmpty());
 
-    const QMap<QString, QString>& noPerfFromUselessText = CastBaseDb::GetFreqName2AkaNames("\n\n\n");
-    QVERIFY(noPerfFromUselessText.isEmpty());
+    const QList<CastBaseDb::stCastNeedInsert> expectsExample1//
+        {
+         CastBaseDb::stCastNeedInsert{"Guardiola", "", CastDbModelField::DEFAULT_ORI},
+         CastBaseDb::stCastNeedInsert{"Hugh Jackman", "", CastDbModelField::DEFAULT_ORI},
+         };
+    QCOMPARE(CastBaseDb::ParseFreqName2AkaNameList(R"(Guardiola
+    Hugh Jackman)"), expectsExample1);
 
-    const QMap<QString, QString> actualPerf2AkaMaps = CastBaseDb::GetFreqName2AkaNames(mPerfAkaMultiLineText);
-    QCOMPARE(actualPerf2AkaMaps, mPerf2AkaMaps);
+    const QList<CastBaseDb::stCastNeedInsert> expectsExample2//
+        {
+         CastBaseDb::stCastNeedInsert{"Guardiola", "Pep", CastDbModelField::DEFAULT_ORI},
+         CastBaseDb::stCastNeedInsert{"Hugh Jackman", "Wolverine", CastDbModelField::DEFAULT_ORI},
+         };
+    QCOMPARE(CastBaseDb::ParseFreqName2AkaNameList(R"(Guardiola, Pep
+    Hugh Jackman, Wolverine)"), expectsExample2);
 
-    const QMap<QString, QString> actualPerfs2OtherAkaMaps = CastBaseDb::GetFreqName2AkaNames(mPerfOtherOrNoneAkaMultiLineText);
-    QCOMPARE(actualPerfs2OtherAkaMaps, mPerf2OtherAkaMaps);
+    const QList<CastBaseDb::stCastNeedInsert> expectsExample3 //
+        {
+         CastBaseDb::stCastNeedInsert{"Guardiola", "Pep,GD", "Football"},
+         CastBaseDb::stCastNeedInsert{"Hugh Jackman", "Wolverine", "Movie"},
+         };
+    QCOMPARE(CastBaseDb::ParseFreqName2AkaNameList(R"(Guardiola, Pep, GD;Football
+    Hugh Jackman, Wolverine;Movie)"), expectsExample3);
   }
 
   void ReadFromUserInputSentence_ok() {
@@ -151,6 +170,7 @@ private slots:
     for (const auto& record : records) {
       const QString castName{record.value(CastDbModelField::Name).toString()};
       const QString akaNames{record.value(CastDbModelField::ALIAS).toString()};
+      const QString ori{record.value(CastDbModelField::Ori).toString()};
       if (newMap.contains(castName)) {
         QCOMPARE(newMap[castName], akaNames);
       } else if (oldMap.contains(castName)) {  // only newMap not exists this one, we consider oldMap
@@ -180,7 +200,7 @@ private slots:
 
     for (const auto& record : records) {
       const QString castName = record.value(CastDbModelField::Name).toString();
-      auto it = gExpectName2Property.find(castName);
+      const auto it = gExpectName2Property.find(castName);
       QVERIFY2(it != gExpectName2Property.cend(), qPrintable(castName));
 
       QCOMPARE(record.value(CastDbModelField::Ori).toString(), it->ori);

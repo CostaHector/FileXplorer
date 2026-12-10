@@ -49,7 +49,7 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
     pNumerize.setModal(true);
     QCOMPARE(pNumerize.GetSelectedFilesFullPath().isEmpty(), true);
 
-    pNumerize.m_nameExtIndependent->setChecked(true);  // file | .txt
+    pNumerize.m_nameSeparateExtCB->setChecked(true);  // file | .txt
     pNumerize.m_recursiveCB->setChecked(true);         // including sub
 
     pNumerize.m_startNo->setCurrentText("1");
@@ -124,7 +124,7 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
     pNumerize.init();
     pNumerize.setModal(true);
 
-    pNumerize.m_nameExtIndependent->setChecked(true);  // file | .txt
+    pNumerize.m_nameSeparateExtCB->setChecked(true);  // file | .txt
     pNumerize.m_recursiveCB->setChecked(false);        // not include sub
 
     pNumerize.m_startNo->setCurrentText("1");

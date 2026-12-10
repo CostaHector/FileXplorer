@@ -30,7 +30,7 @@ class RenameWidget_PrependParentFolderNameTest : public PlainTestSuite {
     RenameWidget_PrependParentFolderName pPrepend;
     pPrepend.init();
     pPrepend.setModal(true);
-    pPrepend.m_nameExtIndependent->setChecked(true);
+    pPrepend.m_nameSeparateExtCB->setChecked(true);
     // m_recursiveCB->checked(true) already set in initExclusiveSetting
     pPrepend.InitTextEditContent(prependPath, selectFileNames);
     QCOMPARE(pPrepend.mSelectedNames, (QStringList{"super", "Henry Cavill.jpg"}));

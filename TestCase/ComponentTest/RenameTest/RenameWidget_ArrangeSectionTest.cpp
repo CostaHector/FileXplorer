@@ -34,14 +34,14 @@ class RenameWidget_ArrangeSectionTest : public PlainTestSuite {
     RenameWidget_ArrangeSection pArrange;
     pArrange.init();
     pArrange.setModal(true);
-    QCOMPARE(pArrange.m_nameExtIndependent->checkState(), Qt::CheckState::Checked);
+    QCOMPARE(pArrange.m_nameSeparateExtCB->checkState(), Qt::CheckState::Checked);
 
     QCOMPARE(getConfig(RenamerKey::CHOP_POSTFIX_ENABLED).toBool(), false);
     QCOMPARE(pArrange._CHOP_POSTFIX->isChecked(), false);
     pArrange._CHOP_POSTFIX->setChecked(true);
     QCOMPARE(getConfig(RenamerKey::CHOP_POSTFIX_ENABLED).toBool(), true); // take effect right now
 
-    pArrange.m_nameExtIndependent->setChecked(true);
+    pArrange.m_nameSeparateExtCB->setChecked(true);
     pArrange.m_recursiveCB->setChecked(true);
 
     QCOMPARE(getConfig(RenamerKey::ARRANGE_SECTION_INDEX).toString(), "1,2"); // by default
@@ -67,7 +67,7 @@ class RenameWidget_ArrangeSectionTest : public PlainTestSuite {
       const QString& sNewExt = pArrange.m_nExtTE->toPlainText();
       QCOMPARE(sNewName, "Part B - Part A\nImg B - Img A - Img C - Img D\njson B - json A - json C - json D");
       QCOMPARE(sNewExt, "\n.jpg\n.json");
-      QCOMPARE(pArrange.regexValidLabel->state(), StateLabel::LABEL_STATUS_E::SAVED);
+      QCOMPARE(pArrange.m_statusLabel->state(), StateLabel::LABEL_STATUS_E::SAVED);
       QCOMPARE(getConfig(RenamerKey::ARRANGE_SECTION_INDEX).toString(), "0,1");
     }
 
@@ -77,7 +77,7 @@ class RenameWidget_ArrangeSectionTest : public PlainTestSuite {
       const QString& sNewExt = pArrange.m_nExtTE->toPlainText();
       QCOMPARE(sNewName, "");
       QCOMPARE(sNewExt, "\n.jpg\n.json");
-      QCOMPARE(pArrange.regexValidLabel->state(), StateLabel::LABEL_STATUS_E::SAVED_NOT);
+      QCOMPARE(pArrange.m_statusLabel->state(), StateLabel::LABEL_STATUS_E::SAVED_NOT);
     }
 
     {  // swap index count invalid
@@ -86,7 +86,7 @@ class RenameWidget_ArrangeSectionTest : public PlainTestSuite {
       const QString& sNewExt = pArrange.m_nExtTE->toPlainText();
       QCOMPARE(sNewName, "");
       QCOMPARE(sNewExt, "\n.jpg\n.json");
-      QCOMPARE(pArrange.regexValidLabel->state(), StateLabel::LABEL_STATUS_E::SAVED_NOT);
+      QCOMPARE(pArrange.m_statusLabel->state(), StateLabel::LABEL_STATUS_E::SAVED_NOT);
     }
 
     {  // rearrange index "2 - 1 - 0" and drop others
@@ -97,7 +97,7 @@ class RenameWidget_ArrangeSectionTest : public PlainTestSuite {
       const QString& sNewExt = pArrange.m_nExtTE->toPlainText();
       QCOMPARE(sNewName, "Part B - Part A\nImg C - Img B - Img A\njson C - json B - json A");
       QCOMPARE(sNewExt, "\n.jpg\n.json");
-      QCOMPARE(pArrange.regexValidLabel->state(), StateLabel::LABEL_STATUS_E::SAVED);
+      QCOMPARE(pArrange.m_statusLabel->state(), StateLabel::LABEL_STATUS_E::SAVED);
     }
   }
 };

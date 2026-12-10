@@ -1,20 +1,21 @@
 #include <QtTest/QtTest>
-#include "OnScopeExit.h"
 #include "PlainTestSuite.h"
 
 #include "BeginToExposePrivateMember.h"
 #include "DbManager.h"
 #include "EndToExposePrivateMember.h"
-#include <QSqlRecord>
+
+#include "OnScopeExit.h"
 #include "TDir.h"
-#include <QSqlQuery>
-#include <QSqlError>
 #include "DbManagerHelper.h"
-#include "FileTool.h"
-#include "FileToolMock.h"
 #include "MountHelper.h"
 #include "MountPathTableNameMapperMock.h"
+
+#include <QSqlRecord>
+#include <QSqlQuery>
+#include <QSqlError>
 #include <QDesktopServices>
+
 #include <mockcpp/mokc.h>
 #include <mockcpp/GlobalMockObject.h>
 #include <mockcpp/MockObject.h>

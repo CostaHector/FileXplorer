@@ -12,7 +12,7 @@ class QSqlRecord;
   PSON_KEY_ITEM(Rate, 1, (int) JsonFieldBoundary::RATE_MIN_UNINITIALIZED_V, toInt, QString{R"(`%1` INT DEFAULT %2,)"}) \
   PSON_KEY_ITEM(ALIAS, 2, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
   PSON_KEY_ITEM(Tags, 3, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
-  PSON_KEY_ITEM(Ori, 4, QString{"Football"}, toString, QString{R"(`%1` TEXT NOT NULL DEFAULT "%2",)"}) \
+  PSON_KEY_ITEM(Ori, 4, QString{CastDbModelField::DEFAULT_ORI}, toString, QString{R"(`%1` TEXT NOT NULL DEFAULT "%2",)"}) \
   PSON_KEY_ITEM(Height, 5, (int) -1, toInt, QString{R"(`%1` INT DEFAULT %2,)"}) \
   PSON_KEY_ITEM(Size, 6, (int) -1, toInt, QString{R"(`%1` INT DEFAULT %2,)"}) \
   PSON_KEY_ITEM(Birth, 7, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
@@ -21,6 +21,8 @@ class QSqlRecord;
   PSON_KEY_ITEM(Detail, 10, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"})
 
 namespace CastDbModelField {
+constexpr const char* DEFAULT_ORI{"Football"};
+
 enum FIELD_E {
 #define PSON_KEY_ITEM(enu, enumVal, defaultValue, sqlRecordToValueFunc, tblFieldDefinition) enu = enumVal,
   PSON_MODEL_FIELD_MAPPING

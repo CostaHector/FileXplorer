@@ -30,7 +30,7 @@ class RenameWidget_ConvertBoldUnicodeCharset2AsciiTest : public PlainTestSuite {
     RenameWidget_ConvertBoldUnicodeCharset2Ascii pCovert;
     pCovert.init();
     pCovert.setModal(true);
-    pCovert.m_nameExtIndependent->setCheckState(Qt::CheckState::Unchecked);
+    pCovert.m_nameSeparateExtCB->setCheckState(Qt::CheckState::Unchecked);
 
     pCovert.InitTextEditContent(unicodePath, selectFileNames);
     QCOMPARE(pCovert.mSelectedNames, (QStringList{"𝗔𝗕𝗖.txt", "𝘅𝘆𝘇.txt", "def.txt"}));

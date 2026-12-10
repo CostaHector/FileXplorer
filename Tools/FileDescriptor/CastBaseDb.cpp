@@ -74,20 +74,19 @@ enum INSERT_NAME_ORI_IMGS_TEMPLATE_FIELD {  //  DO UPDATE SET `%2`=:%3, `%3`=:%4
 };
 
 // 数值参数占位符即便要填入的值一样也不可重用, 例如:1, :2, :2, 有两个:2会出错, 需要改占位符:1, :2, :3
-/* INSERT INTO `%1` (`%1`,`%2`) VALUES (:1, :2) ON CONFLICT(`%1`) DO UPDATE SET `%2`=:3; */
-// 命名占位符:Name, :ALIAS 则可重复
-/* INSERT INTO `TABLE` (`%1`,`%2`) VALUES (:%1, :%2) ON CONFLICT(`%1`) DO UPDATE SET `%2`=:%2;).arg("Name", "ALIAS") */
 const QString INSERT_PERF_AND_ALIAS_TEMPLATE  //
     {"INSERT INTO `%1` "                    //
      + QString{R"(
-(`%1`,`%2`) VALUES
-(:1, :2) ON CONFLICT(`%1`) DO UPDATE SET `%2`=:3;)"}
-           .arg(ENUM_2_STR(Name), ENUM_2_STR(ALIAS))};
+(`%1`,`%2`,`%3`) VALUES (:1, :2, :3)
+ON CONFLICT(`%1`) DO UPDATE SET
+`%2` = excluded.`%2`,
+`%3` = excluded.`%3`;
+)"}.arg(ENUM_2_STR(Name), ENUM_2_STR(ALIAS), ENUM_2_STR(Ori))};
 
 enum INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD {
   INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_Name = 0,
   INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_ALIAS,
-  INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_ALIAS_VALUE,
+  INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_ORI,
 };
 
 int CastBaseDb::ReadFromImageHost(const QString& imgsHostOriPath) {
@@ -192,31 +191,43 @@ int CastBaseDb::LoadFromPsonFile(const QString& imgsHostOriPath) {
   return succeedCnt;
 }
 
-QMap<QString, QString> CastBaseDb::GetFreqName2AkaNames(const QStringList& perfsList) {
-  QMap<QString, QString> perfs;
-  static NameTool nt;
-  for (const QString& line : perfsList) {
-    if (line.isEmpty()) {
-      continue;
-    }
-    QStringList aka = nt(line);
-    if (aka.isEmpty()) {
-      continue;
-    }
-    QString mostFreqUsedName = aka.front();
-    aka.pop_front();
-    perfs.insert(mostFreqUsedName, aka.join(","));
-  }
-  return perfs;
-}
+QList<CastBaseDb::stCastNeedInsert> CastBaseDb::ParseFreqName2AkaNameList(const QString& perfsText) {
+  QList<CastBaseDb::stCastNeedInsert> castsList;
 
-QMap<QString, QString> CastBaseDb::GetFreqName2AkaNames(const QString& perfsText) {
-  const QStringList& perfsList{perfsText.split(StringTool::PERFS_VIDS_IMGS_SPLIT_CHAR, Qt::SkipEmptyParts)};
-  return GetFreqName2AkaNames(perfsList);
+  NameTool nt;
+
+  const QStringList perfsList = perfsText.split(StringTool::PERFS_VIDS_IMGS_SPLIT_CHAR, Qt::SkipEmptyParts);
+  for (QString namesPartText : perfsList) {
+    if (namesPartText.isEmpty()) {
+      continue;
+    }
+
+    QString castOri = CastDbModelField::DEFAULT_ORI;
+    const int lastSemiColonIndex = namesPartText.lastIndexOf(';');
+    if (lastSemiColonIndex != -1) {
+      castOri = namesPartText.mid(lastSemiColonIndex + 1).trimmed();
+      namesPartText = namesPartText.left(lastSemiColonIndex).trimmed();
+    }
+
+    QStringList allNamesList = nt(namesPartText);
+    if (allNamesList.isEmpty()) {
+      continue;
+    }
+    // Example 1(freqName):
+    // Example 2(freqName, alias):
+    // Example 3(freqName, alias; ori):
+    const QString mostFreqUsedName = allNamesList.front();
+    allNamesList.pop_front();
+
+    const QString aliasText = allNamesList.join(",");
+
+    castsList.push_back(CastBaseDb::stCastNeedInsert{mostFreqUsedName, aliasText, castOri});
+  }
+  return castsList;
 }
 
 int CastBaseDb::AppendCastFromMultiLineInput(const QString& perfsText) {
-  const auto& perfs = GetFreqName2AkaNames(perfsText);
+  QList<CastBaseDb::stCastNeedInsert> perfs = ParseFreqName2AkaNameList(perfsText);
   if (perfs.isEmpty()) {
     LOG_D("Read no perfs out from text");
     return FD_SKIP;
@@ -234,19 +245,17 @@ int CastBaseDb::AppendCastFromMultiLineInput(const QString& perfsText) {
 
   QSqlQuery qry{db};
   if (!qry.prepare(INSERT_PERF_AND_ALIAS_TEMPLATE.arg(DB_TABLE::PERFORMERS))) {
-    LOG_W("prepare command[%s] failed: %s",  //
-          qPrintable(qry.executedQuery()), qPrintable(qry.lastError().text()));
+    LOG_W("prepare command[%s] failed: %s", qPrintable(qry.executedQuery()), qPrintable(qry.lastError().text()));
     return FD_PREPARE_FAILED;
   }
   int succeedCnt = 0;
   // update aka by new value if name conflict
-  for (auto it = perfs.cbegin(); it != perfs.cend(); ++it) {
-    qry.bindValue(INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_Name, it.key());
-    qry.bindValue(INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_ALIAS, it.value());
-    qry.bindValue(INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_ALIAS_VALUE, it.value());
+  for (const CastBaseDb::stCastNeedInsert& cast: perfs) {
+    qry.bindValue(INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_Name, cast.freqUsedName);
+    qry.bindValue(INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_ALIAS, cast.aliasNamesCSV);
+    qry.bindValue(INSERT_PERF_AND_ALIAS_TEMPLATE_FIELD_ORI, cast.ori);
     if (!qry.exec()) {
-      LOG_W("Insert[%s] failed: %s",  //
-            qPrintable(qry.executedQuery()), qPrintable(qry.lastError().text()));
+      LOG_W("Insert cmd[%s] failed: %s", qPrintable(qry.executedQuery()), qPrintable(qry.lastError().text()));
       db.rollback();
       return FD_EXEC_FAILED;
     }
@@ -279,7 +288,7 @@ QString CastBaseDb::GetImgsFieldNewValue(const QString& oriFullPath, const QStri
   return usefullImages.join(StringTool::PERFS_VIDS_IMGS_SPLIT_CHAR);
 }
 
-auto CastBaseDb::FromFileSystemStructure(const QString& imgsHostOriPath) -> TCast2OriImgs {
+CastBaseDb::TCast2OriImgs CastBaseDb::FromFileSystemStructure(const QString& imgsHostOriPath) {
   TCast2OriImgs cast2OriImgs;
   const int IMG_RELPATH_START_INDEX = imgsHostOriPath.size() + 1;  // "C:/home/to/imageHost/"   "ori/cast/cast.jpg"
   QDirIterator it{imgsHostOriPath, TYPE_FILTER::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};

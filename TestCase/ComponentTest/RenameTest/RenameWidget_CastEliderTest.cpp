@@ -27,9 +27,9 @@ private slots:
       QVERIFY(!ce.m_recursiveCB->isChecked());
 
       // fixed: independent.
-      QVERIFY(ce.m_nameExtIndependent != nullptr);
-      QVERIFY(!ce.m_nameExtIndependent->isEnabled());
-      QVERIFY(ce.m_nameExtIndependent->isChecked());
+      QVERIFY(ce.m_nameSeparateExtCB != nullptr);
+      QVERIFY(!ce.m_nameSeparateExtCB->isEnabled());
+      QVERIFY(ce.m_nameSeparateExtCB->isChecked());
 
       QVERIFY(ce.m_maxNameLength != nullptr);
       QCOMPARE(ce.m_maxNameLength->text(), QString::number(RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH.v.data.i));

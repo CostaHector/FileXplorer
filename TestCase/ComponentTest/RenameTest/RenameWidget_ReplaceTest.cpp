@@ -35,7 +35,7 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
     pReplace.init();
     pReplace.setModal(true);
 
-    pReplace.m_nameExtIndependent->setChecked(true);  // file | .txt
+    pReplace.m_nameSeparateExtCB->setChecked(true);  // file | .txt
     pReplace.m_recursiveCB->setChecked(true);         // including sub
     pReplace.m_regexCB->setChecked(false);
 
@@ -90,7 +90,7 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
       const QString sNewExt = pReplace.m_nExtTE->toPlainText();
       QCOMPARE(sNewName, "Common Prefixsuper\nCommon PrefixCaptain Steve\nCommon PrefixCaptain Steve\nCommon PrefixCaptain Steve");
       QCOMPARE(sNewExt, "\n.jpg\n.pson\n.jpg");
-      QCOMPARE(pReplace.regexValidLabel->state(), StateLabel::LABEL_STATUS_E::SAVED);
+      QCOMPARE(pReplace.m_statusLabel->state(), StateLabel::LABEL_STATUS_E::SAVED);
     }
 
     {                                             // regex enabled but regex pattern invalid
@@ -99,7 +99,7 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
       const QString sNewExt = pReplace.m_nExtTE->toPlainText();
       QCOMPARE(sNewName, "");
       QCOMPARE(sNewExt, "\n.jpg\n.pson\n.jpg");
-      QCOMPARE(pReplace.regexValidLabel->state(), StateLabel::LABEL_STATUS_E::SAVED_NOT);
+      QCOMPARE(pReplace.m_statusLabel->state(), StateLabel::LABEL_STATUS_E::SAVED_NOT);
     }
   }
 
@@ -112,7 +112,7 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
     pDelete.init();
     pDelete.setModal(true);
 
-    pDelete.m_nameExtIndependent->setChecked(true);  // file | .txt
+    pDelete.m_nameSeparateExtCB->setChecked(true);  // file | .txt
     pDelete.m_recursiveCB->setChecked(true);         // including sub
     pDelete.m_regexCB->setChecked(false);
     QCOMPARE(pDelete.m_newStrCB->isEnabled(), false); // disabled this
@@ -151,7 +151,7 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
       const QString sNewExt = pDelete.m_nExtTE->toPlainText();
       QCOMPARE(sNewName, "\n\n\n");
       QCOMPARE(sNewExt, "\n.jpg\n.pson\n.jpg");
-      QCOMPARE(pDelete.regexValidLabel->state(), StateLabel::LABEL_STATUS_E::SAVED);
+      QCOMPARE(pDelete.m_statusLabel->state(), StateLabel::LABEL_STATUS_E::SAVED);
     }
   }
 };
