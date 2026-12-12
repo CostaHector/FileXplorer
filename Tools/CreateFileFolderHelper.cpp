@@ -43,6 +43,9 @@ QList<std::pair<QString, QVariantHash>> GetFullPath2JsonContents(const QString& 
   int crtSucceed{0};
   QString jsonBaseName, ext;
   for (const QString& fileItem : basedOnFileNames) {
+    if (QFileInfo{fileItem}.isDir()) {
+      continue;
+    }
     std::tie(jsonBaseName, ext) = PathTool::GetBaseNameExt(fileItem);
     const TypeFiltersNS::SceneComponentType type = TypeFiltersNS::GetTypeFromDotExtension(ext);
     if (type == TypeFiltersNS::IMG) {
