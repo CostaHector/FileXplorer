@@ -118,8 +118,14 @@ std::pair<bool, int> CreatePar2(const QStringList& filesAbsPath, int rateOfRedun
 
 ParVerifyInfomation VerifyAFile(const QString& multiParPath, const QString& parFileAbsPath) {
   QProcess verifyProcess;
-  const QStringList verifyArgs{"v", "/uo", parFileAbsPath};
-  verifyProcess.start(multiParPath, verifyArgs);
+  const QString srcLocatedIn = PathTool::absolutePath(parFileAbsPath);
+  // 完全按 par2j 语法构造原始参数：/d"路径"
+  // par2j.exe v -uo -d"srcLocatedIn" "par2FullPath"
+  const QString nativeArgs = QString("v /uo /d\"%1\" \"%2\"").arg(srcLocatedIn, parFileAbsPath);
+  verifyProcess.setProgram(multiParPath);
+  verifyProcess.setNativeArguments(nativeArgs);
+  verifyProcess.setProcessChannelMode(QProcess::MergedChannels);
+  verifyProcess.start();
   const bool verifyRet = verifyProcess.waitForFinished(); // block and wait for finish
   if (!verifyRet) {
     LOG_W("[Failed] verify .par2 for file[%s]", qPrintable(parFileAbsPath));
