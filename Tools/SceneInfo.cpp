@@ -1,6 +1,6 @@
 #include "SceneInfo.h"
 #include "PathTool.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "SceneKey.h"
 #include "Configuration.h"
 #include "Logger.h"
@@ -85,7 +85,7 @@ QString SceneInfo::GetVideoFullPath(const QString& rootPath) const {
 
 QStringList GetVideosListUnderPath(const QString& path) {
   QDir subDir{path, "", QDir::SortFlag::Name, QDir::Filter::Files};
-  subDir.setNameFilters(TYPE_FILTER::VIDEO_TYPE_SET);
+  subDir.setNameFilters(TypeFiltersNS::VIDEO_TYPE_SET);
   QStringList vids;
   for (const QFileInfo& vidInfo : subDir.entryInfoList()) {
     if (vidInfo.size() < 10 * 1024 * 1024) {  // 10MiB

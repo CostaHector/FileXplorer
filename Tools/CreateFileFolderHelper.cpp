@@ -1,11 +1,12 @@
 #include "CreateFileFolderHelper.h"
 #include "FileOperatorPub.h"
+#include "RelatedHelper.h"
+#include "TypeFiltersNS.h"
 #include "UndoRedo.h"
 #include "NotificatorMacro.h"
 #include "JsonHelper.h"
 #include "JsonModelField.h"
 #include "PathTool.h"
-#include "PublicVariable.h"
 #include "DvdFileInfo.h"
 
 #include <QDateTime>
@@ -34,31 +35,48 @@ bool NewPlainTextFile(const QString& createIn, QString* newTextFileAbsPath) {
   return true;
 }
 
+QList<std::pair<QString, QVariantHash>> GetFullPath2JsonContents(const QString& createIn, const QStringList& basedOnFileNames) {
+  QList<std::pair<QString, QVariantHash>> jsonsList;
+
+  QSet<QString> fullPathsSet;
+
+  int crtSucceed{0};
+  QString jsonBaseName, ext;
+  for (const QString& fileItem : basedOnFileNames) {
+    std::tie(jsonBaseName, ext) = PathTool::GetBaseNameExt(fileItem);
+    const TypeFiltersNS::SceneComponentType type = TypeFiltersNS::GetTypeFromDotExtension(ext);
+    if (type == TypeFiltersNS::IMG) {
+      RelatedHelper::ChopImageTrailingNumberTimeStampTN(jsonBaseName);
+    }
+    const QString jPath = PathTool::JoinJsonAbsFilePath(createIn, jsonBaseName);
+    if (fullPathsSet.contains(jPath)) {
+      continue;
+    }
+    fullPathsSet.insert(jPath);
+
+    const QVariantHash dict = JsonModelField::GetJsonDictDefault(jsonBaseName);
+    jsonsList.push_back(std::make_pair(jPath, dict));
+  }
+
+  return jsonsList;
+}
+
 int NewJsonFile(const QString& createIn, const QStringList& basedOnFileNames) {
   if (basedOnFileNames.isEmpty()) {
     LOG_INFO_NP("[Skip] New Json file, nothing selected", "return");
     return 0;
   }
   int crtSucceed{0};
-  int totalNeedCnd{0};
-  QString jsonBaseName, ext;
-  for (const QString& fileItem : basedOnFileNames) {
-    std::tie(jsonBaseName, ext) = PathTool::GetBaseNameExt(fileItem);
-    const bool bNeedJson{ext.compare(".torrent", Qt::CaseInsensitive) == 0 || TYPE_FILTER::isDotExtVideo(ext)};
-    if (!bNeedJson) {
+  QList<std::pair<QString, QVariantHash>> jsonsList = GetFullPath2JsonContents(createIn, basedOnFileNames);
+  for (const auto& pr: jsonsList) {
+    if (QFile::exists(pr.first)) {
       continue;
     }
-    const QString jPath = PathTool::JoinJsonAbsFilePath(createIn, jsonBaseName);
-    if (QFile::exists(jPath)) {
-      continue;
-    }
-    ++totalNeedCnd;
-    const auto& dict = JsonModelField::GetJsonDictDefault(jsonBaseName);
-    if (JsonHelper::DumpJsonDict(dict, jPath)) {
+    if (JsonHelper::DumpJsonDict(pr.second, pr.first)) {
       ++crtSucceed;
     }
   }
-  LOG_OK_P("[Ok]Json file(s) create", "count: succ:%d/total:%d/selected:%d", crtSucceed, totalNeedCnd, basedOnFileNames.size());
+  LOG_OK_P("[Ok]Json file(s) create", "count: succ:%d/total:%d/selected:%d", crtSucceed, jsonsList.size(), basedOnFileNames.size());
   return crtSucceed;
 }
 

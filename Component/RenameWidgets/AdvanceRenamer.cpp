@@ -30,11 +30,13 @@ AdvanceRenamer::AdvanceRenamer(QWidget* parent) //
   CHECK_NULLPTR_RETURN_VOID(m_nameSeparateExtCB)
   m_nameSeparateExtCB->setToolTip("Split base name and extension into separate columns.\n"
                                   "Rename rules only apply to the base name.");
+  m_nameSeparateExtCB->setChecked(getConfig(RenamerKey::NAME_EXT_INDEPENDENT).toBool());
 
   m_recursiveCB = new (std::nothrow) QCheckBox{tr("Recursive"), this};
   CHECK_NULLPTR_RETURN_VOID(m_recursiveCB)
   m_recursiveCB->setToolTip("Recursive rename.\n"
                             "Apply rules to subfolders and their contents.");
+  m_recursiveCB->setChecked(getConfig(RenamerKey::INCLUDING_DIR).toBool());
 
   m_statusLabel = new (std::nothrow) StateLabel{tr("Regex Valid"), this};
   CHECK_NULLPTR_RETURN_VOID(m_statusLabel)
@@ -42,8 +44,8 @@ AdvanceRenamer::AdvanceRenamer(QWidget* parent) //
   m_statusLabel->setHidden(true); // by default
 
   m_includeRelatedCB = new QCheckBox{tr("Related"), this};
-  m_includeRelatedCB->setChecked(getConfig(RenamerKey::INCLUDING_RELATED_FILES).toBool());
   m_includeRelatedCB->setToolTip("Include related associated files");
+  m_includeRelatedCB->setChecked(getConfig(RenamerKey::INCLUDING_RELATED_FILES).toBool());
 
   m_mainLayout = new (std::nothrow) QVBoxLayout{this};
   CHECK_NULLPTR_RETURN_VOID(m_mainLayout);
@@ -82,13 +84,9 @@ void AdvanceRenamer::ReadSettings() {
 }
 
 void AdvanceRenamer::initCommonSetting() {
-  m_recursiveCB->setChecked(getConfig(RenamerKey::INCLUDING_DIR).toBool());
-
-  const bool bNameExtIndependent{getConfig(RenamerKey::NAME_EXT_INDEPENDENT).toBool()};
-  m_nameSeparateExtCB->setChecked(bNameExtIndependent);
-
-  m_oExtTE->setVisible(bNameExtIndependent);
-  m_nExtTE->setVisible(bNameExtIndependent);
+  const bool extVisible = m_nameSeparateExtCB->isChecked();
+  m_oExtTE->setVisible(extVisible);
+  m_nExtTE->setVisible(extVisible);
 }
 
 QHBoxLayout* AdvanceRenamer::GetNameEditsLayout() {
@@ -145,17 +143,12 @@ QDialogButtonBox* AdvanceRenamer::GetDlgButtonBox() {
     pOkBtn->setToolTip(QString("<b>%1 (%2)</b><br/> Apply changes right now.") //
                            .arg(pOkBtn->text(), pOkBtn->shortcut().toString()));
     StyleSheet::UpdateApplyPushButton(pOkBtn);
-
-    connect(pOkBtn, &QPushButton::clicked, this, &AdvanceRenamer::onApply);
   }
-
-  connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::close);
 
   if (QPushButton* pHelpBtn = buttonBox->button(QDialogButtonBox::Help)) {
     pHelpBtn->setText(tr("See commands..."));
     pHelpBtn->setCheckable(true);
     pHelpBtn->setChecked(false);
-    connect(pHelpBtn, &QPushButton::toggled, this, &AdvanceRenamer::onHelpRequested);
   }
 
   if (QPushButton* pDiffBtn = buttonBox->addButton(tr("View Diff"), QDialogButtonBox::ButtonRole::ActionRole)) {
@@ -165,6 +158,10 @@ QDialogButtonBox* AdvanceRenamer::GetDlgButtonBox() {
     buttonBox->addButton(pDiffBtn, QDialogButtonBox::ActionRole);
     connect(pDiffBtn, &QPushButton::clicked, this, &AdvanceRenamer::onDiffApplyNow);
   }
+
+  connect(buttonBox, &QDialogButtonBox::accepted, this, [this]() { onApply(false); });
+  connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::close);
+  connect(buttonBox, &QDialogButtonBox::helpRequested, this, &AdvanceRenamer::onHelpRequested);
 
   return buttonBox;
 }
@@ -210,7 +207,8 @@ void AdvanceRenamer::Subscribe() {
   });
 }
 
-void AdvanceRenamer::onHelpRequested(bool bShowCmd) {
+void AdvanceRenamer::onHelpRequested() {
+  const bool bShowCmd = m_buttonBox->button(QDialogButtonBox::Help)->isChecked();
   if (m_commandsPreview == nullptr) {
     m_commandsPreview = new (std::nothrow) CommandsPreview{"COMMANDS_PREVIEW", this};
     CHECK_NULLPTR_RETURN_VOID(m_commandsPreview);

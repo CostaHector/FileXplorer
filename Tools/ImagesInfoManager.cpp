@@ -1,6 +1,6 @@
 ﻿#include "ImagesInfoManager.h"
 #include "MD5Calculator.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "PathTool.h"
 #include "RedunImgFinderKey.h"
 #include "Configuration.h"
@@ -38,7 +38,7 @@ IMG_INFO_DATA_T ImagesInfoManager::ReadOutImgsInfo() const {
   decltype(imgMgrData.m_commonFileSizeSet) sizeSet;
 
   int filesCnt = 0;
-  QDirIterator it{benchmarkPath, TYPE_FILTER::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{benchmarkPath, TypeFiltersNS::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
   while (it.hasNext()) {
     const QString fileAbsPath = it.next();
     const qint64 sz = QFile{fileAbsPath}.size();
@@ -79,7 +79,7 @@ int ImagesInfoManager::ForceReloadImpl() {
 
 RedundantImagesList ImagesInfoManager::FindRedunImgs(const QString& folderPath, const bool bAlsoFindEmpty) const {
   using namespace PathTool;
-  QDirIterator it{folderPath, TYPE_FILTER::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{folderPath, TypeFiltersNS::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
 
   QString rel2searchItem;
   QString fileName;
@@ -113,7 +113,7 @@ RedundantImagesList ImagesInfoManager::FindRedunImgs(const QString& folderPath, 
 
 RedundantImagesList ImagesInfoManager::FindDuplicateImgs(const QString& folderPath, const bool bAlsoFindEmpty) {
   using namespace PathTool;
-  QDirIterator it{folderPath, TYPE_FILTER::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{folderPath, TypeFiltersNS::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
 
   QString rel2searchItem;
   QString fileName;

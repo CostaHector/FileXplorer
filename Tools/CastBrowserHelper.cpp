@@ -1,10 +1,10 @@
 #include "CastBrowserHelper.h"
 #include "DataFormatter.h"
 #include "CastPsonFileHelper.h"
+#include "TypeFiltersNS.h"
 #include "VideoDurationGetter.h"
 #include "PathTool.h"
 #include "FileTool.h"
-#include "PublicVariable.h"
 #include "DetailBrowserHelper.h"
 #include "StringTool.h"
 #include "ImageTool.h"
@@ -57,14 +57,14 @@ QString GetDetailDescription(const QString& fileAbsPath, const QSize& ICON_SIZE)
   detail += QString(R"(<body>)");
   detail += QString(R"(<h1>%1</h1>)").arg(fileName);
   detail += QString(R"(<h2><font color="gray">%1</font></h2>)").arg(extension);
-  const bool isFileAVideo{TYPE_FILTER::isDotExtVideo(extension)};
+  const bool isFileAVideo{TypeFiltersNS::isDotExtVideo(extension)};
   if (isFileAVideo) {
     int dur = VideoDurationGetter::GetDurationFromJsonFirst(fileAbsPath);
     detail += QString(R"(<h3>Length: %1</h3>)").arg(DataFormatter::formatDurationISOMs(dur));
   }
 
   QString imgStr;
-  if (TYPE_FILTER::isDotExtImage(extension)) {
+  if (TypeFiltersNS::isDotExtImage(extension)) {
     imgStr = QString(R"(<img src="%1" width="%2" alt="%1" />)").arg(fileAbsPath).arg(ICON_SIZE.width());
   } else {
     const QString starDotExtensionLowerCase = '*' + extension;

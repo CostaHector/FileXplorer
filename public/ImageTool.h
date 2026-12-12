@@ -6,7 +6,6 @@
 class QBuffer;
 
 namespace ImageTool {
-bool IsFileAbsPathImage(const QString& fileAbsPath);
 bool IsGifFile(const QString& fileAbsPath);
 
 const QFileIconProvider& GetIconProvider();

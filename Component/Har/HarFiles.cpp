@@ -1,13 +1,13 @@
 #include "HarFiles.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "FileTool.h"
 #include "Logger.h"
 #include "NameTool.h"
 #include "PathTool.h"
+
 #include <QFileInfo>
 #include <QFile>
 #include <QDir>
-#include <QIODevice>
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include <QJsonObject>
@@ -54,7 +54,7 @@ const HAR_FILE_ITEM& HarFiles::operator[](int i) const {
 }
 
 bool HarFiles::IsHarFile(const QFileInfo& fi) {
-  return TYPE_FILTER::HAR_TYPE_SET.contains("*." + fi.suffix());
+  return TypeFiltersNS::HAR_TYPE_SET.contains("*." + fi.suffix());
 }
 
 bool HarFiles::operator()(const QString& harAbsPath) {

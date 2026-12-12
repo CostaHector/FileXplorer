@@ -2,10 +2,11 @@
 #include "JsonHelper.h"
 #include "NameTool.h"
 #include "CastPsonFileHelper.h"
-#include "PublicVariable.h"
-#include "PublicStringMacro.h"
-#include "StringTool.h"
 #include "ItemsPileCategory.h"
+#include "TypeFiltersNS.h"
+#include "PublicStringMacro.h"
+#include "PublicVariable.h"
+#include "StringTool.h"
 #include "Logger.h"
 
 #include <QSqlRecord>
@@ -273,7 +274,7 @@ int CastBaseDb::AppendCastFromMultiLineInput(const QString& perfsText) {
 
 QString CastBaseDb::GetImgsFieldNewValue(const QString& oriFullPath, const QString& actorName) {
   QDir castDir{oriFullPath + '/' + actorName, "", QDir::SortFlag::Name, QDir::Filter::Files};
-  castDir.setNameFilters(TYPE_FILTER::IMAGE_TYPE_SET);
+  castDir.setNameFilters(TypeFiltersNS::IMAGE_TYPE_SET);
   if (!castDir.exists()) {
     LOG_D("cast path[%s] not exist", qPrintable(castDir.absolutePath()));
     return "";
@@ -291,7 +292,7 @@ QString CastBaseDb::GetImgsFieldNewValue(const QString& oriFullPath, const QStri
 CastBaseDb::TCast2OriImgs CastBaseDb::FromFileSystemStructure(const QString& imgsHostOriPath) {
   TCast2OriImgs cast2OriImgs;
   const int IMG_RELPATH_START_INDEX = imgsHostOriPath.size() + 1;  // "C:/home/to/imageHost/"   "ori/cast/cast.jpg"
-  QDirIterator it{imgsHostOriPath, TYPE_FILTER::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{imgsHostOriPath, TypeFiltersNS::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
   while (it.hasNext()) {
     it.next();
     const QString imgRelativePath = it.filePath().mid(IMG_RELPATH_START_INDEX);

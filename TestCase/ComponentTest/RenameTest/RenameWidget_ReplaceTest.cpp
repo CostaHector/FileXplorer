@@ -22,7 +22,8 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
             {"Common PrefixHenry Cavill.jpg", false, ""},
         };
     QCOMPARE(mTDir.createEntries(nodesEntries), nodesEntries.size());
-
+  }
+  void init() {
     Configuration().clear();
   }
 
@@ -32,12 +33,11 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
                                       "Common PrefixHenry Cavill.jpg"};
 
     RenameWidget_Replace pReplace;
+    pReplace.m_nameSeparateExtCB->setChecked(true);  // file | .txt
+    pReplace.m_recursiveCB->setChecked(true);        // including sub
     pReplace.init();
     pReplace.setModal(true);
-
-    pReplace.m_nameSeparateExtCB->setChecked(true);  // file | .txt
-    pReplace.m_recursiveCB->setChecked(true);         // including sub
-    pReplace.m_regexCB->setChecked(false);
+    QCOMPARE(pReplace.m_regexCB->isChecked(), false);
 
     // 指定路径后初始配置正确
     QCOMPARE(pReplace.m_strReplaceRangeModeCB->currentText(), "longest common prefix");
@@ -109,12 +109,11 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
                                       "Common PrefixHenry Cavill.jpg"};
 
     RenameWidget_Delete pDelete;
-    pDelete.init();
-    pDelete.setModal(true);
-
     pDelete.m_nameSeparateExtCB->setChecked(true);  // file | .txt
     pDelete.m_recursiveCB->setChecked(true);         // including sub
-    pDelete.m_regexCB->setChecked(false);
+    pDelete.init();
+    pDelete.setModal(true);
+    QCOMPARE(pDelete.m_regexCB->isChecked(), false);
     QCOMPARE(pDelete.m_newStrCB->isEnabled(), false); // disabled this
     QCOMPARE(pDelete.m_newStrCB->isHidden(), true);
 
@@ -157,4 +156,4 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
 };
 
 #include "RenameWidget_ReplaceTest.moc"
-REGISTER_TEST(RenameWidget_ReplaceTest, false)
+REGISTER_TEST(RenameWidget_ReplaceTest, true)

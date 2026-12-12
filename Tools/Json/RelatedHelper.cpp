@@ -1,6 +1,7 @@
 #include "RelatedHelper.h"
 #include "PathTool.h"
 #include "ItemsPileCategory.h"
+#include "TypeFiltersNS.h"
 #include "Logger.h"
 #include <QFile>
 
@@ -20,22 +21,22 @@ bool getJsonPathFromFile(QString fileAbsPath, QString& jsonPath) {
     return false;
   }
   const QString dirPath{fileAbsPath.chopped(choppedSize)};
-  static const ItemsPileCategory::T_DOT_EXT_2_TYPE& dotExt2TypeHash = ItemsPileCategory::GetTypeFromDotExtension();
-  const ItemsPileCategory::SCENE_COMPONENT_TYPE fileType = dotExt2TypeHash.value(ext.toLower(), ItemsPileCategory::OTHER);
+
+  const TypeFiltersNS::SceneComponentType fileType = TypeFiltersNS::GetTypeFromDotExtension(ext.toLower(), TypeFiltersNS::OTHER);
 
   bool bFindJson{false};
 
   QString tempJsonPath;
   switch (fileType) {
-    case ItemsPileCategory::JSON: {
+    case TypeFiltersNS::JSON: {
       tempJsonPath = fileAbsPath;
       break;
     }
-    case ItemsPileCategory::VID: {
+    case TypeFiltersNS::VID: {
       tempJsonPath = PathTool::JoinJsonAbsFilePath(dirPath, baseName);
       break;
     }
-    case ItemsPileCategory::IMG: {
+    case TypeFiltersNS::IMG: {
       // same name.JSON
       tempJsonPath = PathTool::JoinJsonAbsFilePath(dirPath, baseName);
       if (bFindJson = QFile::exists(tempJsonPath)) {
@@ -43,10 +44,11 @@ bool getJsonPathFromFile(QString fileAbsPath, QString& jsonPath) {
         break;
       }
       // name without number.JSON
-      tempJsonPath = PathTool::JoinJsonAbsFilePath(dirPath, getBaseNameForImage(baseName));
+      ChopImageTrailingNumberTimeStampTN(baseName);
+      tempJsonPath = PathTool::JoinJsonAbsFilePath(dirPath, baseName);
       break;
     }
-    case ItemsPileCategory::OTHER: {
+    case TypeFiltersNS::OTHER: {
       // folder -> folder/folder.json
       tempJsonPath = PathTool::JoinJsonAbsFilePath(dirPath, baseName + "/" + baseName);
       break;
@@ -78,12 +80,22 @@ QSet<QString> GetRelatedJsonAbsPaths(const QStringList& paths) {
   return uniqueJsons;
 }
 
-QString getBaseNameForImage(const QString& imageBaseName) {
-  using namespace ItemsPileCategory;
-  const QRegularExpressionMatch match = IMG_PILE_NAME_PATTERN.match(imageBaseName);
-  if (match.hasMatch()) {
-    return match.captured(1);
+bool ChopImageTrailingNumberTimeStampTN(QString& imageBaseName) {
+  // 增强: 输入为图片时, 允许去除
+  // 1. 末尾 _tn.jpg
+  // 2. 末尾 序号
+  // 3. 末尾 时间戳
+  int noTimestampLen = -1;
+  QRegularExpressionMatch result;
+  if (imageBaseName.endsWith(PathTool::THUMBNAIL_FILE_ABBR, Qt::CaseInsensitive)) {
+    imageBaseName.chop(sizeof(PathTool::THUMBNAIL_FILE_ABBR) - 1);
+  } else if ((result = ItemsPileCategory::IMG_PILE_NAME_PATTERN.match(imageBaseName)).hasMatch()) {
+    imageBaseName = result.captured(1);
+  } else if ((noTimestampLen = ItemsPileCategory::GetImageNoTimeStampPatternLength(imageBaseName)) >= 0) {
+    imageBaseName = imageBaseName.left(noTimestampLen);
+  } else {
+    return false;
   }
-  return imageBaseName;
+  return true;
 }
 }

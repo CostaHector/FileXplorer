@@ -6,11 +6,12 @@
 #include "FileOpActs.h"
 #include "FileOperatorPub.h"
 #include "UndoRedo.h"
-#include "ItemsPileCategory.h"
 #include "NotificatorMacro.h"
 #include "RecycleCfmDlg.h"
 #include "GlobalSwitches.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
+#include "ItemsPileCategory.h"
+#include "RelatedHelper.h"
 #include <QDir>
 
 namespace FileBatchOps {
@@ -64,16 +65,8 @@ QStringList ExpandRelatedFiles(const QString& path, const QStringList& relPatter
     }
 
     std::tie(jsonBaseName, jsonExt) = PathTool::GetBaseNameExt(jsonFileName);
-    if (TYPE_FILTER::isDotExtImage(jsonExt)) {
-      // 增强: 输入为图片时, 允许去除_tn.jpg或者去除末尾序号再去查找相关
-      if (jsonBaseName.endsWith(PathTool::THUMBNAIL_FILE_ABBR)) {
-        jsonBaseName.chop(sizeof(PathTool::THUMBNAIL_FILE_ABBR) - 1);
-      } else {
-        QRegularExpressionMatch matchResult;
-        if ((matchResult = ItemsPileCategory::IMG_PILE_NAME_PATTERN.match(jsonBaseName)).hasMatch()) {
-          jsonBaseName = matchResult.captured(1);
-        }
-      }
+    if (TypeFiltersNS::isDotExtImage(jsonExt)) {
+      RelatedHelper::ChopImageTrailingNumberTimeStampTN(jsonBaseName);
     }
 
     auto relIt = dirToJsonNames.find(jsonLevelPath);
@@ -109,29 +102,23 @@ QStringList ExpandRelatedFiles(const QString& path, const QStringList& relPatter
       // fileName can be endswith:
       // 4.1 "_20260818_155313.075.jpg"
       // 4.2 "_011050.075.jpg"
-      const QString noBaseNameContent = fileBaseName.mid(jsonBaseName.size()); // 这里要用去除末尾序号的图片的baseName长度
-      if (noBaseNameContent.isEmpty()) {
+      if (fileBaseName == jsonBaseName) {
+        // 完全匹配时(noBaseNameContent=="")， 不管文件类型都要取到
         filesNeedRename.push_back(isRel ? relPath + '/' + fileName : fileName);
         if (pFile2Pattern) (*pFile2Pattern)[filesNeedRename.back()] = rel2Json;
         continue;
       }
-      if (noBaseNameContent == PathTool::THUMBNAIL_FILE_ABBR) {
-        filesNeedRename.push_back(isRel ? relPath + '/' + fileName : fileName);
-        if (pFile2Pattern) (*pFile2Pattern)[filesNeedRename.back()] = rel2Json;
-        continue;
-      }
-      if (ItemsPileCategory::IMG_PILE_NO_CORE_NAME_PATTERN.match(noBaseNameContent).hasMatch()) {
-        filesNeedRename.push_back(isRel ? relPath + '/' + fileName : fileName);
-        if (pFile2Pattern) (*pFile2Pattern)[filesNeedRename.back()] = rel2Json;
-        continue;
-      }
-      if (ItemsPileCategory::GetImageNoTimeStampPatternLength(fileName) >= 0) {
-        // 注意 mp4, mkv 会被同时扩展到
-        // "file.mp4_20260818_155313.075.jpg" -> "file.mp4"
-        // "file.mkv_20260818_155313.075.jpg" -> "file.mkv"
-        // "file_011050.075.jpg"              -> "file"
-        filesNeedRename.push_back(isRel ? relPath + '/' + fileName : fileName);
-        if (pFile2Pattern) (*pFile2Pattern)[filesNeedRename.back()] = rel2Json;
+
+      // 不完全匹配
+      if (TypeFiltersNS::isDotExtImage(fileExt)) {
+        // 图片： 只有在满足 去除了末尾的_tn, 序号， 时间戳后， 等于 jsonBaseName 才需要取到
+        QString imageBaseName{fileBaseName};
+        if (RelatedHelper::ChopImageTrailingNumberTimeStampTN(imageBaseName)) {
+          if (imageBaseName == jsonBaseName) {
+            filesNeedRename.push_back(isRel ? relPath + '/' + fileName : fileName);
+            if (pFile2Pattern) (*pFile2Pattern)[filesNeedRename.back()] = rel2Json;
+          }
+        }
         continue;
       }
     }

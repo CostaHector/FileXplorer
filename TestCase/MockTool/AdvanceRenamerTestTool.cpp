@@ -34,7 +34,6 @@ int execCoreMock(AdvanceRenamer* self) {
     }
     case QDialog::DialogCode::Accepted: {
       emit dlgBtnBox->accepted();
-      self->SetApplyResult(true);
       return QDialog::DialogCode::Accepted;
     }
     default:

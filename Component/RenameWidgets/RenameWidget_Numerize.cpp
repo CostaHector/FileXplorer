@@ -31,12 +31,14 @@ void RenameWidget_Numerize::InitExtraMemberWidget() {
   CHECK_NULLPTR_RETURN_VOID(m_perExtCounterCB);
   m_perExtCounterCB->setToolTip("Count independently for each extension:\n"
                                 "When Enabled(by default): Each extension has its own counter. No number if only one file for that extension.\n"
-                                "Example 1: a.jpeg, a.jpg → a, a\n"
-                                "Example 2: a.jpeg, a.jpg, b.jpeg, b.jpg → a 0, a 1, b 0, b 1\n"
+                                "Example 1: base=a, {.jpeg, .jpg} → {a.jpeg, a.jpg}\n"
+                                "Example 2: base=a, {.jpeg, .jpeg, .jpg, .jpg} → {a 0.jpeg, a 1.jpeg, a 0.jpg, a 1.jpg}\n"
                                 "When Disabled: Shared continuous counter across all extensions.\n"
-                                "Example: a.jpeg, a.jpg → a 0, a 1");
-  const bool uniqueCnter{getConfig(RenamerKey::NUMERIAZER_PER_EXT_COUNTER).toBool()};
-  m_perExtCounterCB->setChecked(uniqueCnter);
+                                "Example 1: base=a, {.jpeg, .jpg} → {a 0.jpeg, a 1.jpg}\n"
+                                "Example 2: base=a, {.jpeg, .jpeg, .jpg, .jpg} → {a 0.jpeg, a 1.jpeg, a 2.jpg, a 3.jpg}\n"
+                                );
+  const bool perExtCnter{getConfig(RenamerKey::NUMERIAZER_PER_EXT_COUNTER).toBool()};
+  m_perExtCounterCB->setChecked(perExtCnter);
 
   m_numberPattern = new (std::nothrow) QComboBox{this}; // " - %1"
   CHECK_NULLPTR_RETURN_VOID(m_numberPattern)

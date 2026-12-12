@@ -25,9 +25,10 @@ private:
   bool EmitCreatePar2ReqCustom();
 
   QAction                              //
-      *_CREATE_PAR2_FILES_10{nullptr}, //
-      *_CREATE_PAR2_FILES_15{nullptr}, //
-      *_CREATE_PAR2_FILES_20{nullptr}; //
+      *_CREATE_PAR2_FILES_05{nullptr}, //
+      *_CREATE_PAR2_FILES_06{nullptr}, //
+      *_CREATE_PAR2_FILES_08{nullptr}, //
+      *_CREATE_PAR2_FILES_10{nullptr}; //
   QActionGroup* CREATE_PAR2_AG{nullptr};
 
   QAction* _CREATE_PAR2_FILES_CUSTOM{nullptr};

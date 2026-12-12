@@ -12,10 +12,6 @@
 #include <QWheelEvent>
 #include <QImageReader>
 
-bool ImageViewer::IsFileImage(const QFileInfo& fi) {
-  return ImageTool::IsFileAbsPathImage(fi.absoluteFilePath());
-}
-
 ImageViewer::ImageViewer(const QString& memoryKeyName, QWidget* parent) //
   : QScrollArea{parent}
   , m_memoryKeyName{memoryKeyName} {

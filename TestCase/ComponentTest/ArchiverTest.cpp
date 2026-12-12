@@ -37,7 +37,7 @@ class ArchiverTest : public PlainTestSuite {
     archiver.close();
   }
 
-  void test_operator_call_success() {
+  void operator_call_success() {
     Archiver archiver;
     // 模拟无效的QZ文件, 验证窗口标题更新
     QVERIFY(!archiver("path/inexist/to_not_qz.file"));
@@ -144,4 +144,4 @@ class ArchiverTest : public PlainTestSuite {
 };
 
 #include "ArchiverTest.moc"
-REGISTER_TEST(ArchiverTest, false)
+REGISTER_TEST(ArchiverTest, true)

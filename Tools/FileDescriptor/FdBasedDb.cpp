@@ -3,9 +3,8 @@
 #include "JsonHelper.h"
 #include "JsonParser.h"
 #include "VideoDurationGetter.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "PathTool.h"
-#include "PublicCheckMacro.h"
 #include "NotificatorMacro.h"
 #include "MovieDBModelField.h"
 #include "DataFormatter.h"
@@ -265,7 +264,7 @@ int FdBasedDb::ReadADirectory(const QString& tableName, const QString& folderAbs
   // 1. fd->absolute file path
   QHash<QByteArray, QString> newFd2Pth;
   QByteArray fdVal{0};
-  QDirIterator it{folderAbsPath, TYPE_FILTER::ADD_INTO_DB_TYPE_SET, QDir::Files, QDirIterator::Subdirectories};
+  QDirIterator it{folderAbsPath, TypeFiltersNS::ADD_INTO_DB_TYPE_SET, QDir::Files, QDirIterator::Subdirectories};
   QString absFilePath;
   int fileProcessCnt = 0;
   while (it.hasNext()) {
@@ -338,7 +337,7 @@ int FdBasedDb::ReadADirectoryJson(const QString& tableName, const QString& folde
   JsonOp::ResultE parseRet = JsonOp::ResultE::ERROR;
 
   int fileProcessCnt = 0;
-  QDirIterator it{folderAbsPath, TYPE_FILTER::JSON_TYPE_SET, QDir::Files, QDirIterator::Subdirectories};
+  QDirIterator it{folderAbsPath, TypeFiltersNS::JSON_TYPE_SET, QDir::Files, QDirIterator::Subdirectories};
   while (it.hasNext()) {
     jsonAbsPath = it.next();
 
@@ -684,7 +683,7 @@ FD_ERROR_CODE FdBasedDb::Adt(const QString& tableName, const QString& peerPath, 
   // 2. fd->absolute file path
   QHash<QByteArray, QString> newFd2Pth;
   QByteArray fdVal{0};
-  QDirIterator it{peerPath, TYPE_FILTER::ADD_INTO_DB_TYPE_SET, QDir::Files, QDirIterator::Subdirectories};
+  QDirIterator it{peerPath, TypeFiltersNS::ADD_INTO_DB_TYPE_SET, QDir::Files, QDirIterator::Subdirectories};
   QString absFilePath;
   while (it.hasNext()) {
     it.next();

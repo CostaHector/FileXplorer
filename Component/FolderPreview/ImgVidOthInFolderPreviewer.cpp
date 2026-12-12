@@ -1,9 +1,9 @@
 #include "ImgVidOthInFolderPreviewer.h"
 #include "PublicCheckMacro.h"
-#include "PublicVariable.h"
 #include "PathTool.h"
 #include "BrowserKey.h"
 #include "Configuration.h"
+#include "TypeFiltersNS.h"
 
 constexpr ImgVidOthInFolderPreviewer::MediaBtnHandlerFunc ImgVidOthInFolderPreviewer::MEDIA_HANDLERS_MAP[];
 
@@ -67,7 +67,7 @@ ImgVidOthInFolderPreviewer::~ImgVidOthInFolderPreviewer() {  //
 
 void ImgVidOthInFolderPreviewer::operator()(const QString& pth) {  // file system view
   if (NeedUpdateImgs()) {
-    const int imgCnt = mImgModel->setDirPath(pth, TYPE_FILTER::IMAGE_TYPE_SET, false);
+    const int imgCnt = mImgModel->setDirPath(pth, TypeFiltersNS::IMAGE_TYPE_SET, false);
     _IMG_ACT->setText(GetActionText(PREVIEW_ITEM_TYPE::IMG, imgCnt));
   }
   if (NeedUpdateVids()) {
@@ -75,7 +75,7 @@ void ImgVidOthInFolderPreviewer::operator()(const QString& pth) {  // file syste
     _VID_ACT->setText(GetActionText(PREVIEW_ITEM_TYPE::VID, vidCnt));
   }
   if (NeedUpdateOthers()) {
-    const int othCnt = mOthModel->setDirPath(pth, TYPE_FILTER::TEXT_TYPE_SET, true);
+    const int othCnt = mOthModel->setDirPath(pth, TypeFiltersNS::TEXT_TYPE_SET, true);
     _OTH_ACT->setText(GetActionText(PREVIEW_ITEM_TYPE::OTH, othCnt));
   }
 }

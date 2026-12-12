@@ -1,7 +1,7 @@
 ﻿#include "VideoStoryboard.h"
 #include "PathTool.h"
-#include "PublicVariable.h"
 #include "NotificatorMacro.h"
+#include "TypeFiltersNS.h"
 #include "VideoDurationGetter.h"
 #include "UndoRedo.h"
 #include "ImageTool.h"
@@ -63,7 +63,7 @@ bool VideoStoryboard::IsImageAnThumbnail(const QString& imgAbsPath) {
   QString imgBaseName;
   QString ext;
   std::tie(imgBaseName, ext) = PathTool::GetBaseNameExt(imgAbsPath);
-  if (!TYPE_FILTER::isDotExtImage(ext)) { // not an image
+  if (!TypeFiltersNS::isDotExtImage(ext)) { // not an image
     return false;
   }
   if (!IsImageNameLooksLikeThumbnail(imgBaseName)) { // name not like
@@ -110,14 +110,14 @@ bool VideoStoryboard::AutoRenameVideoSourceFrame(const QString& path) const {
   QDirIterator it{path, {"*.jpg"}, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
   while (it.hasNext()) {
     it.next();
-    QString srcFrameImgName = it.fileName();
-    int vidNameLength = ItemsPileCategory::GetImageNoTimeStampPatternLength(srcFrameImgName);
+    const QString srcFrameImgName = it.fileName();
+    QString imageBaseName = PathTool::GetBaseName(srcFrameImgName);
+    int vidNameLength = ItemsPileCategory::GetImageNoTimeStampPatternLength(imageBaseName);
     if (vidNameLength < 0) {
       continue;
     }
-    const QString srcFrameVidName = srcFrameImgName.left(vidNameLength);
-    QString vidNameWithoutExtension = PathTool::GetBaseName(srcFrameVidName);
-    sourceFrames[vidNameWithoutExtension].push_back(it.filePath());
+    const QString srcFrameVidName = imageBaseName.left(vidNameLength);
+    sourceFrames[srcFrameVidName].push_back(it.filePath());
   }
   if (sourceFrames.isEmpty()) {
     return true;
@@ -153,7 +153,7 @@ bool VideoStoryboard::AutoRenameVideoStoryboards(const QString& path) const {
   using namespace FileOperatorType;
   BATCH_COMMAND_LIST_TYPE cmds;
 
-  QDirIterator it{path, TYPE_FILTER::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{path, TypeFiltersNS::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
 
   QString directFolderPath;
   QString oldImgPath, oldImgName;
@@ -166,7 +166,7 @@ bool VideoStoryboard::AutoRenameVideoStoryboards(const QString& path) const {
     vidDotext = vidDotext.toLower();                                                     // ".mp4"
     directFolderPath = oldImgPath.chopped(1 + correspondFile.size() + imgDotExt.size()); // "path/to"
     oldImgName = oldImgPath.mid(directFolderPath.size() + 1);                            // "Michael Fassbender.mp4.jpg"
-    if (!TYPE_FILTER::isDotExtVideo(vidDotext)) {
+    if (!TypeFiltersNS::isDotExtVideo(vidDotext)) {
       continue;
     }
 
@@ -228,7 +228,7 @@ int VideoStoryboard::Create(const QStringList& files, int dimensionX, int dimens
       continue;
     }
     const QString& ext = fi.suffix();
-    if (!TYPE_FILTER::isDotExtVideo("." + ext)) {
+    if (!TypeFiltersNS::isDotExtVideo("." + ext)) {
       continue;
     }
 #ifndef RUNNING_UNIT_TESTS
@@ -328,7 +328,7 @@ int VideoStoryboard::ExtractFrames(const QString& rootPath, int beg, int end) co
     LOG_W("image rootpath[%s] is not a directory", qPrintable(rootPath));
     return -1;
   }
-  QDirIterator it{rootPath, TYPE_FILTER::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{rootPath, TypeFiltersNS::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
   while (it.hasNext()) {
     const QString imgAbsPath = it.next();
     if (!IsImageAnThumbnail(imgAbsPath)) {

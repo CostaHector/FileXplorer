@@ -1,10 +1,8 @@
 #include "QuickWhereClauseDialogCast.h"
-#include "Notificator.h"
 #include "CastPsonFileHelper.h"
 #include "PublicCheckMacro.h"
 #include "PublicStringMacro.h"
 #include "PublicVariable.h"
-#include "CastAkasManager.h"
 
 void QuickWhereClauseDialogCast::CreatePrivateWidget() {
   using namespace CastDbModelField;

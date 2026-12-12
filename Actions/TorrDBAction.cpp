@@ -1,7 +1,7 @@
 #include "TorrDBAction.h"
-#include <QMenu>
 #include "PublicVariable.h"
 #include "SystemPath.h"
+#include <QMenu>
 
 TorrDBAction::TorrDBAction(QObject* parent)
     : QObject{parent},

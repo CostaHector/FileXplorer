@@ -38,26 +38,32 @@ private slots:
 
     QSignalSpy createPar2ReqSpy{&inst, &MultiPar2Actions::createPar2Req};
     {
-      QCOMPARE(inst.EmitCreatePar2Req(inst._CREATE_PAR2_FILES_10), true);
-      // aka inst._CREATE_PAR2_FILES_10->triggered();
+      QCOMPARE(inst.EmitCreatePar2Req(inst._CREATE_PAR2_FILES_05), true);
+      QCOMPARE(createPar2ReqSpy.count(), 1);
+      QVariantList parmsList = createPar2ReqSpy.takeLast();
+      QCOMPARE(parmsList.size(), 1);
+      QCOMPARE(parmsList.front().toInt(), 5);
+    }
+    {
+      inst._CREATE_PAR2_FILES_06->triggered();
+      QCOMPARE(createPar2ReqSpy.count(), 1);
+      QVariantList parmsList = createPar2ReqSpy.takeLast();
+      QCOMPARE(parmsList.size(), 1);
+      QCOMPARE(parmsList.front().toInt(), 6);
+    }
+    {
+      inst._CREATE_PAR2_FILES_08->triggered();
+      QCOMPARE(createPar2ReqSpy.count(), 1);
+      QVariantList parmsList = createPar2ReqSpy.takeLast();
+      QCOMPARE(parmsList.size(), 1);
+      QCOMPARE(parmsList.front().toInt(), 8);
+    }
+    {
+      inst._CREATE_PAR2_FILES_10->triggered();
       QCOMPARE(createPar2ReqSpy.count(), 1);
       QVariantList parmsList = createPar2ReqSpy.takeLast();
       QCOMPARE(parmsList.size(), 1);
       QCOMPARE(parmsList.front().toInt(), 10);
-    }
-    {
-      inst._CREATE_PAR2_FILES_15->triggered();
-      QCOMPARE(createPar2ReqSpy.count(), 1);
-      QVariantList parmsList = createPar2ReqSpy.takeLast();
-      QCOMPARE(parmsList.size(), 1);
-      QCOMPARE(parmsList.front().toInt(), 15);
-    }
-    {
-      inst._CREATE_PAR2_FILES_20->triggered();
-      QCOMPARE(createPar2ReqSpy.count(), 1);
-      QVariantList parmsList = createPar2ReqSpy.takeLast();
-      QCOMPARE(parmsList.size(), 1);
-      QCOMPARE(parmsList.front().toInt(), 20);
     }
   }
 

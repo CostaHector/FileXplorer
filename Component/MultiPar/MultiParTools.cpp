@@ -30,16 +30,18 @@ bool IsMultiPar2Available(const QString& multiParPath) {
 
 int GetRateOfRedundancyFromRate(int rate) {
   switch (rate) {
+    case 6:
+      return 0;   // 及格线，可接受丢失
     case 7:
-      return 8;
+      return 5;   // 原8% -> 5%，对良好文件采用基础保护
     case 8:
-      return 10;
+      return 6;   // 原10% -> 6%，略高于基础
     case 9:
-      return 15;
+      return 8;   // 原15% -> 8%，提供稳健保护
     case 10:
-      return 20;
+      return 10;  // 原20% -> 10%，与coldpack等工具的长期归档标准对齐
     default:
-      return 5;
+      return 0;   // 低于及格线，无需冗余
   }
 }
 
@@ -53,6 +55,9 @@ std::pair<bool, int> CreatePar2Automatic(const QStringList& filesAbsPath) {
     const QString& jsonCorrespondVideo{PathTool::FileExtReplacedWithJson(vidPath)};
     const int scoreValue{JsonParser::GetRateFromJsonFile(jsonCorrespondVideo, 0)};
     const int rateOfRedundancy{GetRateOfRedundancyFromRate(scoreValue)};
+    if (rateOfRedundancy <= 0) {
+      continue;
+    }
     rateOfRedundancyGroup[rateOfRedundancy].push_back(vidPath);
   }
 

@@ -118,20 +118,6 @@ private slots:
     QCOMPARE(ImageTool::GetImageDimensionPixel(buffer.get(), "GIF"), BEFORE_GIF_SIZE);
   }
 
-  void IsFileAbsPathImage_ok() {
-    QVERIFY(ImageTool::IsFileAbsPathImage("a.jpg"));
-    QVERIFY(ImageTool::IsFileAbsPathImage("b.gif"));
-    QVERIFY(ImageTool::IsFileAbsPathImage("c.webp"));
-    QVERIFY(ImageTool::IsFileAbsPathImage("d.png"));
-    QVERIFY(!ImageTool::IsFileAbsPathImage("e.txt"));
-
-    QVERIFY(ImageTool::IsFileAbsPathImage("a.JPG"));
-    QVERIFY(ImageTool::IsFileAbsPathImage("b.GIF"));
-    QVERIFY(ImageTool::IsFileAbsPathImage("c.WEBP"));
-    QVERIFY(ImageTool::IsFileAbsPathImage("d.PNG"));
-    QVERIFY(!ImageTool::IsFileAbsPathImage("e.TXT"));
-  }
-
   void IsGifFile_ok() {
     QVERIFY(!ImageTool::IsGifFile("a.jpg"));
     QVERIFY(ImageTool::IsGifFile("b.gif"));

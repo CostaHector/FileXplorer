@@ -3,7 +3,7 @@
 #include "DualIconCheckableAction.h"
 #include "VideoPlayerActions.h"
 #include "PublicCheckMacro.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "PathTool.h"
 #include "SystemPath.h"
 #include "VideoPlayerKey.h"
@@ -202,7 +202,7 @@ bool InteractiveVideoWidget::onSelectAFile() {
   if (!QFile::exists(defaultOpenPathLocatedIn)) {
     defaultOpenPathLocatedIn = SystemPath::HomePath();
   }
-  static const QString filterStr = "Video Files (" + TYPE_FILTER::VIDEO_TYPE_SET.join(" ") + ")";
+  static const QString filterStr = "Video Files (" + TypeFiltersNS::VIDEO_TYPE_SET.join(" ") + ")";
   QString fileSelected = QFileDialog::getOpenFileName(this,
                                                       "Select a video file",  //
                                                       defaultOpenPathLocatedIn, filterStr);

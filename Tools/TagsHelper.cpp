@@ -1,6 +1,6 @@
 #include "TagsHelper.h"
 #include "PublicCheckMacro.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "FileTool.h"
 #include "SystemPath.h"
 #include "PathTool.h"
@@ -69,7 +69,7 @@ Comedy
 
 QMap<QString, QString> TagsHelper::GetImgBaseName2FullPath(const QString& resourceImagesPath) {
   QDir dir{resourceImagesPath, "", QDir::SortFlag::NoSort, QDir::Filter::Files};
-  dir.setNameFilters(TYPE_FILTER::IMAGE_TYPE_SET);
+  dir.setNameFilters(TypeFiltersNS::IMAGE_TYPE_SET);
   QMap<QString, QString> actionText2IconPath;
   for (const QString& imgName: dir.entryList()) {
     actionText2IconPath[PathTool::GetBaseName(imgName).toLower()] = PathTool::Path2Join(resourceImagesPath, imgName);

@@ -45,12 +45,11 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
     };
 
     RenameWidget_Numerize pNumerize;
+    pNumerize.m_nameSeparateExtCB->setChecked(true);  // file | .txt
+    pNumerize.m_recursiveCB->setChecked(true);        // including sub
     pNumerize.init();
     pNumerize.setModal(true);
     QCOMPARE(pNumerize.GetSelectedFilesFullPath().isEmpty(), true);
-
-    pNumerize.m_nameSeparateExtCB->setChecked(true);  // file | .txt
-    pNumerize.m_recursiveCB->setChecked(true);         // including sub
 
     pNumerize.m_startNo->setCurrentText("1");
     pNumerize.m_perExtCounterCB->setChecked(false);
@@ -121,11 +120,10 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
     QCOMPARE(ImgReorderDialog::execCore(nullptr), -1);
 
     RenameWidget_Numerize pNumerize;
+    pNumerize.m_nameSeparateExtCB->setChecked(true);  // file | .txt
+    pNumerize.m_recursiveCB->setChecked(false);       // not include sub
     pNumerize.init();
     pNumerize.setModal(true);
-
-    pNumerize.m_nameSeparateExtCB->setChecked(true);  // file | .txt
-    pNumerize.m_recursiveCB->setChecked(false);        // not include sub
 
     pNumerize.m_startNo->setCurrentText("1");
     pNumerize.m_perExtCounterCB->setChecked(false);
@@ -163,4 +161,4 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
 };
 
 #include "RenameWidget_NumerizeTest.moc"
-REGISTER_TEST(RenameWidget_NumerizeTest, false)
+REGISTER_TEST(RenameWidget_NumerizeTest, true)

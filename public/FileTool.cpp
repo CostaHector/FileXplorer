@@ -7,6 +7,7 @@
 #include "NotificatorMacro.h"
 #include "FileImageViewer.h"
 #include "DvdFileInfo.h"
+#include "TypeFiltersNS.h"
 
 #include <QAction>
 #include <QDir>
@@ -195,7 +196,7 @@ bool OpenLocalFile(const QString& localFilePath) {
     LOG_WARN_P("Cannot open", "File[%s] not exist.", qPrintable(localFilePath));
     return false;
   }
-  if (ImageTool::IsFileAbsPathImage(localFilePath)) {
+  if (TypeFiltersNS::isPathImage(localFilePath)) {
     return OpenLocalImageFile(localFilePath);
   }
   return OpenLocalFileUsingDesktopService(localFilePath);

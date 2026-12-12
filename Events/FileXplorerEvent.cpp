@@ -8,6 +8,7 @@
 #include "RenameActions.h"
 #include "RightClickMenuActions.h"
 #include "SystemAppHelper.h"
+#include "TypeFiltersNS.h"
 #include "VideoMetaRecordNormalizer.h"
 #include "ViewActions.h"
 #include "FileLeafAction.h"
@@ -329,7 +330,7 @@ bool FileXplorerEvent::on_GrabFramesFromVideos(int startPositionMs, int interval
   QStringList videoFiles;
   videoFiles.reserve(mixedFiles.size());
   for (const QString& filePath : mixedFiles) {
-    if (!TYPE_FILTER::isDotExtVideo(PathTool::GetDotFileExtension(filePath))) {
+    if (!TypeFiltersNS::isPathVideo(filePath)) {
       continue;
     }
     videoFiles.push_back(filePath);

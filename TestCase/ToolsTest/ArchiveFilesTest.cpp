@@ -347,4 +347,4 @@ class ArchiveFilesTest : public PlainTestSuite {
 };
 
 #include "ArchiveFilesTest.moc"
-REGISTER_TEST(ArchiveFilesTest, false)
+REGISTER_TEST(ArchiveFilesTest, true)

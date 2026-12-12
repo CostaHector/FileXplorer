@@ -1209,4 +1209,4 @@ private slots:
 };
 
 #include "ViewsStackedWidgetTest.moc"
-REGISTER_TEST(ViewsStackedWidgetTest, false)
+REGISTER_TEST(ViewsStackedWidgetTest, true)

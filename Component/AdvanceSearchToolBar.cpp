@@ -1,9 +1,9 @@
 ﻿#include "AdvanceSearchToolBar.h"
 #include "PublicCheckMacro.h"
-#include "PublicVariable.h"
 #include "SearchKey.h"
 #include "Configuration.h"
 #include "FileOpActs.h"
+
 #include <QCompleter>
 #include <QLayout>
 

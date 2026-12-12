@@ -1,6 +1,6 @@
 #include "RateHelper.h"
 #include "JsonHelper.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "Logger.h"
 #include "JsonModelField.h"
 #include "JsonFieldBoundary.h"
@@ -105,7 +105,7 @@ std::pair<int, int> RateHelper::SetFilesRate(const QStringList& fileAbsPathList,
 }
 
 int RateHelper::SetFileRateRecursively(const QString& folderAbsPath, int rate, bool bOverrideForce) {
-  QDirIterator it{folderAbsPath, TYPE_FILTER::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{folderAbsPath, TypeFiltersNS::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
 
   int succeedCnt{0}, totalCnt{0};
   while (it.hasNext()) {
@@ -145,7 +145,7 @@ std::pair<int, int> RateHelper::AdjustFilesRate(const QStringList& fileAbsPathLi
 }
 
 int RateHelper::AdjustFileRateRecursively(const QString& folderAbsPath, int delta) {
-  QDirIterator it{folderAbsPath, TYPE_FILTER::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{folderAbsPath, TypeFiltersNS::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
 
   int succeedCnt{0}, totalCnt{0};
   while (it.hasNext()) {

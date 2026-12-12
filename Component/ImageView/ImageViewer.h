@@ -11,8 +11,6 @@ class QFileInfo;
 class ImageViewer : public QScrollArea {
   Q_OBJECT
 public:
-  static bool IsFileImage(const QFileInfo& fi);
-
   explicit ImageViewer(const QString& memoryKeyName, QWidget* parent = nullptr);
   ~ImageViewer();
 

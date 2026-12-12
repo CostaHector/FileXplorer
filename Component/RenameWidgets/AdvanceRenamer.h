@@ -102,7 +102,7 @@ class AdvanceRenamer : public QDialog {
   void onIncludingSub(bool isIncludingDir);
   void onNameExtRespective(bool bNameExtSeperate);
 
-  void onHelpRequested(bool bShowCmd);
+  void onHelpRequested();
   void onDiffApplyNow(bool bSkipIfLinesOverLimit);
   void SetApplyResult(bool applyResult) { m_bApplyResult = applyResult; }
 

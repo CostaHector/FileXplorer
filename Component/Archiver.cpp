@@ -5,6 +5,7 @@
 #include "PathTool.h"
 #include "PublicCheckMacro.h"
 #include "Configuration.h"
+#include "TypeFiltersNS.h"
 #include <QToolBar>
 
 Archiver::Archiver(QWidget* parent) : QMainWindow{parent} {
@@ -89,7 +90,7 @@ bool Archiver::onSelectNewItemRow(const QModelIndex& current, const QModelIndex&
   const QString& formatStr = PathTool::GetFormatInHar(name);
   const QByteArray& dataByteArray = m_archiverModel->GetByteArrayData(newRow);
   ChangeWindowTitle(name, dataByteArray.size());
-  if (ImageViewer::IsFileImage(name)) {
+  if (TypeFiltersNS::isPathImage(name)) {
     const QString notExistBaseFileFullPath = m_archiverModel->baseFileFullPath(newRow);
     m_thumbnailViewer->setPixmapByByteArrayData(dataByteArray, formatStr, notExistBaseFileFullPath); // only update for images
   }

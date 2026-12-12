@@ -71,7 +71,7 @@ QStringList NumerizeRename(const QStringList& replaceeList,
                            const QString& baseName,
                            const int startInd,
                            const QString& namePattern,
-                           bool bUniqueExtCounter) {
+                           bool bCounterExtByExt) {
   if (replaceeList.isEmpty()) {
     return {};
   }
@@ -86,15 +86,7 @@ QStringList NumerizeRename(const QStringList& replaceeList,
 
   QStringList numerizedNames;
   numerizedNames.reserve(suffixs.size());
-  if (!bUniqueExtCounter) {                         // 不区分后缀, 统一计数
-    const int val = startInd + suffixs.size() - 1;  // start 9, len 1, max index should be 9, not 10
-    const int fieldWidth{GetDigitsCount(val)};
-    // 补充0到fieldWidth位
-    for (int i = 0; i < suffixs.size(); ++i) {
-      numerizedNames.push_back(GetNameWithPatternIndex(baseName, namePattern, i + startInd, fieldWidth));
-    }
-    return numerizedNames;
-  } else {  // 区分后缀, 独立计数
+  if (bCounterExtByExt) {  // 按照后缀, 独立计数
     QMap<QString, int> sufCntMap;
     for (const QString& suf : suffixs) {
       auto extIt = sufCntMap.find(suf);
@@ -123,8 +115,15 @@ QStringList NumerizeRename(const QStringList& replaceeList,
       numerizedNames.append(GetNameWithPatternIndex(baseName, namePattern, sufCurIndex[suf], suf2fieldWidth[suf]));
       sufCurIndex[suf] += 1;
     }
-    return numerizedNames;
+  } else {                // 不区分后缀统一计数
+    const int val = startInd + suffixs.size() - 1;  // start 9, len 1, max index should be 9, not 10
+    const int fieldWidth{GetDigitsCount(val)};
+    // 补充0到fieldWidth位
+    for (int i = 0; i < suffixs.size(); ++i) {
+      numerizedNames.push_back(GetNameWithPatternIndex(baseName, namePattern, i + startInd, fieldWidth));
+    }
   }
+  return numerizedNames;
 }
 
 /// @par insertAt: >=0 代表在指定位置插入, <0 代表在末尾编号前插入, 没有编号时则在末尾插入

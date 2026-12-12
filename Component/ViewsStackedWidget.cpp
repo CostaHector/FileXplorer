@@ -1,4 +1,5 @@
 ﻿#include "ViewsStackedWidget.h"
+#include "TypeFiltersNS.h"
 #include "ViewActions.h"
 #include "ArchiveFiles.h"
 #include "ArchiveFilesActions.h"
@@ -233,7 +234,7 @@ auto ViewsStackedWidget::on_cellDoubleClicked(const QModelIndex& clickedIndex) -
   }
 
   if (fi.isFile()) {
-    if (FileImageViewer::IsFileImage(fi)) {
+    if (TypeFiltersNS::isPathImage(absItemPath)) {
       return FileTool::OpenLocalImageFile(absItemPath);
     } else if (ArchiveFilesReader::isQZFile(fi)) {
       emit g_AchiveFilesActions().ARCHIVE_PREVIEW->toggled(true);
@@ -404,12 +405,12 @@ bool ViewsStackedWidget::LocateToSpecifiedFile(int step) {
     // 仅 FS 三视图与 SEARCH 里混有非视频; 其余视图一行即一条记录, 因此默认行r就是视频行
     bool bIsVideoRow{true};
     if (ViewTypeTool::isFSView(vt)) { // FS 三视图需要检查行r是否为视频行
-      QString vidFullPath = m_fsModel->filePath(ind);
-      bIsVideoRow = TYPE_FILTER::isDotExtVideo(PathTool::GetDotFileExtension(vidFullPath));
+      const QString vidFullPath = m_fsModel->filePath(ind);
+      bIsVideoRow = TypeFiltersNS::isPathVideo(vidFullPath);
     } else if (vt == ViewType::SEARCH) {
       QModelIndex srcIndex = m_searchProxyModel->mapToSource(ind); // SEARCH 视图需要检查行r是否为视频行
-      QString vidFullPath = m_searchSrcModel->filePath(srcIndex);
-      bIsVideoRow = TYPE_FILTER::isDotExtVideo(PathTool::GetDotFileExtension(vidFullPath));
+      const QString vidFullPath = m_searchSrcModel->filePath(srcIndex);
+      bIsVideoRow = TypeFiltersNS::isPathVideo(vidFullPath);;
     }
     if (!bIsVideoRow) {
       continue;

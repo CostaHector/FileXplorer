@@ -1,7 +1,7 @@
 #include "JsonHelper.h"
 #include "JsonModelField.h"
 #include "PathTool.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "FileTool.h"
 #include "Logger.h"
 
@@ -181,7 +181,7 @@ QMap<uint, JsonDict2Table> ReadStudioCastTagsOut(const QString& path) {
   }
 
   QMap<uint, JsonDict2Table> fileNameHash2Json;
-  QDirIterator it{path, TYPE_FILTER::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{path, TypeFiltersNS::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
   while (it.hasNext()) {
     it.next();
     const QString& jsonPath = it.filePath();

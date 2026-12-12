@@ -1,5 +1,5 @@
 ﻿#include "RedundantRmv.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "FileBatchOps.h"
 // #include "NotificatorMacro.h"
 
@@ -110,7 +110,7 @@ int FolderNameContainKeyRmv::CleanEmptyFolderCore(const QString& folderPath) {
     if (dir.count() > 10) {
       return false;
     }
-    dir.setNameFilters(TYPE_FILTER::VIDEO_TYPE_SET);
+    dir.setNameFilters(TypeFiltersNS::VIDEO_TYPE_SET);
     if (!dir.isEmpty(QDir::Files)) {
       return false;
     }

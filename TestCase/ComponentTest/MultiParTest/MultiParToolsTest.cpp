@@ -205,12 +205,14 @@ Repaired successfully
   }
 
   void GetRateOfRedundancyFromRate_ok() {
-    QCOMPARE(GetRateOfRedundancyFromRate(0), 5);
-    QCOMPARE(GetRateOfRedundancyFromRate(7), 8);
-    QCOMPARE(GetRateOfRedundancyFromRate(8), 10);
-    QCOMPARE(GetRateOfRedundancyFromRate(9), 15);
-    QCOMPARE(GetRateOfRedundancyFromRate(10), 20);
-    QCOMPARE(GetRateOfRedundancyFromRate(100), 5);
+    QCOMPARE(GetRateOfRedundancyFromRate(0), 0);
+    QCOMPARE(GetRateOfRedundancyFromRate(100), 0);
+
+    QCOMPARE(GetRateOfRedundancyFromRate(6), 0);
+    QCOMPARE(GetRateOfRedundancyFromRate(7), 5);
+    QCOMPARE(GetRateOfRedundancyFromRate(8), 6);
+    QCOMPARE(GetRateOfRedundancyFromRate(9), 8);
+    QCOMPARE(GetRateOfRedundancyFromRate(10), 10);
   }
 
   void CreatePar2_ok() {

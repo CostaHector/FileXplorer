@@ -29,4 +29,4 @@ class DetailPreviewTest : public PlainTestSuite {
 };
 
 #include "DetailPreviewTest.moc"
-REGISTER_TEST(DetailPreviewTest, false)
+REGISTER_TEST(DetailPreviewTest, true)

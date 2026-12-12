@@ -6,6 +6,10 @@
 #include "JsonHelper.h"
 #include "JsonModelField.h"
 
+namespace CreateFileFolderHelper {
+QList<std::pair<QString, QVariantHash>> GetFullPath2JsonContents(const QString& createIn, const QStringList& basedOnFileNames);
+}
+
 class CreateFileFolderHelperTest : public PlainTestSuite {
   Q_OBJECT
 public:
@@ -48,18 +52,25 @@ private slots:
   void test_NewJsonFile_ok() {
     QVERIFY(mDir.ClearAll());
 
-    QStringList basedOnFileNames{"0.mp4", "1.mkv", "3.jpg", "4.json"};
+    const QStringList basedOnFileNames{"file 0.mp4", "file 1.mkv", "file 4.json", "image trailing 1.jpg", "image trailing 2.jpg"};
+    QCOMPARE(CreateFileFolderHelper::GetFullPath2JsonContents(tPath, basedOnFileNames).size(), 4);
+
     const QSet<QString> expectSnapShot{
-        "0.json",
-        "1.json",
+        "file 0.json",
+        "file 1.json",
+        "file 4.json",
+        "image trailing.json"
     };
-    QCOMPARE(CreateFileFolderHelper::NewJsonFile(tPath, basedOnFileNames), 2); // json are only for 2 videos file
+    QCOMPARE(CreateFileFolderHelper::NewJsonFile(tPath, basedOnFileNames), 4);
     QCOMPARE(mDir.Snapshot(), expectSnapShot);
 
-    QString jsonAbsPath = mDir.itemPath("0.json");
-    QVariantHash json0 = JsonHelper::MovieJsonLoader(jsonAbsPath);
+    const QString jsonAbsPath = mDir.itemPath("file 0.json");
+    const QVariantHash json0 = JsonHelper::MovieJsonLoader(jsonAbsPath);
     using namespace JsonModelField;
-    QCOMPARE(json0.value(ENUM_2_STR(Name), "").toString(), "0");
+    QCOMPARE(json0.value(ENUM_2_STR(Name), "").toString(), "file 0");
+
+    // 再次生成不会导致覆盖
+    QCOMPARE(CreateFileFolderHelper::NewJsonFile(tPath, basedOnFileNames), 0);
   }
   void test_NewFolder_ok() {
     QVERIFY(mDir.ClearAll());
@@ -82,4 +93,4 @@ private slots:
 };
 
 #include "CreateFileFolderHelperTest.moc"
-REGISTER_TEST(CreateFileFolderHelperTest, false)
+REGISTER_TEST(CreateFileFolderHelperTest, true)

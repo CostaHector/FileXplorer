@@ -1,6 +1,6 @@
 #include "LowResImgsRemover.h"
 #include "JsonRenameRegex.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "UndoRedo.h"
 #include "Logger.h"
 
@@ -91,7 +91,7 @@ int LowResImgsRemover::operator()(const QString& imgPath) {
     return -1;
   }
   QDir dir{imgPath, "", QDir::SortFlag::Name, QDir::Filter::Files};
-  dir.setNameFilters(TYPE_FILTER::IMAGE_TYPE_SET);
+  dir.setNameFilters(TypeFiltersNS::IMAGE_TYPE_SET);
   const auto& imgsToDel = GetLowResImgsToDel(dir.entryList());
   if (imgsToDel.isEmpty()) {
     LOG_D("No image differ by resolution need delete");

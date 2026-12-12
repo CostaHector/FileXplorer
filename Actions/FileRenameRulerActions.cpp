@@ -3,12 +3,7 @@
 #include "CastManager.h"
 #include "StudiosManager.h"
 #include "CastAkasManager.h"
-#include "PathTool.h"
-#include "PublicVariable.h"
 #include "SystemPath.h"
-#include <QUrl>
-#include <QFile>
-#include <tuple>
 #include "FileTool.h"
 
 FileRenameRulerActions::FileRenameRulerActions(QObject* parent) : QObject{parent} {

@@ -1,7 +1,7 @@
 #include "SearchProxyModel.h"
-#include "PublicVariable.h"
-#include "FileTool.h"
+#include "TypeFiltersNS.h"
 #include "PathTool.h"
+#include "FileTool.h"
 
 void SearchProxyModel::setSearchMode(SearchTools::SearchModeE newSearchMode) {
   initSearchMode(newSearchMode);
@@ -101,7 +101,7 @@ bool SearchProxyModel::filterAcceptsRow(int source_row, const QModelIndex& sourc
   // 2. Check if file content pass the content filter
   if (isFileNamePass) {
     const QString filePath = _searchSourceModel->filePath(nameModelIndex);
-    const bool isFilePlainText{TYPE_FILTER::NON_BINARY_SET.contains('*' + PathTool::GetDotFileExtension(filePath))};
+    const bool isFilePlainText{TypeFiltersNS::NON_BINARY_SET.contains('*' + PathTool::GetDotFileExtension(filePath))};
     // if search content is empty. always pass
     const bool isContentPass = isFilePlainText && (m_contentRawText.isEmpty() || CheckIfContentsContained(filePath, m_contentRawText));
     return ReturnPostOperation(isContentPass, nameModelIndex);

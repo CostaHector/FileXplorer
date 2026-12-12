@@ -162,7 +162,7 @@ private slots:
 
   void RenameSelectedNumerizer_ok() {
     setConfig(RenamerKey::NAME_EXT_INDEPENDENT, true);
-    setConfig(RenamerKey::NUMERIAZER_PER_EXT_COUNTER, false);
+    setConfig(RenamerKey::NUMERIAZER_PER_EXT_COUNTER, false); // 按后缀独立计数： 否
     setConfig(RenamerKey::NUMERIAZER_NO_FORMAT, " %1");
     setConfig(RenamerKey::NUMERIAZER_NO_FORMAT_DEFAULT_INDEX, 0);
 
@@ -267,4 +267,4 @@ private slots:
 };
 
 #include "FileBatchOpsTest.moc"
-REGISTER_TEST(FileBatchOpsTest, false)
+REGISTER_TEST(FileBatchOpsTest, true)
