@@ -104,17 +104,17 @@
 <context>
     <name>AdvanceRenamer</name>
     <message>
-        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+34"/>
+        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+35"/>
         <source>Recursive</source>
         <translation>穿透</translation>
     </message>
     <message>
-        <location line="-5"/>
+        <location line="-6"/>
         <source>Sep Ext</source>
         <translation>分离后缀</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Regex Valid</source>
         <translation>正则合法</translation>
     </message>
@@ -124,12 +124,12 @@
         <translation>关联</translation>
     </message>
     <message>
-        <location line="+111"/>
+        <location line="+103"/>
         <source>See commands...</source>
         <translation>查看命令...</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>View Diff</source>
         <translation>显示差异</translation>
     </message>
@@ -1035,7 +1035,7 @@
 <context>
     <name>FileRenameRulerActions</name>
     <message>
-        <location filename="../../Actions/FileRenameRulerActions.cpp" line="+15"/>
+        <location filename="../../Actions/FileRenameRulerActions.cpp" line="+10"/>
         <source>Name Ruler</source>
         <translation>名称标准化</translation>
     </message>
@@ -1078,7 +1078,7 @@
 <context>
     <name>FileToolTest</name>
     <message>
-        <location filename="../../TestCase/publicTest/FileToolTest.cpp" line="+126"/>
+        <location filename="../../TestCase/publicTest/FileToolTest.cpp" line="+125"/>
         <location line="+18"/>
         <location line="+7"/>
         <source>Apply</source>
@@ -1716,7 +1716,7 @@
         <translation>创建PAR2(%1%)</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Create PAR2 (Custom)</source>
         <translation>创建PAR2(自定义)</translation>
     </message>
@@ -2249,8 +2249,8 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
     <name>RenameWidget_CastElider</name>
     <message>
         <location filename="../../Component/RenameWidgets/RenameWidget_CastElider.cpp" line="+24"/>
-        <source>Json file basename MAX length:</source>
-        <translation>Json文件基础名最大长度:</translation>
+        <source>Full path length limit (excl.):</source>
+        <translation>全路径长度上界(不含):</translation>
     </message>
 </context>
 <context>
@@ -2313,7 +2313,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <translation>按后缀计数</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+44"/>
         <source>Base:</source>
         <translation>基础:</translation>
     </message>

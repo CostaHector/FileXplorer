@@ -7,20 +7,25 @@
 
 #include "Configuration.h"
 #include "RenamerKey.h"
+#include "NameTool.h"
 
 class RenameWidget_CastEliderTest : public PlainTestSuite {
   Q_OBJECT
 public:
 private slots:
-  void cleanupTestCase() { Configuration().clear(); }
+  void cleanupTestCase() {
+    Configuration().clear();
+  }
+
+  void init() {
+    Configuration().clear();
+  }
 
   void init_ok() {
-    Configuration().clear();
-
     {
       RenameWidget_CastElider ce;
       ce.init();
-      QCOMPARE(ce.m_JsonBaseNameMaxLength, RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH.v.data.i);
+      QCOMPARE(ce.m_fullpathLengthEndValue, RenamerKey::FULL_PATH_END_LENGTH.v.data.i);
 
       QVERIFY(ce.m_recursiveCB != nullptr);
       QVERIFY(!ce.m_recursiveCB->isEnabled());
@@ -31,8 +36,8 @@ private slots:
       QVERIFY(!ce.m_nameSeparateExtCB->isEnabled());
       QVERIFY(ce.m_nameSeparateExtCB->isChecked());
 
-      QVERIFY(ce.m_maxNameLength != nullptr);
-      QCOMPARE(ce.m_maxNameLength->text(), QString::number(RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH.v.data.i));
+      QVERIFY(ce.m_fullpathEndLengthLE != nullptr);
+      QCOMPARE(ce.m_fullpathEndLengthLE->text(), QString::number(RenamerKey::FULL_PATH_END_LENGTH.v.data.i));
 
       // out of range will not crash
       QCOMPARE(ce.preAt(-1), "");
@@ -43,24 +48,111 @@ private slots:
       QCOMPARE(ce.fileNameAt(1), "");
       QCOMPARE(ce.relativePathAt(1), "");
 
-      ce.m_maxNameLength->setText("999999999");
-      QVERIFY(!ce.onJsonBaseNameMaxLengthChanged("999999999"));
+      ce.m_fullpathEndLengthLE->setText("999999999");
+      QVERIFY(!ce.onFullPathEndLengthChanged("999999999"));
 
-      ce.m_maxNameLength->setText("notANumber");
-      QVERIFY(!ce.onJsonBaseNameMaxLengthChanged("notANumber"));
+      ce.m_fullpathEndLengthLE->setText("notANumber");
+      QVERIFY(!ce.onFullPathEndLengthChanged("notANumber"));
 
-      ce.m_maxNameLength->setText("201");
-      QVERIFY(ce.onJsonBaseNameMaxLengthChanged("201")); // changed valid
-      QCOMPARE(ce.m_JsonBaseNameMaxLength, 201);
+      ce.m_fullpathEndLengthLE->setText("201");
+      QVERIFY(ce.onFullPathEndLengthChanged("201")); // changed valid
+      QCOMPARE(ce.m_fullpathLengthEndValue, 201);
 
-      QVERIFY(!ce.onJsonBaseNameMaxLengthChanged("201")); // unchange
+      QVERIFY(!ce.onFullPathEndLengthChanged("201")); // unchange
     }
     // save in destructor
-    QCOMPARE(getConfig(RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH).toInt(), 201);
+    QCOMPARE(getConfig(RenamerKey::FULL_PATH_END_LENGTH).toInt(), 201);
   }
 
-  void onJsonBaseNameMaxLengthChanged_ok() {
-    Configuration().clear();
+
+  void onFullPathEndLengthChanged_not_out_of_system_max_path_length() {
+    static_assert(sizeof("C:/home/"
+                         ".json") - 1 == 8 + 5, "");
+    static_assert(sizeof("C:/home/"
+                         "_tn.jpg") - 1 == 8 + 7, "");
+    // "C:/home/" = 3+4+1=8
+    // ".json" = 5
+    // "_tn.jpg" = 7
+    // 留给json的字符数 < m_fullpathLengthEndValue - 8-5
+    // 留给jpg的字符数  < m_fullpathLengthEndValue - 8-7
+    constexpr int MAX_LENGTH_END = 8 + 14 + 5; // 中间部分可以放<14字符
+
+    setConfig(RenamerKey::FULL_PATH_END_LENGTH, MAX_LENGTH_END);
+    const QString currentPath{"C:"};
+    QStringList relNames
+        {
+        // change
+        "home/a.json",
+        "home/a_tn.jpg",
+        "home/b_t.json"
+        };
+    QMap<QString, QString> relatedFile2Json
+        {
+         {"home/a.json", "home/a.json"},
+         {"home/a_tn.jpg", "home/a.json"},
+         {"home/b_t.json", "home/b_t.json"},
+         };
+    QMap<QString, QStringList> relativeJson2Cast
+        {
+         {"home/a.json", QStringList{"0123", "456789"}},
+         {"home/b_t.json", QStringList{"3210", "987654"}},
+         };
+
+    RenameWidget_CastElider ce;
+    ce.init();
+    ce.initCoreName2CastListMap(relativeJson2Cast);
+    ce.initRelatedFile2Json(relatedFile2Json);
+    ce.InitTextEditContent(currentPath, relNames);
+
+    QCOMPARE(ce.pathBeforeItemCharsCountAt(0), sizeof("C:/home/") - 1);
+    QCOMPARE(ce.pathBeforeItemCharsCountAt(1), sizeof("C:/home/") - 1);
+    QCOMPARE(ce.pathBeforeItemCharsCountAt(2), sizeof("C:/home/") - 1);
+
+    // lengthMaxEnd边界不可取到
+    static_assert(sizeof("a - "
+                         "0123"
+                         ", etc") == 14, "Chars count must equal 4+4+5+1");
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"0123", "456789"}, 13), "a");
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"0123", "456789"}, 14), "a - 0123, etc");
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"0123", "456789"}, 15), "a - 0123, etc");
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"0123", "456789"}, 16), "a - 0123, etc");
+    static_assert(sizeof("a - "
+                         "0123"
+                         ", "
+                         "456789") == 17, "Chars count must equal 4+4+2+6+1");
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"0123", "456789"}, 17), "a - 0123, 456789");
+    {
+      QCOMPARE(ce.preAt(0), "/home/");
+      QCOMPARE(ce.preAt(1), "/home/");
+      QCOMPARE(ce.preAt(2), "/home/");
+      QCOMPARE(ce.fileNameAt(0), "a.json");
+      QCOMPARE(ce.fileNameAt(1), "a_tn.jpg");
+      QCOMPARE(ce.fileNameAt(2), "b_t.json");
+      QCOMPARE(ce.relativePathAt(0), "/home/a.json");
+      QCOMPARE(ce.relativePathAt(1), "/home/a_tn.jpg");
+      QCOMPARE(ce.relativePathAt(2), "/home/b_t.json");
+    }
+
+    // init value ok
+    QCOMPARE(ce.m_nExtTE->toPlainText(), ".json\n"
+                                         ".jpg\n"
+                                         ".json");
+    // 8 + 14 + 5 对于.json中间可用<14
+    // 8 + 12 + 7 对于_tn.jpg中间可用<12
+    QCOMPARE(ce.m_fullpathEndLengthLE->text(), "27");
+    QCOMPARE(ce.m_nBaseTE->toPlainText(),
+             "a - 0123, etc\n"
+             "a - 0123, etc_tn\n" // 新名必须在一个组内， 不可由于缩写导致SceneMixed错组
+             "b_t");
+    ce.m_fullpathEndLengthLE->setText("29");
+    QVERIFY(ce.onFullPathEndLengthChanged("29"));
+    QCOMPARE(ce.m_nBaseTE->toPlainText(),
+             "a - 0123, etc\n"
+             "a - 0123, etc_tn\n"
+             "b_t - 3210, etc");
+  }
+
+  void initial_default_ok() {
     const QString currentPath{"/home/random_path"};
     QStringList relNames
         {
@@ -105,16 +197,15 @@ private slots:
          {"Marvel Studios - Avengers Infinity War (2018) - Robert Downey Jr, Chris Hemsworth, Chris Evans.json", QStringList{"Robert Downey Jr", "Chris Hemsworth", "Chris Evans"}},
          };
 
-    // precondition. m_JsonBaseNameMaxLength long enough for all cast
+    // precondition. m_fullpathLengthEndValue long enough for all cast
     QVERIFY(sizeof("Marvel Studios - Avengers Infinity War (2018) - Robert Downey Jr, Chris Hemsworth, Chris Evans") < 200);
-    QVERIFY(RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH.v.data.i > 200);
+    QVERIFY(RenamerKey::FULL_PATH_END_LENGTH.v.data.i > 200);
 
     RenameWidget_CastElider ce;
     ce.init();
     ce.initCoreName2CastListMap(relativeJson2Cast);
     ce.initRelatedFile2Json(relatedFile2Json);
     ce.InitTextEditContent(currentPath, relNames);
-    QCOMPARE(ce.m_JsonBaseNameMaxLength, RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH.v.data.i);
 
     // batch count: 2 4 4 1
     // preAt ok
@@ -169,7 +260,7 @@ private slots:
       QCOMPARE(ce.relativePathAt(10),"/Marvel Studios - Avengers Infinity War (2018) - Robert Downey Jr, Chris Hemsworth, Chris Evans.json");
     }
 
-    // init calue ok
+    // init value ok
     const QString& sNewName = ce.m_nBaseTE->toPlainText();
     const QString& sNewExt = ce.m_nExtTE->toPlainText();
     QCOMPARE(sNewExt,

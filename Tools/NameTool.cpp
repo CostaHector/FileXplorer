@@ -78,22 +78,29 @@ bool isAllCastInsideCoreName(const QString& coreName, const QStringList& castLst
   return true;
 }
 
-QString NameTool::ComposeNameWithinLimit(const QString& coreName, const QStringList& actors, const int kMaxLen) {
+QString NameTool::ComposeNameWithinLimit(const QString& coreName, const QStringList& actors, const int lengthMaxEnd) {
   if (isAllCastInsideCoreName(coreName, actors)) {
     return coreName;
   }
+
+  // 不可取到 lengthMaxEnd
   const QString prefix = coreName + " - ";
-  // 大多数情况下足够
   const QString fullName = prefix + actors.join(COMMA_SPACE);
-  if (fullName.size() <= kMaxLen) {
+  if (fullName.size() < lengthMaxEnd) {
     return fullName;
   }
-  const QString suffix = COMMA_SPACE_EXT;
-  const int maximumActorsIndex = fullName.lastIndexOf(COMMA_SPACE, kMaxLen - COMMA_SPACE_EXT_LEN);
+
+  const int searchFromBackIndex = lengthMaxEnd - COMMA_SPACE_EXT_LEN - 1;
+  if (searchFromBackIndex < 0) {
+    // 连", etc"都放不下，不拼接
+    return coreName;
+  }
+  // 直接从倒数扣除" etc"个字符处开始找
+  const int maximumActorsIndex = fullName.lastIndexOf(COMMA_SPACE, searchFromBackIndex);
   if (maximumActorsIndex == -1 || maximumActorsIndex <= prefix.size()) {
     return coreName; // cannot append cast to name
   }
-  return fullName.left(maximumActorsIndex) + suffix;
+  return fullName.left(maximumActorsIndex) + COMMA_SPACE_EXT;
 }
 
 // d'alembert => D'Alembert

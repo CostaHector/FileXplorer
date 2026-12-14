@@ -91,11 +91,11 @@ QString fileName(const QString& fullPath) {
 }
 
 QString GetRelPathFromRootRelName(int rootPathLen, const QString& fullPath, int fileNameLen) {
+  // f(2, "C:/home/to/dest", 4) => "/home/to/"
+  // f(2, "C:/dest", 4) => "/"
   if (fileNameLen > 0) {
     return fullPath.mid(rootPathLen, fullPath.size() - fileNameLen - rootPathLen);
   }
-  // f(2, "C:/home/to/dest", 4) => "/home/to"
-  // f(2, "C:/dest", 4) => "/"
   int lastSlashIndex = fullPath.lastIndexOf('/');
   if (lastSlashIndex == -1 || lastSlashIndex < rootPathLen) {
     return {};

@@ -25,11 +25,11 @@ private:
   void initExclusiveSetting() override;
   QStringList RenameCore(const QStringList& replaceeList) const override;
 
-  bool onJsonBaseNameMaxLengthChanged(const QString& maxNameLengthStr);
+  bool onFullPathEndLengthChanged(const QString& maxNameLengthStr);
 
   static constexpr int JSON_BASENAME_LENGTH_MIN{0}, JSON_BASENAME_LENGTH_MAX{255};
-  int m_JsonBaseNameMaxLength{0};
-  QLineEdit* m_maxNameLength{nullptr}; // json file baseName length
+  int m_fullpathLengthEndValue{0};
+  QLineEdit* m_fullpathEndLengthLE{nullptr}; // full path max length
   QMap<QString, QStringList> m_relativeJson2CastList;
   QMap<QString, QString> m_relatedFile2Json;
 };

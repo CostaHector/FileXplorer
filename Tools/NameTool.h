@@ -15,7 +15,7 @@ class NameTool {
   QStringList castFromSentence(const QString& s) const;
   QStringList castFromUpperCaseSentence(const QString& s) const;
 
-  static QString ComposeNameWithinLimit(const QString& coreName, const QStringList& actors, const int kMaxLen = 240);
+  static QString ComposeNameWithinLimit(const QString& coreName, const QStringList& actors, const int lengthMaxEnd = 240);
 
   static QString CapitaliseFirstLetterKeepOther(const QString& sentence);
   static QString CapitaliseFirstLetterLowerOther(const QString& sentence);

@@ -249,6 +249,22 @@ class NameToolTest : public PlainTestSuite {
   }
 
   void ComposeNameWithinLimit_ok() {
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1"}, 2), "a");
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1"}, 4), "a"); // "a - "
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1"}, 5), "a"); // "a - "
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1"}, 6), "a - 1");
+
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1", "2"}, 6), "a");        // "a - " 放不下, etc
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1", "2"}, 7), "a");        // "a - " 放不下, etc
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1", "2"}, 8), "a");        // "a - " 放不下, etc
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1", "2"}, 9), "a - 1, 2");
+
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1", "2", "3"}, 9), "a");
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1", "2", "3"}, 10), "a");
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1", "2", "3"}, 11), "a - 1, etc");
+    QCOMPARE(NameTool::ComposeNameWithinLimit("a", QStringList{"1", "2", "3"}, 12), "a - 1, 2, 3");
+
+
     // skip if coreName contains ", etc"
     QCOMPARE(NameTool::ComposeNameWithinLimit("Marvel - Chris Evans, etc", QStringList{"Chris Evans","Chris Hemsworth"}, 100),
              "Marvel - Chris Evans, etc");

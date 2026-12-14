@@ -67,6 +67,10 @@ class AdvanceRenamer : public QDialog {
     if (i < 0 || i >= mNames.size()) return "";
     return mRelToNameWithNoRoot[i] + fileNameAt(i);
   }
+  int pathBeforeItemCharsCountAt(int i) const {
+    if (i < 0 || i >= mNames.size()) return 0;
+    return mWorkPath.size() + mRelToNameWithNoRoot[i].size();
+  }
 
   QCheckBox* m_nameSeparateExtCB{nullptr};
   QCheckBox* m_recursiveCB{nullptr};
