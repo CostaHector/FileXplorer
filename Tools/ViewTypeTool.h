@@ -39,7 +39,6 @@ namespace ViewTypeUtils {
 constexpr ViewTypeMaskInt FS_VIEWS_MASK {(1 << (int)ViewType::LIST) | (1 << (int)ViewType::TABLE) | (1 << (int)ViewType::TREE)};
 constexpr ViewTypeMaskInt VIEWS_USE_FILE_SYSTEM_SEARCHBAR { FS_VIEWS_MASK | (1 << (int)ViewType::SCENE) | (1 << (int)ViewType::JSON)};
 constexpr ViewTypeMaskInt RENAME_MOVE_RECYCLE_MASK { FS_VIEWS_MASK | (1 << (int)ViewType::SEARCH) | (1 << (int)ViewType::SCENE) | (1 << (int)ViewType::JSON)};
-constexpr ViewTypeMaskInt CHROME_SEARCH_MASK {FS_VIEWS_MASK | (1 << (int)ViewType::SCENE) | (1 << (int)ViewType::CAST) | (1 << (int)ViewType::JSON)};
 constexpr ViewTypeMaskInt OPEN_IN_TERMINAL_MASK {FS_VIEWS_MASK | (1 << (int)ViewType::SEARCH) | (1 << (int)ViewType::CAST)};
 constexpr ViewTypeMaskInt DECOMPRESS_MASK {FS_VIEWS_MASK | (1 << (int)ViewType::SEARCH)};
 constexpr ViewTypeMaskInt PLAY_VIDEOS_MASK {FS_VIEWS_MASK | (1 << (int)ViewType::SEARCH) | (1 << (int)ViewType::MOVIE)};
@@ -63,7 +62,7 @@ inline bool IsRenameMoveRecycleAvail(ViewType vt) {
 }
 
 inline bool IsChromeSearchAvail(ViewType vt) {
-  return IsMatch(vt, ViewTypeUtils::CHROME_SEARCH_MASK);
+  return true;
 }
 
 inline bool IsOpenInTerminalAvail(ViewType vt) {
