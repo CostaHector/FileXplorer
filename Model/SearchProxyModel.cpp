@@ -1,4 +1,5 @@
 #include "SearchProxyModel.h"
+#include "Logger.h"
 #include "TypeFiltersNS.h"
 #include "PathTool.h"
 #include "FileTool.h"
@@ -87,6 +88,15 @@ bool SearchProxyModel::ReturnPostOperation(const bool isPass, const QModelIndex&
     _searchSourceModel->appendDisable(index);
   }
   return true;  // show and gray/disable
+}
+
+void SearchProxyModel::setSourceModel(QAbstractItemModel* sourceModel) {
+  _searchSourceModel = dynamic_cast<AdvanceSearchModel*>(sourceModel);
+  if (_searchSourceModel == nullptr) {
+    LOG_W("Error. setNameFilterDisables will not work.");
+    return;
+  }
+  QSortFilterProxyModel::setSourceModel(sourceModel);
 }
 
 bool SearchProxyModel::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const {

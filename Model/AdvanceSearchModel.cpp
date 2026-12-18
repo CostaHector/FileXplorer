@@ -36,6 +36,18 @@ void AdvanceSearchModel::forceRefresh() {
   updateSearchResultList();
 }
 
+QStringList AdvanceSearchModel::RelativePath2RelatedFiles(const QModelIndexList& indexes) const {
+  QStringList relativesPaths2Root;
+  relativesPaths2Root.reserve(indexes.size());
+  for (const QModelIndex& index : indexes) {
+    if (!index.isValid()) {
+      continue;
+    }
+    relativesPaths2Root.push_back(m_itemsLst[index.row()].GetRelativePathToRoot());
+  }
+  return relativesPaths2Root;
+}
+
 bool AdvanceSearchModel::checkPathNeed(const QString& path, const bool queryWhenSearchUnderLargeDirectory) {
   // when you need to call updateSearchResultList after checkPathNeed.
   // queryWhenSearchUnderLargeDirectory is most likely set to be true

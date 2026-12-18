@@ -640,9 +640,8 @@ QStringList ViewsStackedWidget::getFileNamesRelativeToRootPath() const {
       break;
     }
     case ViewType::SEARCH: {
-      for (const auto& ind : m_advanceSearchView->selectedRowsSource()) {
-        names.append(m_searchSrcModel->fileName(ind));
-      }
+      QModelIndexList srcIndexes = m_advanceSearchView->selectedRowsSource();
+      names = m_searchSrcModel->RelativePath2RelatedFiles(srcIndexes);
       break;
     }
     case ViewType::SCENE: {

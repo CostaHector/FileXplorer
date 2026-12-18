@@ -89,6 +89,8 @@ public:
     return m_itemsLst[row].m_Name;
   }
 
+  QStringList RelativePath2RelatedFiles(const QModelIndexList& indexes) const;
+
   QString filePath(const QModelIndex& curIndex) const {  //
     const int row = curIndex.row();
     if (row < 0 || row >= m_itemsLst.size()) {

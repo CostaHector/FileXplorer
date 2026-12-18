@@ -4,6 +4,7 @@
 #include "SceneListView.h"
 #include "ScenesListModel.h"
 #include "SystemPath.h"
+#include "PublicCheckMacro.h"
 #include "ViewTypeTool.h"
 using namespace ViewTypeTool;
 
