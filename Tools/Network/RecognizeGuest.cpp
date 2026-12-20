@@ -93,7 +93,6 @@ std::pair<bool, QString> RecognizeGuest::PostRecognizeImage(const QPixmap& pixma
     }
 
     QString matchResult = GetMatchResultStr(obj, faceRecognizeTopK, bTextRecognize);
-    LOG_W("Recognize Result:%s", qPrintable(matchResult));
     if (pRecognizeResultLabel != nullptr) pRecognizeResultLabel->setText(matchResult);
   });
 
@@ -173,7 +172,6 @@ std::pair<bool, QString> RecognizeGuest::PostTranslateText(const QString& text) 
       return;
     }
     const QString translateResult = GetTranslateResultStr(obj);
-    LOG_D("Translate Result:%s", qPrintable(translateResult));
     FloatingLabelToast::showText(translateResult);
   });
   return {true, ""};
