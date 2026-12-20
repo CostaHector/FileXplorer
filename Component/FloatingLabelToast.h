@@ -15,6 +15,8 @@ public:
 protected:
   void paintEvent(QPaintEvent* event) override;
   void mousePressEvent(QMouseEvent* event) override;
+  void enterEvent(QEvent* e) override;
+  void leaveEvent(QEvent* e) override;
 
 private:
   explicit FloatingLabelToast(QWidget* parent = nullptr);
@@ -29,14 +31,13 @@ private:
   bool onNavigationPressed(const QPoint& pnt);
   void showQueuedText(int index);
 
-  void invertTimer();
-  void restartHintTimerIfAlreadyActive();
   void moveNear(const QPoint& globalPos);
 
   std::deque<QString> m_textQueue;
   int m_textQueueIndex{0};
-  const int m_poolSize{5};
+  static constexpr int TEXT_QUEUE_POOL_SIZE{5};
 
+  bool m_bPinned{false};
   QTimer* m_hintTimer{nullptr};
 };
 

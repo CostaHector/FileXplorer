@@ -12,6 +12,8 @@
 #include <QPointer>
 #include <QShortcut>
 
+constexpr int FloatingLabelToast::TEXT_QUEUE_POOL_SIZE;
+
 FloatingLabelToast::FloatingLabelToast(QWidget* parent) : QLabel{parent} {
   setWindowFlags(Qt::ToolTip | Qt::FramelessWindowHint);
   setAttribute(Qt::WA_ShowWithoutActivating);
@@ -74,7 +76,7 @@ void FloatingLabelToast::setMessage(const QString& msg, const QPoint& globalPos)
     hideText();
     return;
   }
-  if (m_textQueue.size() >= m_poolSize) {
+  if (m_textQueue.size() >= TEXT_QUEUE_POOL_SIZE) {
     m_textQueue.pop_front();
   }
   m_textQueue.push_back(msg);
@@ -87,33 +89,19 @@ void FloatingLabelToast::setMessage(const QString& msg, const QPoint& globalPos)
     m_hintTimer->setInterval(3000);
     connect(m_hintTimer, &QTimer::timeout, this, &FloatingLabelToast::hide);
     m_hintTimer->start();
+    // 初次时 m_bPinned = false
   } else {
-    restartHintTimerIfAlreadyActive();
+    if (!m_bPinned) {
+      // 没有固定, 则需要重启
+      m_hintTimer->stop();
+      m_hintTimer->start();
+    }
   }
   setText(msg);
   adjustSize();
   moveNear(globalPos);
   show();
   raise();
-}
-
-void FloatingLabelToast::invertTimer() {
-  if (m_hintTimer == nullptr) {
-    return;
-  }
-  const bool isTimerActive{m_hintTimer->isActive()};
-  isTimerActive ? m_hintTimer->stop() : m_hintTimer->start();
-}
-
-void FloatingLabelToast::restartHintTimerIfAlreadyActive() {
-  if (m_hintTimer == nullptr) {
-    return;
-  }
-  const bool isTimerActive{m_hintTimer->isActive()};
-  if (isTimerActive) {
-    m_hintTimer->stop();
-    m_hintTimer->start();
-  }
 }
 
 namespace {
@@ -183,13 +171,12 @@ void FloatingLabelToast::paintEvent(QPaintEvent* event) {
   painter.drawLine(xr.left(), xr.bottom(), xr.right(), xr.top());
 
   // ---- 图钉按钮: 辅对角线 + 上/右边中点连线 ----
-  const bool bPinned = (m_hintTimer != nullptr) && !m_hintTimer->isActive();
   const QRect pinRect = pinButtonRect();
-  painter.fillRect(pinRect, bPinned ? pinnedFillColor : fillColor);
+  painter.fillRect(pinRect, m_bPinned ? pinnedFillColor : fillColor);
   // 钉住时底色变实, 笔色要同步压深, 否则图钉笔画会被吃掉
-  painter.setPen(bPinned ? QColor(0x4a, 0x3c, 0x00) : penColor);
+  painter.setPen(m_bPinned ? QColor(0x4a, 0x3c, 0x00) : penColor);
   painter.drawRect(pinRect.adjusted(0, 0, -1, -1));
-  painter.setPen(bPinned ? QColor(0x4a, 0x3c, 0x00) : penColor);
+  painter.setPen(m_bPinned ? QColor(0x4a, 0x3c, 0x00) : penColor);
 
   const QRect pr = pinRect.adjusted(inset, inset, -inset, -inset);
   // 针身: 辅对角线(右上 -> 左下)
@@ -244,13 +231,11 @@ void FloatingLabelToast::mousePressEvent(QMouseEvent* event) {
       hideText();
     } else if (pinButtonRect().contains(pnt)) {
       // 反转定时器状态, 停用<-->启用
-      invertTimer();
+      m_bPinned = !m_bPinned;
+      m_bPinned ? m_hintTimer->stop() : m_hintTimer->start();
       update();
     } else if (onNavigationPressed(pnt)) {
       // 历史导航
-    } else {
-      // 点击关闭/固定/导航 之外的按钮或者空白区域时，尝试延缓超时时间
-      restartHintTimerIfAlreadyActive();
     }
   }
   event->accept();
@@ -274,4 +259,20 @@ void FloatingLabelToast::moveNear(const QPoint& globalPos) {
   pos.setX(qBound(avail.left(), pos.x(), qMax(avail.left(), avail.right() - width())));
   pos.setY(qBound(avail.top(), pos.y(), qMax(avail.top(), avail.bottom() - height())));
   move(pos);
+}
+
+void FloatingLabelToast::enterEvent(QEvent* e) {
+  if (m_hintTimer != nullptr && !m_bPinned && m_hintTimer->isActive()) {
+    // 已固定场景直接忽略
+    m_hintTimer->stop();
+  }
+  QLabel::enterEvent(e);
+}
+
+void FloatingLabelToast::leaveEvent(QEvent* e) {
+  if (m_hintTimer != nullptr && !m_bPinned && !m_hintTimer->isActive()) {
+    // 已固定场景直接忽略
+    m_hintTimer->start();
+  }
+  QLabel::leaveEvent(e);
 }
