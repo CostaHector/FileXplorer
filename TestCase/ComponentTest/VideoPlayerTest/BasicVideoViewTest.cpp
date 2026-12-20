@@ -309,6 +309,10 @@ class BasicVideoViewTest : public PlainTestSuite {
     BasicVideoView basicVideoView{false, nullptr};
     VideoPlayerActions::GetInst().mPlaybackMode_CurrentItemOnce->setChecked(true);
 
+    QVERIFY(basicVideoView.PlayAVideo(__FILE__, true));
+    QCOMPARE(basicVideoView.mPlayer->media().isNull(), false);
+    QCOMPARE(basicVideoView.GetCurrentPlayingMediaPath().isEmpty(), false);
+
     QSignalSpy reqPlayNextOneMediaSpy{&basicVideoView, &BasicVideoView::reqPlayNextOneMedia};
 
     // CurrentItemOnce, 不发送
@@ -321,6 +325,9 @@ class BasicVideoViewTest : public PlainTestSuite {
     basicVideoView.onMediaStatusChanged(QMediaPlayer::MediaStatus::EndOfMedia);
     QCOMPARE(reqPlayNextOneMediaSpy.count(), 1);
     reqPlayNextOneMediaSpy.takeLast();
+    // 媒体状态变成停止时 必须清空资源， 否则下次调用play时报错 QMediaPlayer::Error::ResourceError
+    QCOMPARE(basicVideoView.mPlayer->media().isNull(), true);
+    QCOMPARE(basicVideoView.GetCurrentPlayingMediaPath().isEmpty(), false);
 
     VideoPlayerActions::GetInst().mPlaybackMode_Sequential->setChecked(true);
     basicVideoView.onMediaStatusChanged(QMediaPlayer::MediaStatus::EndOfMedia);

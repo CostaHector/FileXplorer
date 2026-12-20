@@ -2,6 +2,7 @@
 #define FLOATINGLABELTOAST_H
 
 #include <QLabel>
+#include <deque>
 
 class FloatingLabelToast : public QLabel {
 public:
@@ -20,9 +21,21 @@ private:
   static FloatingLabelToast* instance();
   QRect pinButtonRect() const;
   QRect closeButtonRect() const;
+  QRect prevButtonRect() const;
+  QRect lastButtonRect() const;
+  QRect frontButtonRect() const;
+  QRect backButtonRect() const;
+  QRect bottomBarRect() const;
+  bool onNavigationPressed(const QPoint& pnt);
+  void showQueuedText(int index);
 
-  void restartHintTimer();
+  void invertTimer();
+  void restartHintTimerIfAlreadyActive();
   void moveNear(const QPoint& globalPos);
+
+  std::deque<QString> m_textQueue;
+  int m_textQueueIndex{0};
+  const int m_poolSize{5};
 
   QTimer* m_hintTimer{nullptr};
 };

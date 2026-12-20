@@ -1,4 +1,5 @@
 #include "FloatingLabelToast.h"
+#include "RecognizeGuest.h"
 
 #include <QPainter>
 #include <QMouseEvent>
@@ -9,12 +10,11 @@
 #include <QScreen>
 #include <QTimer>
 #include <QPointer>
+#include <QShortcut>
 
 FloatingLabelToast::FloatingLabelToast(QWidget* parent) : QLabel{parent} {
-  // 顶层工具提示窗口: 无边框, 不抢激活, 天然浮在所属窗口之上, 可以跨任意控件复用
   setWindowFlags(Qt::ToolTip | Qt::FramelessWindowHint);
   setAttribute(Qt::WA_ShowWithoutActivating);
-  setFocusPolicy(Qt::NoFocus);
   setStyleSheet(
       "QLabel {"
       "  background-color: rgba(255, 250, 180, 220);"
@@ -24,6 +24,20 @@ FloatingLabelToast::FloatingLabelToast(QWidget* parent) : QLabel{parent} {
   setTextInteractionFlags(Qt::TextSelectableByMouse);
   setCursor(Qt::PointingHandCursor);
   hide();
+
+  setFocusPolicy(Qt::FocusPolicy::StrongFocus);
+
+  QShortcut* translateSc = new QShortcut{QKeySequence(Qt::ControlModifier | Qt::Key_T), this};
+  translateSc->setContext(Qt::WidgetWithChildrenShortcut);
+  connect(translateSc, &QShortcut::activated, this, [this]() {
+    QString text = selectedText();
+    auto& inst = RecognizeGuest::GetInst();
+    inst.PostTranslateText(text);
+  });
+
+  QShortcut* closeSc = new QShortcut{QKeySequence(Qt::Key_Escape), this};
+  closeSc->setContext(Qt::WidgetWithChildrenShortcut);
+  connect(closeSc, &QShortcut::activated, this, &FloatingLabelToast::hideText);
 }
 
 FloatingLabelToast* FloatingLabelToast::instance() {
@@ -60,6 +74,11 @@ void FloatingLabelToast::setMessage(const QString& msg, const QPoint& globalPos)
     hideText();
     return;
   }
+  if (m_textQueue.size() >= m_poolSize) {
+    m_textQueue.pop_front();
+  }
+  m_textQueue.push_back(msg);
+  m_textQueueIndex = m_textQueue.size() - 1;
 
   // 每条提示只显示 3 秒, 到点自动隐藏; 连续调用只是重置计时并刷新提示内容
   if (m_hintTimer == nullptr) {
@@ -67,26 +86,52 @@ void FloatingLabelToast::setMessage(const QString& msg, const QPoint& globalPos)
     m_hintTimer->setSingleShot(true);
     m_hintTimer->setInterval(3000);
     connect(m_hintTimer, &QTimer::timeout, this, &FloatingLabelToast::hide);
+    m_hintTimer->start();
+  } else {
+    restartHintTimerIfAlreadyActive();
   }
-
   setText(msg);
   adjustSize();
   moveNear(globalPos);
   show();
   raise();
-  restartHintTimer();
 }
 
-void FloatingLabelToast::restartHintTimer() {
+void FloatingLabelToast::invertTimer() {
   if (m_hintTimer == nullptr) {
     return;
   }
-  m_hintTimer->stop();
-  m_hintTimer->start();
+  const bool isTimerActive{m_hintTimer->isActive()};
+  isTimerActive ? m_hintTimer->stop() : m_hintTimer->start();
+}
+
+void FloatingLabelToast::restartHintTimerIfAlreadyActive() {
+  if (m_hintTimer == nullptr) {
+    return;
+  }
+  const bool isTimerActive{m_hintTimer->isActive()};
+  if (isTimerActive) {
+    m_hintTimer->stop();
+    m_hintTimer->start();
+  }
 }
 
 namespace {
 constexpr int CONTROL_BTN_SIZE = 16;
+
+// 统一的"小方框按钮"绘制: 与 close / pin 完全同一套视觉
+void drawGlyphButton(QPainter& painter, const QRect& rect, const QString& glyph,
+                     const QColor& fillColor, const QColor& penColor) {
+  painter.fillRect(rect, fillColor);
+  painter.setPen(penColor);
+  painter.drawRect(rect.adjusted(0, 0, -1, -1));   // -1 保证右边/下边线落在方框内
+
+  QFont f = painter.font();
+  f.setPixelSize(CONTROL_BTN_SIZE - 5);            // 16 -> 11px, "<<" / ">>" 恰好不溢出
+  f.setBold(false);
+  painter.setFont(f);
+  painter.drawText(rect, Qt::AlignCenter, glyph);
+}
 }
 
 QRect FloatingLabelToast::closeButtonRect() const {
@@ -95,6 +140,26 @@ QRect FloatingLabelToast::closeButtonRect() const {
 
 QRect FloatingLabelToast::pinButtonRect() const {
   return QRect(width() - CONTROL_BTN_SIZE * 2, 0, CONTROL_BTN_SIZE, CONTROL_BTN_SIZE);
+}
+
+QRect FloatingLabelToast::frontButtonRect() const {
+  return QRect(0, height() - CONTROL_BTN_SIZE, CONTROL_BTN_SIZE, CONTROL_BTN_SIZE);
+}
+
+QRect FloatingLabelToast::prevButtonRect() const {
+  return QRect(CONTROL_BTN_SIZE, height() - CONTROL_BTN_SIZE, CONTROL_BTN_SIZE, CONTROL_BTN_SIZE);
+}
+
+QRect FloatingLabelToast::lastButtonRect() const {
+  return QRect(width() - CONTROL_BTN_SIZE * 2, height() - CONTROL_BTN_SIZE, CONTROL_BTN_SIZE, CONTROL_BTN_SIZE);
+}
+
+QRect FloatingLabelToast::backButtonRect() const {
+  return QRect(width() - CONTROL_BTN_SIZE, height() - CONTROL_BTN_SIZE, CONTROL_BTN_SIZE, CONTROL_BTN_SIZE);
+}
+
+QRect FloatingLabelToast::bottomBarRect() const {
+  return QRect{0, height() - CONTROL_BTN_SIZE, width(), CONTROL_BTN_SIZE};
 }
 
 void FloatingLabelToast::paintEvent(QPaintEvent* event) {
@@ -107,7 +172,7 @@ void FloatingLabelToast::paintEvent(QPaintEvent* event) {
   const QColor penColor(QColor(0x88, 0x78, 0x10));
   painter.setPen(penColor);
 
-  const int inset = qMax(3, CONTROL_BTN_SIZE / 4);            // 笔画统一内缩, 不顶到方框
+  const int inset = qMax(3, CONTROL_BTN_SIZE / 4);        // 笔画统一内缩, 不顶到方框
 
   // ---- 关闭按钮: X ----
   const QRect closeRect = closeButtonRect();
@@ -133,22 +198,59 @@ void FloatingLabelToast::paintEvent(QPaintEvent* event) {
   const int midX = (pr.left() + pr.right()) / 2;
   const int midY = (pr.top() + pr.bottom()) / 2;
   painter.drawLine(midX, pr.top(), pr.right(), midY);
+
+  // ---- << <  > >>  四个跳转按钮: 折线绘制 ----
+  drawGlyphButton(painter, frontButtonRect(), QStringLiteral("<<"), fillColor, penColor);
+  drawGlyphButton(painter, prevButtonRect(),  QStringLiteral("<"),  fillColor, penColor);
+  drawGlyphButton(painter, lastButtonRect(),  QStringLiteral(">"),  fillColor, penColor);
+  drawGlyphButton(painter, backButtonRect(),  QStringLiteral(">>"),  fillColor, penColor);
+
+  // ---- 底边长条居中: 当前序号 / 总数 ----
+  if (!m_textQueue.empty()) {
+    painter.setPen(penColor);
+    painter.drawText(bottomBarRect(), Qt::AlignCenter, QStringLiteral("%1/[0, %2)").arg(m_textQueueIndex).arg(m_textQueue.size()));
+  }
+}
+
+void FloatingLabelToast::showQueuedText(int index) {
+  m_textQueueIndex = index;
+  setText(m_textQueue[index]);
+  resize(600, 400);
+}
+
+// return true if point in button region
+bool FloatingLabelToast::onNavigationPressed(const QPoint& pnt) {
+  const int count = static_cast<int>(m_textQueue.size());
+  const bool bCanNavi{count > 0};
+  if (frontButtonRect().contains(pnt)) {
+    if (bCanNavi && m_textQueueIndex != 0) showQueuedText(0);
+  } else if (prevButtonRect().contains(pnt)) {
+    if (bCanNavi && m_textQueueIndex > 0) showQueuedText(m_textQueueIndex - 1);
+  } else if (lastButtonRect().contains(pnt)) {
+    if (bCanNavi && m_textQueueIndex + 1 < count) showQueuedText(m_textQueueIndex + 1);
+  } else if (backButtonRect().contains(pnt)) {
+    if (bCanNavi &&  m_textQueueIndex != count - 1) showQueuedText(count - 1);
+  } else {
+    return false;
+  }
+  return true;
 }
 
 void FloatingLabelToast::mousePressEvent(QMouseEvent* event) {
   if (event->button() == Qt::LeftButton && m_hintTimer != nullptr) {
-    const bool isTimerActive{m_hintTimer->isActive()};
     const QPoint pnt = event->pos();
     if (closeButtonRect().contains(pnt)) {
       // 隐藏时自动停用定时器
       hideText();
     } else if (pinButtonRect().contains(pnt)) {
       // 反转定时器状态, 停用<-->启用
-      isTimerActive ? m_hintTimer->stop() : m_hintTimer->start();
+      invertTimer();
       update();
-    } else if (isTimerActive) {
-      // 定时器启用期间(未被pin状态时) 重启定时器, 延缓超时时间
-      restartHintTimer();
+    } else if (onNavigationPressed(pnt)) {
+      // 历史导航
+    } else {
+      // 点击关闭/固定/导航 之外的按钮或者空白区域时，尝试延缓超时时间
+      restartHintTimerIfAlreadyActive();
     }
   }
   event->accept();
