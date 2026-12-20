@@ -24,8 +24,6 @@
 9.2 支持上下方向键让多行光标同时上移/下移一行, 最上/最下方光标到边界后, 忽略本次操作, 若哪一行字符长度不够原本的光标长度, 直接使用末尾位置, 且不再恢复原位置
 */
 
-class QLabel;
-class QTimer;
 class MultiCursorEditor : public QPlainTextEdit {
 public:
   explicit MultiCursorEditor(QWidget *parent = nullptr);
@@ -110,9 +108,6 @@ private:
     m_altAnchorColumn = -1;
   }
 
-  // 显示一条交互提示: 位置在当前光标所在行列的下方几个像素, X 秒后自动隐藏.
-  void showHint(const QString &text);
-
   QList<QTextCursor> m_extraCursors;
   // 第一次 Alt 记录下来的行列; 行号为 -1 表示当前没有待完成的 Alt 锚点.
   int m_altAnchorLine = -1;
@@ -121,9 +116,6 @@ private:
   // Alt + 左键拖拽生成多光标的状态; 坐标为 viewport 坐标系.
   bool m_altDragActive = false;
   QPoint m_altDragStartPos;
-
-  QLabel *m_hintLabel = nullptr;
-  QTimer *m_hintTimer = nullptr;
 };
 
 #endif // MULTICURSOREDITOR_H

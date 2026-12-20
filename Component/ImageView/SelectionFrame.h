@@ -1,18 +1,18 @@
 #ifndef SELECTIONFRAME_H
 #define SELECTIONFRAME_H
 
-#include <QFrame>
-#include <QToolBar>
-class QLabel;
+#include <QLabel>
 
-class SelectionFrame : public QFrame {
+class QMenu;
+
+class SelectionFrame : public QLabel {
   Q_OBJECT
 public:
   explicit SelectionFrame(QWidget* parent = nullptr);
-  QLabel* GetFaceRecognizeResultLabel() const { return m_faceRecognizeResult; }
 
 signals:
   void faceRecognizeRequested();
+  void textRecognizeRequested();
   void saveRequested();
   void closeRequested();
 
@@ -22,9 +22,11 @@ protected:
   void mouseMoveEvent(QMouseEvent*)    override {}
   void mouseReleaseEvent(QMouseEvent*) override {}
 
+  void contextMenuEvent(QContextMenuEvent* e) override;
 private:
-  QLabel* m_faceRecognizeResult{nullptr};
-  QToolBar* mControlToolBar{nullptr};
+  void paintEvent(QPaintEvent *event) override;
+
+  QMenu* m_menu{nullptr};
 };
 
 #endif // SELECTIONFRAME_H

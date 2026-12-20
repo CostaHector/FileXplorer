@@ -1,7 +1,7 @@
 #include "SelectableLabel.h"
 #include "ImageViewerActions.h"
 #include "NotificatorMacro.h"
-#include "FaceRecognizeGuest.h"
+#include "RecognizeGuest.h"
 #include "PathTool.h"
 
 #include <QPixmap>
@@ -16,6 +16,7 @@ SelectableLabel::SelectableLabel(QWidget* parent) : QLabel{parent} {
   mFrame->hide();
 
   connect(mFrame, &SelectionFrame::faceRecognizeRequested, this, &SelectableLabel::onFaceRecognizeRequested);
+  connect(mFrame, &SelectionFrame::textRecognizeRequested, this, &SelectableLabel::onTextRecognizeRequested);
   connect(mFrame, &SelectionFrame::closeRequested, this, &SelectableLabel::cancelSelection);
   connect(mFrame, &SelectionFrame::saveRequested, this, &SelectableLabel::onSaveRequested);
 }
@@ -29,11 +30,24 @@ void SelectableLabel::onSaveRequested() {
   cancelSelection();
 }
 
-void SelectableLabel::onFaceRecognizeRequested() {
+int GetFaceNameTopKValue(bool bNeedRecognizeFace) {
+  return bNeedRecognizeFace ? 5 : 0;
+}
+
+void SelectableLabel::onRecognizeRequested(bool bNeedRecognizeFace, bool bNeedRecognizeText) {
   LazyUpdateRectSelectionImage();
   if (mRectSelectedPixmap.isNull()) return;
-  auto& inst = FaceRecognizeGuest::GetInst();
-  inst.PostRecognize(mRectSelectedPixmap, mFrame->GetFaceRecognizeResultLabel(), 5);
+  auto& inst = RecognizeGuest::GetInst();
+  const int topK = GetFaceNameTopKValue(bNeedRecognizeFace);
+  inst.PostRecognizeImage(mRectSelectedPixmap, topK, bNeedRecognizeText, mFrame);
+}
+
+void SelectableLabel::onFaceRecognizeRequested() {
+  onRecognizeRequested(true, false);
+}
+
+void SelectableLabel::onTextRecognizeRequested() {
+  onRecognizeRequested(false, true);
 }
 
 void SelectableLabel::setSelectionEnabled(bool on) {
@@ -134,10 +148,14 @@ void SelectableLabel::mouseReleaseEvent(QMouseEvent* e) {
   mFrame->show();
   mFrame->raise();
 
-  if (ImageViewerActions::GetInst().isRecognizeFaceOnSelectionComplete()) {
-    onFaceRecognizeRequested();
+  auto& inst = ImageViewerActions::GetInst();
+  const bool bAutoRecognizeFace{inst.isRecognizeFaceOnSelectionComplete()};
+  const bool bAutoRecognizeText{inst.isRecognizeTextOnSelectionComplete()};
+  if (bAutoRecognizeFace || bAutoRecognizeText) {
+    onRecognizeRequested(bAutoRecognizeFace, bAutoRecognizeText);
   }
-  if (ImageViewerActions::GetInst().isAutoSaveOnSelectionComplete()) {
+  const bool bAutoSave{inst.isAutoSaveOnSelectionComplete()};
+  if (bAutoSave) {
     onSaveRequested();
   }
 }

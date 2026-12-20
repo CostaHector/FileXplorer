@@ -22,7 +22,6 @@ QWidget:disabled {
 }
 
 SelectionFrame {
-    background-color: rgba(255, 0, 0, 40);
     border: 1px dashed rgb(255, 0, 0);
 }
 

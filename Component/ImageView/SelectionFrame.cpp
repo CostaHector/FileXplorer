@@ -1,47 +1,64 @@
 #include "SelectionFrame.h"
-#include <QHBoxLayout>
-#include <QVBoxLayout>
-#include <QLabel>
-#include <QShortcut>
+#include <QContextMenuEvent>
+#include <QMenu>
+#include <QAction>
+#include <QPainter>
 
-SelectionFrame::SelectionFrame(QWidget *parent) : QFrame{parent} {
+SelectionFrame::SelectionFrame(QWidget *parent) : QLabel{parent} {
   setAttribute(Qt::WA_StyledBackground, true);
 
-  m_faceRecognizeResult = new QLabel{"...", this};
-  m_faceRecognizeResult->setProperty("needFloatingAndCodeFontFamilyFlag", true);
-  m_faceRecognizeResult->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  setProperty("needFloatingAndCodeFontFamilyFlag", true);
+  setTextInteractionFlags(Qt::TextSelectableByMouse);
 
-  mControlToolBar = new QToolBar{"SelectionFrameControlTb", this};
-  mControlToolBar->setOrientation(Qt::Orientation::Horizontal);
-  mControlToolBar->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonIconOnly);
-  mControlToolBar->setMaximumHeight(32);
+  m_menu = new QMenu{"SelectionFrameMenu", this};
+  m_menu->setToolTipsVisible(true);
 
-  QAction* pFaceRecognizeAction = mControlToolBar->addAction(QIcon{":img/FACE_RECOGNIZE"}, "Recognize Face");
-  pFaceRecognizeAction->setShortcut(QKeySequence(Qt::Key_F1));
-  pFaceRecognizeAction->setToolTip(QString{"<b>%1 (%2)</b><br/>Identify the person in the selection."}
-                                          .arg(pFaceRecognizeAction->text(), pFaceRecognizeAction->shortcut().toString()));
+  if (QAction* pFaceRecognizeAction = m_menu->addAction(QIcon{":img/FACE_RECOGNIZE"}, "Identify Person")) {
+    pFaceRecognizeAction->setShortcut(QKeySequence(Qt::Key_F1));
+    pFaceRecognizeAction->setToolTip(QString{"<b>%1 (%2)</b><br/>Identify the person in the selection and show their name."}
+                                         .arg(pFaceRecognizeAction->text(), pFaceRecognizeAction->shortcut().toString()));
+    pFaceRecognizeAction->setShortcutVisibleInContextMenu(true);
+    addAction(pFaceRecognizeAction);
+    connect(pFaceRecognizeAction, &QAction::triggered, this, &SelectionFrame::faceRecognizeRequested);
+  }
 
-  QAction* pSaveImageRectSelection = mControlToolBar->addAction(QIcon{":img/SAVED"}, "Save Selection");
-  pSaveImageRectSelection->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_S));
-  pSaveImageRectSelection->setToolTip(QString{"<b>%1 (%2)</b><br/>Save the selection as an image file."}
-                                          .arg(pSaveImageRectSelection->text(), pSaveImageRectSelection->shortcut().toString()));
-  QAction* pCancelImageRectSelection = mControlToolBar->addAction(QIcon{":/FramelessWindow/TITLEBAR_CLOSE_BUTTON"}, "Cancel Selection");
+  if (QAction* pTextRecognizeAction = m_menu->addAction(QIcon{":img/TEXT_RECOGNIZE"}, "Extract Text")) {
+    pTextRecognizeAction->setShortcut(QKeySequence(Qt::Key_F2));
+    pTextRecognizeAction->setToolTip(QString{"<b>%1 (%2)</b><br/>Extract the text in the selection with OCR."}
+                                         .arg(pTextRecognizeAction->text(), pTextRecognizeAction->shortcut().toString()));
+    pTextRecognizeAction->setShortcutVisibleInContextMenu(true);
+    addAction(pTextRecognizeAction);
+    connect(pTextRecognizeAction, &QAction::triggered, this, &SelectionFrame::textRecognizeRequested);
+  }
+
+  if (QAction* pSaveImageRectSelection = m_menu->addAction(QIcon{":img/SAVED"}, "Save Selection")) {
+    pSaveImageRectSelection->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_S));
+    pSaveImageRectSelection->setToolTip(QString{"<b>%1 (%2)</b><br/>Save the selection as an image file."}
+                                            .arg(pSaveImageRectSelection->text(), pSaveImageRectSelection->shortcut().toString()));
+    pSaveImageRectSelection->setShortcutVisibleInContextMenu(true);
+    addAction(pSaveImageRectSelection);
+    connect(pSaveImageRectSelection,  &QAction::triggered, this, &SelectionFrame::saveRequested);
+  }
+
+  QAction* pCancelImageRectSelection = m_menu->addAction(QIcon{":/FramelessWindow/TITLEBAR_CLOSE_BUTTON"}, "Cancel Selection");
   pCancelImageRectSelection->setShortcut(QKeySequence(Qt::Key_Escape));
   pCancelImageRectSelection->setToolTip(QString{"<b>%1 (%2)</b><br/>Clear the current selection."}
                                             .arg(pCancelImageRectSelection->text(), pCancelImageRectSelection->shortcut().toString()));
-
-  auto* h = new QHBoxLayout;
-  h->setSpacing(2);
-  h->addStretch();
-  h->addWidget(mControlToolBar);
-
-  auto* v = new QVBoxLayout(this);
-  v->setContentsMargins(0, 0, 0, 0);
-  v->setSpacing(0);
-  v->addLayout(h, 0);
-  v->addWidget(m_faceRecognizeResult, 3);
-
-  connect(pFaceRecognizeAction, &QAction::triggered, this, &SelectionFrame::faceRecognizeRequested);
-  connect(pSaveImageRectSelection,  &QAction::triggered, this, &SelectionFrame::saveRequested);
+  pCancelImageRectSelection->setShortcutVisibleInContextMenu(true);
+  addAction(pCancelImageRectSelection);
   connect(pCancelImageRectSelection, &QAction::triggered, this, &SelectionFrame::closeRequested);
+}
+
+void SelectionFrame::contextMenuEvent(QContextMenuEvent* e) {
+  QPoint pnt = e->globalPos();
+#ifndef RUNNING_UNIT_TESTS
+  m_menu->popup(pnt);
+#endif
+  e->accept();
+}
+
+void SelectionFrame::paintEvent(QPaintEvent *event) {
+  QPainter painter(this);
+  painter.fillRect(rect(), QColor(255, 0, 0, 40));
+  QLabel::paintEvent(event);
 }

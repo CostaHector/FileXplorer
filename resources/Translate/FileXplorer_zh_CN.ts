@@ -168,49 +168,6 @@
     </message>
 </context>
 <context>
-    <name>BrowserActions</name>
-    <message>
-        <location filename="../../Actions/BrowserActions.cpp" line="+9"/>
-        <source>Search Current Text</source>
-        <translation>搜索当前选中</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Search Multiple Texts</source>
-        <translation>多子串搜索</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Advanced Text Search</source>
-        <translation>高级搜索</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Clear All Selections</source>
-        <translation>清除选中</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Editor Mode</source>
-        <translation>编辑模式</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Add to CAST table</source>
-        <translation>添加到CAST表</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Copy Current Selected Text</source>
-        <translation>复制当前选中文本</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Copy All Selected Text</source>
-        <translation>复制所有选中文本</translation>
-    </message>
-</context>
-<context>
     <name>CSVInputDialog</name>
     <message>
         <location filename="../../Component/PassVault/CSVInputDialog.cpp" line="+100"/>
@@ -375,6 +332,54 @@
         <location filename="../../Component/Cast/CastDBListView.cpp" line="+29"/>
         <source>Card View</source>
         <translation>卡片视图</translation>
+    </message>
+</context>
+<context>
+    <name>ClickableTextBrowser</name>
+    <message>
+        <location filename="../../Component/FolderPreview/ClickableTextBrowser.cpp" line="+37"/>
+        <source>Translate</source>
+        <translation>翻译</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Search Current Text</source>
+        <translation>搜索当前选中</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Search Multiple Texts</source>
+        <translation>多子串搜索</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Advanced Text Search</source>
+        <translation>高级搜索</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Clear All Selections</source>
+        <translation>清除选中</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Editor Mode</source>
+        <translation>编辑模式</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Add to CAST table</source>
+        <translation>添加到CAST表</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Copy Current Selected Text</source>
+        <translation>复制当前选中文本</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Copy All Selected Text</source>
+        <translation>复制所有选中文本</translation>
     </message>
 </context>
 <context>
@@ -1949,6 +1954,14 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <location line="+4"/>
         <source>All changes are saved. There are no pending edits to submit.</source>
         <translation>所有变更已保存. 无需提交.</translation>
+    </message>
+</context>
+<context>
+    <name>PlainTextEditGeneral</name>
+    <message>
+        <location filename="../../Component/GeneralDataEditor/PlainTextEditGeneral.cpp" line="+11"/>
+        <source>Translate</source>
+        <translation>翻译</translation>
     </message>
 </context>
 <context>

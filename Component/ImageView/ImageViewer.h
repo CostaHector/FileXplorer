@@ -7,6 +7,7 @@
 #include "SelectableLabel.h"
 
 class QFileInfo;
+class QToolBar;
 
 class ImageViewer : public QScrollArea {
   Q_OBJECT

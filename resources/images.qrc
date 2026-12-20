@@ -75,6 +75,7 @@
         <file alias="RATE_OF_REDUNDANCY_08">Media/RATE_OF_REDUNDANCY_08.svg</file>
         <file alias="RATE_OF_REDUNDANCY_10">Media/RATE_OF_REDUNDANCY_10.svg</file>
         <file alias="SELECT_A_RECT">Media/SELECT_A_RECT.svg</file>
+        <file alias="TEXT_RECOGNIZE">Media/TEXT_RECOGNIZE.svg</file>
         <file alias="FACE_RECOGNIZE">Media/FACE_RECOGNIZE.svg</file>
         <file alias="FACE_RECOGNIZE_AUTO">Media/FACE_RECOGNIZE_AUTO.svg</file>
         <file alias="AUTO_SAVE">Media/AUTO_SAVE.svg</file>

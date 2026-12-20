@@ -1,7 +1,7 @@
 #include "MultiCursorEditor.h"
+#include "FloatingLabelToast.h"
+
 #include <QApplication>
-#include <QLabel>
-#include <QTimer>
 #include <QMouseEvent>
 #include <QPaintEvent>
 #include <QPainter>
@@ -9,27 +9,6 @@
 #include <QMimeData>
 
 MultiCursorEditor::MultiCursorEditor(QWidget *parent) : QPlainTextEdit{parent} {
-  // 交互提示标签; 不接收鼠标事件, 不阻塞编辑.
-  // 每次显示时移动到当前光标所在行列的下方.
-  m_hintLabel = new QLabel(viewport());
-  m_hintLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
-  m_hintLabel->setStyleSheet(
-      "QLabel {"
-      "  background-color: rgba(255, 250, 180, 220);"
-      "  border: 1px solid #b0a000;"
-      "  padding: 2px 4px;"
-      "}");
-  m_hintLabel->move(0, 0);
-  m_hintLabel->hide();
-
-  // 每条提示只显示 X 秒, 之后自动隐藏.
-  m_hintTimer = new QTimer(this);
-  m_hintTimer->setSingleShot(true);
-  m_hintTimer->setInterval(3000);
-  connect(m_hintTimer, &QTimer::timeout, this, [this] {
-    m_hintLabel->hide();
-  });
-
   setWindowTitle("Simple Notepad++");
 }
 
@@ -129,7 +108,7 @@ void MultiCursorEditor::keyPressEvent(QKeyEvent *event) {
   if (ky == Qt::Key_Escape) {
     bool isCleared = clearExtraCursors();
     clearAltAnchor();
-    showHint(QStringLiteral("cleared"));
+    FloatingLabelToast::showText(QStringLiteral("cleared"));
     if (isCleared) {
       event->setAccepted(true);
       return;
@@ -280,7 +259,7 @@ void MultiCursorEditor::handleAltPressed() {
     clearExtraCursors();
     m_altAnchorLine = line;
     m_altAnchorColumn = column;
-    showHint(QStringLiteral("1 （%1,%2）").arg(line).arg(column));
+    FloatingLabelToast::showText(QStringLiteral("1 （%1,%2）").arg(line).arg(column));
     return;
   }
 
@@ -289,7 +268,7 @@ void MultiCursorEditor::handleAltPressed() {
   if (m_altAnchorLine >= document()->blockCount() || !document()->findBlockByNumber(m_altAnchorLine).isValid()) {
     m_altAnchorLine = line;
     m_altAnchorColumn = column;
-    showHint(QStringLiteral("1'（%1,%2）").arg(line).arg(column));
+    FloatingLabelToast::showText(QStringLiteral("1'（%1,%2）").arg(line).arg(column));
     return;
   }
 
@@ -307,7 +286,7 @@ bool MultiCursorEditor::applyMultiLineCursors(int firstLine, int lastLine, int c
   const int linesCnt{lastLine - firstLine + 1};
   if (linesCnt <= 1) {
     clearExtraCursors();
-    showHint(QStringLiteral("noneed"));
+    FloatingLabelToast::showText(QStringLiteral("noneed"));
     return false;
   }
 
@@ -326,7 +305,7 @@ bool MultiCursorEditor::applyMultiLineCursors(int firstLine, int lastLine, int c
   }
 
   if (cursors.isEmpty()) {
-    showHint(QStringLiteral("noneed"));
+    FloatingLabelToast::showText(QStringLiteral("noneed"));
     return false;
   }
 
@@ -335,7 +314,7 @@ bool MultiCursorEditor::applyMultiLineCursors(int firstLine, int lastLine, int c
   m_extraCursors = cursors.mid(1);
   viewport()->update();
 
-  showHint(QStringLiteral("2 （%1,%2） %3 lines").arg(hintLine).arg(hintColumn).arg(linesCnt));
+  FloatingLabelToast::showText(QStringLiteral("2 （%1,%2） %3 lines").arg(hintLine).arg(hintColumn).arg(linesCnt));
   return true;
 }
 
@@ -535,22 +514,4 @@ bool MultiCursorEditor::clearExtraCursors() {
   m_extraCursors.clear();
   viewport()->update();
   return true;
-}
-
-// 显示一条交互提示: 位置在当前光标所在行列的下方几个像素, X 秒后自动隐藏.
-void MultiCursorEditor::showHint(const QString &text) {
-  m_hintLabel->setText(text);
-  m_hintLabel->adjustSize();
-
-  // cursorRect() 返回主光标在视口中的矩形, 把提示放到它下面一点.
-  const QRect cursorRectangle = cursorRect();
-  const int maxX = qMax(0, viewport()->width() - m_hintLabel->width());
-  const int maxY = qMax(0, viewport()->height() - m_hintLabel->height());
-  const int hintX = qBound(0, cursorRectangle.left(), maxX);
-  const int hintY = qBound(0, cursorRectangle.bottom() + 6, maxY);
-  m_hintLabel->move(hintX, hintY);
-
-  m_hintLabel->show();
-  m_hintLabel->raise();
-  m_hintTimer->start();
 }

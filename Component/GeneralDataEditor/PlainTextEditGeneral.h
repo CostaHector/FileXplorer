@@ -14,8 +14,12 @@ public:
   static PlainTextEditGeneral *create(int generalDataType, QWidget *parent);
   static int linesCount(int generalDataType, const QVariant &displayRoleData);
 
+protected:
+  void contextMenuEvent(QContextMenuEvent* e) override;
+
 private:
   GeneralDataType::Type mDataType;
+  QAction* m_translateSelection{nullptr};
 };
 
 

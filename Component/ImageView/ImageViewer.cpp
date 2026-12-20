@@ -7,10 +7,9 @@
 #include "StyleSheet.h"
 #include "DataFormatter.h"
 
+#include <QToolBar>
 #include <QScrollBar>
-#include <QFileInfo>
 #include <QWheelEvent>
-#include <QImageReader>
 
 ImageViewer::ImageViewer(const QString& memoryKeyName, QWidget* parent) //
   : QScrollArea{parent}
@@ -41,6 +40,7 @@ ImageViewer::ImageViewer(const QString& memoryKeyName, QWidget* parent) //
     auto& inst = ImageViewerActions::GetInst();
     mNaviToolBar->addSeparator();
     mNaviToolBar->addAction(inst.RECOGNIZE_FACE_ON_SELECTION_COMPLETE_ACT);
+    mNaviToolBar->addAction(inst.RECOGNIZE_TEXT_ON_SELECTION_COMPLETE_ACT);
     mNaviToolBar->addAction(inst.AUTO_SAVE_ON_SELECTION_COMPLETE_ACT);
     mNaviToolBar->addAction(inst.SILENT_SAVE_ON_AUTO_SAVE_ACT);
     mNaviToolBar->addSeparator();
