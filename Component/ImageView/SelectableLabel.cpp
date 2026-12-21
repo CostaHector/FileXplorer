@@ -200,6 +200,12 @@ bool SelectableLabel::SaveRectSelectionImage(const QPixmap& rectSelectedImg, con
 
   QString sourceImageFileBaseName, sourceImageDotExt;
   std::tie(sourceImageFileBaseName, sourceImageDotExt) = PathTool::GetBaseNameExt(sourceImageFileName);
+  if (sourceImageDotExt.size() <= 1) {
+    LOG_WARN_NP("Cannot save. invalid suffix", sourceImageFileName);
+    return false;
+  }
+  const QString dotImageFormat{sourceImageDotExt.compare(".jfif", Qt::CaseInsensitive) == 0 ? "jpeg" : sourceImageDotExt.mid(1)};
+
   const QSize srcSize{rectSelectedImg.size()};
   const QString dstImageFileName{QString{"%1 %2x%3%4"}
                                      .arg(sourceImageFileBaseName)
@@ -217,7 +223,8 @@ bool SelectableLabel::SaveRectSelectionImage(const QPixmap& rectSelectedImg, con
       return false;
     }
   }
-  const bool bSavedResult{rectSelectedImg.save(actualSavedToPath)};
+
+  const bool bSavedResult{rectSelectedImg.save(actualSavedToPath, dotImageFormat.toUtf8())};
   LOG_OE_NP(bSavedResult, "Save image", actualSavedToPath);
   return bSavedResult;
 }
