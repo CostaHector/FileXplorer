@@ -17,15 +17,9 @@ signals:
   void closeRequested();
 
 protected:
-  // 吃掉鼠标事件，避免点击框内/框外空白时触发新的框选
-  void mousePressEvent(QMouseEvent*)   override {}
-  void mouseMoveEvent(QMouseEvent*)    override {}
-  void mouseReleaseEvent(QMouseEvent*) override {}
-
   void contextMenuEvent(QContextMenuEvent* e) override;
-private:
-  void paintEvent(QPaintEvent *event) override;
 
+private:
   QMenu* m_menu{nullptr};
 };
 

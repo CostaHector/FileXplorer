@@ -8,6 +8,7 @@ SelectionFrame::SelectionFrame(QWidget *parent) : QLabel{parent} {
   setAttribute(Qt::WA_StyledBackground, true);
 
   setProperty("needFloatingAndCodeFontFamilyFlag", true);
+  setProperty("selectionFrameFlag", true);
   setTextInteractionFlags(Qt::TextSelectableByMouse);
 
   m_menu = new QMenu{"SelectionFrameMenu", this};
@@ -40,13 +41,15 @@ SelectionFrame::SelectionFrame(QWidget *parent) : QLabel{parent} {
     connect(pSaveImageRectSelection,  &QAction::triggered, this, &SelectionFrame::saveRequested);
   }
 
-  QAction* pCancelImageRectSelection = m_menu->addAction(QIcon{":/FramelessWindow/TITLEBAR_CLOSE_BUTTON"}, "Cancel Selection");
-  pCancelImageRectSelection->setShortcut(QKeySequence(Qt::Key_Escape));
-  pCancelImageRectSelection->setToolTip(QString{"<b>%1 (%2)</b><br/>Clear the current selection."}
-                                            .arg(pCancelImageRectSelection->text(), pCancelImageRectSelection->shortcut().toString()));
-  pCancelImageRectSelection->setShortcutVisibleInContextMenu(true);
-  addAction(pCancelImageRectSelection);
-  connect(pCancelImageRectSelection, &QAction::triggered, this, &SelectionFrame::closeRequested);
+  if (QAction* pCancelImageRectSelection = m_menu->addAction(QIcon{":/FramelessWindow/TITLEBAR_CLOSE_BUTTON"}, "Cancel Selection")) {
+    pCancelImageRectSelection->setShortcut(QKeySequence(Qt::Key_Escape));
+    pCancelImageRectSelection->setToolTip(QString{"<b>%1 (%2)</b><br/>Clear the current selection."}
+                                              .arg(pCancelImageRectSelection->text(), pCancelImageRectSelection->shortcut().toString()));
+    pCancelImageRectSelection->setShortcutVisibleInContextMenu(true);
+    connect(pCancelImageRectSelection, &QAction::triggered, this, &SelectionFrame::closeRequested);
+
+    this->addAction(pCancelImageRectSelection);
+  }
 }
 
 void SelectionFrame::contextMenuEvent(QContextMenuEvent* e) {
@@ -55,10 +58,4 @@ void SelectionFrame::contextMenuEvent(QContextMenuEvent* e) {
   m_menu->popup(pnt);
 #endif
   e->accept();
-}
-
-void SelectionFrame::paintEvent(QPaintEvent *event) {
-  QPainter painter(this);
-  painter.fillRect(rect(), QColor(255, 0, 0, 40));
-  QLabel::paintEvent(event);
 }
