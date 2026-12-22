@@ -10,6 +10,7 @@
 #include "FileTool.h"
 #include "FileToolMock.h"
 #include "FileBatchOps.h"
+#include "UndoRedo.h"
 
 #include <mockcpp/mokc.h>
 #include <mockcpp/GlobalMockObject.h>
@@ -99,6 +100,9 @@ class ItemViewTest : public PlainTestSuite {
     QCOMPARE(mTDir.exists("3ImagesFolder/CR7 1.png"), false);
     QCOMPARE(mImgModel.index(1, 0).isValid(), true);
     QCOMPARE(mImgTv.onCellDoubleClicked(mImgModel.index(1, 0)), false);
+
+    QCOMPARE(UndoRedo::GetInst().on_Undo(), true);
+    QCOMPARE(mTDir.exists("3ImagesFolder/CR7 1.png"), true);
   }
 
   void onRenameSelectedItems_ok() {

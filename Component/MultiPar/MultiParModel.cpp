@@ -179,8 +179,16 @@ QModelIndexList MultiParModel::ProcessOldNewPar2Names(const QModelIndexList& src
     if (!QFile::exists(PathTool::Path2Join(folderPath, newPar2Name))) {
       return {};
     }
-    return {FileOperatorType::ACMD::GetInstMOVETOTRASH(folderPath, oldPar2Name), //
-            FileOperatorType::ACMD::GetInstRENAME(folderPath, newPar2Name, oldPar2Name)};
+    return {
+#ifdef RUNNING_UNIT_TESTS
+      // 测试环境下, 直接删除
+        FileOperatorType::ACMD::GetInstRMFILE(folderPath, oldPar2Name), //
+#else
+      // 生产环境下, 回收
+        FileOperatorType::ACMD::GetInstMOVETOTRASH(folderPath, oldPar2Name), //
+#endif
+        FileOperatorType::ACMD::GetInstRENAME(folderPath, newPar2Name, oldPar2Name),
+    };
   };
 
   FileOperatorType::BATCH_COMMAND_LIST_TYPE recycleThenRenameCmds;
