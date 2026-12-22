@@ -15,10 +15,11 @@ class QSqlRecord;
   PSON_KEY_ITEM(Ori, 4, QString{CastDbModelField::DEFAULT_ORI}, toString, QString{R"(`%1` TEXT NOT NULL DEFAULT "%2",)"}) \
   PSON_KEY_ITEM(Height, 5, (int) -1, toInt, QString{R"(`%1` INT DEFAULT %2,)"}) \
   PSON_KEY_ITEM(Size, 6, (int) -1, toInt, QString{R"(`%1` INT DEFAULT %2,)"}) \
-  PSON_KEY_ITEM(Birth, 7, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
-  PSON_KEY_ITEM(Vids, 8, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
-  PSON_KEY_ITEM(Imgs, 9, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
-  PSON_KEY_ITEM(Detail, 10, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"})
+  PSON_KEY_ITEM(Nation, 7, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
+  PSON_KEY_ITEM(Birth, 8, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
+  PSON_KEY_ITEM(Vids, 9, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
+  PSON_KEY_ITEM(Imgs, 10, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"}) \
+  PSON_KEY_ITEM(Detail, 11, QString{}, toString, QString{R"(`%1` TEXT DEFAULT "%2",)"})
 
 namespace CastDbModelField {
 constexpr const char* DEFAULT_ORI{"Football"};

@@ -41,10 +41,10 @@ class AdvanceRenamer : public QDialog {
   QString windowTitleFormat = "%1 | %2";
 
  protected:
-  virtual void initExclusiveSetting() {}
   virtual void InitExtraCommonVariable() {}
   virtual void InitExtraMemberWidget() {}
   virtual QToolBar* InitControlTB() = 0;
+  virtual void initExclusiveSetting() {}
   virtual void extraSubscribe() {}
   virtual QStringList RenameCore(const QStringList& replaceeList) const = 0;
   virtual const QStringList& RenameCoreSuffix(const QStringList& replaceeList) const { return replaceeList; }

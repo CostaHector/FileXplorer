@@ -23,6 +23,7 @@ CastDBCardEditor::CastDBCardEditor(QWidget *parent) : QWidget(parent) {
   mSizeEdit->setRange(-1, 50);
   mSizeEdit->setSingleStep(1);
   mSizeEdit->setSuffix(" cm");
+  mNationEdit       = new QLineEdit(this);
   mDetailEdit       = new QPlainTextEdit(this);
   mDetailEdit->setTabChangesFocus(true);
 
@@ -34,15 +35,16 @@ CastDBCardEditor::CastDBCardEditor(QWidget *parent) : QWidget(parent) {
 
   auto* form = new QFormLayout{this};
   form->setContentsMargins(8, 8, 8, 0);
-  form->addRow(tr("Name"),     mActorNameEdit);
-  form->addRow(tr("Rate"),  mRateEdit);
-  form->addRow(tr("Alias"),  mAliasEdit);
-  form->addRow(tr("Tags"),  mTagsEdit);
+  form->addRow(tr("Name"),    mActorNameEdit);
+  form->addRow(tr("Rate"),    mRateEdit);
+  form->addRow(tr("Alias"),   mAliasEdit);
+  form->addRow(tr("Tags"),    mTagsEdit);
   form->addRow(tr("Ori"),     mOriBelongToEdit);
-  form->addRow(tr("Height"), mHeightEdit);
-  form->addRow(tr("Size"), mSizeEdit);
-  form->addRow(tr("Detail"),   mDetailEdit);
-  form->addRow(mRevertButton,  mStageButton);
+  form->addRow(tr("Height"),  mHeightEdit);
+  form->addRow(tr("Size"),    mSizeEdit);
+  form->addRow(tr("Nation"),  mNationEdit);
+  form->addRow(tr("Detail"),  mDetailEdit);
+  form->addRow(mRevertButton, mStageButton);
 
   setAttribute(Qt::WA_StyledBackground, true);
 

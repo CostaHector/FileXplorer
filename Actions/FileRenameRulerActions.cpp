@@ -6,6 +6,11 @@
 #include "SystemPath.h"
 #include "FileTool.h"
 
+FileRenameRulerActions& FileRenameRulerActions::GetInst() {
+  static FileRenameRulerActions inst;
+  return inst;
+}
+
 FileRenameRulerActions::FileRenameRulerActions(QObject* parent) : QObject{parent} {
   _NAME_RULER = new (std::nothrow) QAction(QIcon(":img/NAME_RULER"), tr("Name Ruler"));
   _NAME_RULER->setToolTip(
@@ -17,19 +22,19 @@ FileRenameRulerActions::FileRenameRulerActions(QObject* parent) : QObject{parent
 
   _EDIT_STUDIOS = new (std::nothrow) QAction(QIcon(":img/STUDIOS_LIST_FILE"), tr("Edit studios list file"), this);
   NAME_RULES_ACTIONS_LIST += _EDIT_STUDIOS;
-  _RELOAD_STUDIOS = new (std::nothrow) QAction(QIcon(":img/RELOAD_FROM_DISK"), tr("Reload studios"), this);
+  _RELOAD_STUDIOS = new (std::nothrow) QAction(QIcon(":/JsonEditor/RELOAD_FROM_DISK"), tr("Reload studios"), this);
   NAME_RULES_ACTIONS_LIST += _RELOAD_STUDIOS;
   NAME_RULES_ACTIONS_LIST += nullptr;
 
   _EDIT_ACTORS = new (std::nothrow) QAction(QIcon(":img/CAST_LIST_FILE"), tr("Edit actors list file"), this);
   NAME_RULES_ACTIONS_LIST += _EDIT_ACTORS;
-  _RELOAD_ACTORS = new (std::nothrow) QAction(QIcon(":img/RELOAD_FROM_DISK"), tr("Reload actors"), this);
+  _RELOAD_ACTORS = new (std::nothrow) QAction(QIcon(":/JsonEditor/RELOAD_FROM_DISK"), tr("Reload actors"), this);
   NAME_RULES_ACTIONS_LIST += _RELOAD_ACTORS;
   NAME_RULES_ACTIONS_LIST += nullptr;
 
   _EDIT_ACTORS_ALIAS = new (std::nothrow) QAction(QIcon(":img/CAST_AKA_LIST_FILE"), tr("Edit actors alias list file"), this);
   NAME_RULES_ACTIONS_LIST += _EDIT_ACTORS_ALIAS;
-  _RELOAD_ACTORS_ALIAS = new (std::nothrow) QAction(QIcon(":img/RELOAD_FROM_DISK"), tr("Reload actor alias"), this);
+  _RELOAD_ACTORS_ALIAS = new (std::nothrow) QAction(QIcon(":/JsonEditor/RELOAD_FROM_DISK"), tr("Reload actor alias"), this);
   NAME_RULES_ACTIONS_LIST += _RELOAD_ACTORS_ALIAS;
   NAME_RULES_ACTIONS_LIST += nullptr;
 
@@ -73,8 +78,8 @@ int FileRenameRulerActions::onReloadActorsListFile() {
   return cntDelta;
 }
 int FileRenameRulerActions::onReloadActorsAliasListFile() {
-  static auto& dbTM = CastAkasManager::getInst();
-  int cntDelta = dbTM.ForceReloadImpl();
+  static auto& castAliasMgr = CastAkasManager::getInst();
+  int cntDelta = castAliasMgr.ForceReloadImpl();
   LOG_OK_P("Reload actors alias", "delta %d item(s)", cntDelta);
   return cntDelta;
 }
@@ -102,9 +107,4 @@ void FileRenameRulerActions::subscribe() {
   connect(_RELOAD_ACTORS_ALIAS, &QAction::triggered, this, &FileRenameRulerActions::onReloadActorsAliasListFile);
 
   connect(_RENAME_RULE_STAT, &QAction::triggered, this, &onShowRenameRuleStatistics);
-}
-
-FileRenameRulerActions& g_NameRulerActions() {
-  static FileRenameRulerActions ins;
-  return ins;
 }

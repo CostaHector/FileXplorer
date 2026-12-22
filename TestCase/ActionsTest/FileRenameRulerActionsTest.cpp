@@ -62,7 +62,7 @@ class FileRenameRulerActionsTest : public PlainTestSuite {
   }
 
   void name_ruler_edit_dependent_file_open_ok() {
-    FileRenameRulerActions& ruleInst = g_NameRulerActions();
+    FileRenameRulerActions& ruleInst = FileRenameRulerActions::GetInst();
     QVERIFY(ruleInst.NAME_RULES_ACTIONS_LIST.size() > 0);
 
     // 0. inexist file

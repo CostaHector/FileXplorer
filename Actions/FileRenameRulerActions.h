@@ -2,13 +2,13 @@
 #define FILERENAMERULERACTIONS_H
 
 #include <QAction>
-#include <QActionGroup>
 #include <QObject>
 
 class FileRenameRulerActions : public QObject {
   Q_OBJECT
  public:
-  explicit FileRenameRulerActions(QObject* parent = nullptr);
+  static FileRenameRulerActions& GetInst();
+
   void subscribe();
 
   QAction* _NAME_RULER{nullptr};
@@ -25,20 +25,22 @@ class FileRenameRulerActions : public QObject {
   QAction* _RENAME_RULE_STAT{nullptr};
 
   QList<QAction*> NAME_RULES_ACTIONS_LIST;
+
  private:
+  explicit FileRenameRulerActions(QObject* parent = nullptr);
+
   static bool onEditLocalFile(const QString& rel2File);
 
   static bool onEditStudiosListFile();
-  static bool onEditActorsListFile();
-  static bool onEditActorsAliasListFile();
-
   static int onReloadStudiosListFile();
+
+  static bool onEditActorsListFile();
   static int onReloadActorsListFile();
+
+  static bool onEditActorsAliasListFile();
   static int onReloadActorsAliasListFile();
 
   static void onShowRenameRuleStatistics();
 };
-
-FileRenameRulerActions& g_NameRulerActions();
 
 #endif  // FILERENAMERULERACTIONS_H

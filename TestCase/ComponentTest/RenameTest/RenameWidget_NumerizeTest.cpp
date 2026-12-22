@@ -161,4 +161,4 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
 };
 
 #include "RenameWidget_NumerizeTest.moc"
-REGISTER_TEST(RenameWidget_NumerizeTest, true)
+REGISTER_TEST(RenameWidget_NumerizeTest, false)

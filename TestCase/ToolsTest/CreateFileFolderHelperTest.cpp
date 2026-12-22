@@ -93,4 +93,4 @@ private slots:
 };
 
 #include "CreateFileFolderHelperTest.moc"
-REGISTER_TEST(CreateFileFolderHelperTest, true)
+REGISTER_TEST(CreateFileFolderHelperTest, false)

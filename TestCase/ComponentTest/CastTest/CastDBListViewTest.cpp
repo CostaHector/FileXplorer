@@ -146,6 +146,7 @@ private slots:
       QVERIFY(cardEditor0->mOriBelongToEdit != nullptr);
       QVERIFY(cardEditor0->mHeightEdit != nullptr);
       QVERIFY(cardEditor0->mSizeEdit != nullptr);
+      QVERIFY(cardEditor0->mNationEdit != nullptr);
       QVERIFY(cardEditor0->mDetailEdit != nullptr);
 
       QCOMPARE(cardEditor0->mActorNameEdit->text(), "Cristiano");

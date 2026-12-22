@@ -156,4 +156,4 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
 };
 
 #include "RenameWidget_ReplaceTest.moc"
-REGISTER_TEST(RenameWidget_ReplaceTest, true)
+REGISTER_TEST(RenameWidget_ReplaceTest, false)

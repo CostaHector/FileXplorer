@@ -28,8 +28,8 @@ const QString CastBaseDb::CREATE_PERF_TABLE_TEMPLATE  //
 const QString INSERT_FULL_FIELDS_TEMPLATE  //
     {"REPLACE INTO `%1` "                  //
      + QString(R"(
-(`%1`, `%2`, `%3`, `%4`, `%5`, `%6`, `%7`, `%8`, `%9`, `%10`, `%11`)
-VALUES(:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11);)")
+(`%1`, `%2`, `%3`, `%4`, `%5`, `%6`, `%7`, `%8`, `%9`, `%10`, `%11`, `%12`)
+VALUES(:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12);)")
            .arg(ENUM_2_STR(Name))
            .arg(ENUM_2_STR(Rate))
            .arg(ENUM_2_STR(ALIAS))
@@ -37,6 +37,7 @@ VALUES(:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11);)")
            .arg(ENUM_2_STR(Ori))
            .arg(ENUM_2_STR(Height))
            .arg(ENUM_2_STR(Size))
+           .arg(ENUM_2_STR(Nation))
            .arg(ENUM_2_STR(Birth))
            .arg(ENUM_2_STR(Vids))
            .arg(ENUM_2_STR(Imgs))
@@ -51,6 +52,7 @@ enum INSERT_FULL_FIELDS_TEMPLATE_FIELD {
   INSERT_FULL_FIELDS_TEMPLATE_FIELD_Ori,
   INSERT_FULL_FIELDS_TEMPLATE_FIELD_Height,
   INSERT_FULL_FIELDS_TEMPLATE_FIELD_Size,
+  INSERT_FULL_FIELDS_TEMPLATE_FIELD_Nation,
   INSERT_FULL_FIELDS_TEMPLATE_FIELD_Birth,
   INSERT_FULL_FIELDS_TEMPLATE_FIELD_Vids,
   INSERT_FULL_FIELDS_TEMPLATE_FIELD_Imgs,

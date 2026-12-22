@@ -6,6 +6,7 @@
 #include "FileOpActs.h"
 #include "JsonUpdater.h"
 #include "RenameActions.h"
+#include "RenameWidget_SecondaryName2PrimaryName.h"
 #include "RightClickMenuActions.h"
 #include "SystemAppHelper.h"
 #include "TypeFiltersNS.h"
@@ -602,7 +603,7 @@ void FileXplorerEvent::subscribe() {
   }
 
   {
-    auto& rulerInst = g_NameRulerActions();
+    auto& rulerInst = FileRenameRulerActions::GetInst();
     connect(rulerInst._NAME_RULER, &QAction::triggered, this, &FileXplorerEvent::on_NameStandardize);
   }
 
@@ -644,6 +645,10 @@ void FileXplorerEvent::subscribe() {
     connect(renameInst._STR_REPLACER, &QAction::triggered, this, [this]() -> void {
       RenameWidget_Replace pReplacer;
       on_Rename(pReplacer);
+    });
+    connect(renameInst._SECONDARY_NAME_2_PRIMARY_NAME, &QAction::triggered, this, [this]() -> void {
+      RenameWidget_SecondaryName2PrimaryName pReplaceSecondaryName2PrimaryName;
+      on_Rename(pReplaceSecondaryName2PrimaryName);
     });
     connect(renameInst._CONTINUOUS_NUMBERING, &QAction::triggered, this, [this]() -> void {
       RenameWidget_ConsecutiveFileNo pNoConsecutive;

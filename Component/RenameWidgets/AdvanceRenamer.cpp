@@ -149,6 +149,7 @@ QDialogButtonBox* AdvanceRenamer::GetDlgButtonBox() {
     pHelpBtn->setText(tr("See commands..."));
     pHelpBtn->setCheckable(true);
     pHelpBtn->setChecked(false);
+    connect(pHelpBtn, &QPushButton::toggled, buttonBox, &QDialogButtonBox::helpRequested);
   }
 
   if (QPushButton* pDiffBtn = buttonBox->addButton(tr("View Diff"), QDialogButtonBox::ButtonRole::ActionRole)) {

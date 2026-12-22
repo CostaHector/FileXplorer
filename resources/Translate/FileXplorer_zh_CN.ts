@@ -276,7 +276,7 @@
 <context>
     <name>CastDBCardEditor</name>
     <message>
-        <location filename="../../Component/Cast/CastDBCardEditor.cpp" line="+29"/>
+        <location filename="../../Component/Cast/CastDBCardEditor.cpp" line="+30"/>
         <source>Revert</source>
         <translation>重置</translation>
     </message>
@@ -319,6 +319,11 @@
         <location line="+1"/>
         <source>Size</source>
         <translation>大小</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Nation</source>
+        <translation>国籍</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1040,7 +1045,7 @@
 <context>
     <name>FileRenameRulerActions</name>
     <message>
-        <location filename="../../Actions/FileRenameRulerActions.cpp" line="+10"/>
+        <location filename="../../Actions/FileRenameRulerActions.cpp" line="+15"/>
         <source>Name Ruler</source>
         <translation>名称标准化</translation>
     </message>
@@ -2183,6 +2188,11 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
     </message>
     <message>
         <location line="+1"/>
+        <source>Secondary 2 Primary</source>
+        <translation>别名转主用名</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Name Continous</source>
         <translation>名称连续化</translation>
     </message>
@@ -2357,6 +2367,19 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <location line="+125"/>
         <source>Regex</source>
         <translation>正则</translation>
+    </message>
+</context>
+<context>
+    <name>RenameWidget_SecondaryName2PrimaryName</name>
+    <message>
+        <location filename="../../Component/RenameWidgets/RenameWidget_SecondaryName2PrimaryName.cpp" line="+22"/>
+        <source>Reload now</source>
+        <translation>立刻重新加载</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Max words:</source>
+        <translation>人名中最大单词数量:</translation>
     </message>
 </context>
 <context>

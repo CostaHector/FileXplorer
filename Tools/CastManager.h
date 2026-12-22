@@ -22,7 +22,6 @@ class CastManager final : public SingletonManager<CastManager, CAST_MGR_DATA_T> 
   CAST_MGR_DATA_T SingleWordActorIncrement(const CAST_MGR_DATA_T& singleWordActors);
   int WriteIntoLocalDictionaryFiles(const CAST_MGR_DATA_T& increments, bool bWriteIntoSingleWordFilePath=false) const;
 
-  static QString RmvBelongLetter(const QString& word);
   static QStringList SplitSentence(QString sentence);
   QStringList FilterPerformersOut(const QStringList& words, const bool bIsActorFromSingleWordStudio) const;
   QStringList operator()(const QString& sentence, const bool bIsActorFromSingleWordStudio=false) const;

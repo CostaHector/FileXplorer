@@ -267,4 +267,4 @@ private slots:
 };
 
 #include "FileBatchOpsTest.moc"
-REGISTER_TEST(FileBatchOpsTest, true)
+REGISTER_TEST(FileBatchOpsTest, false)

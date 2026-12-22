@@ -1,5 +1,8 @@
 #include "NameTool.h"
 #include "Logger.h"
+
+#include <QRegularExpressionMatch>
+#include <QRegularExpressionMatchIterator>
 #include <QPlainTextEdit>
 #include <QTextEdit>
 #include <QLineEdit>
@@ -112,6 +115,26 @@ QString NameTool::ComposeNameWithinLimit(const QString& coreName, const QStringL
 // I'm
 // He'd
 // Sailor's
+
+bool NameTool::IsSingleQuoteShortForm(const QString& word, int& apostrophePos) {
+  apostrophePos = word.lastIndexOf('\'');
+  if (apostrophePos == -1) {
+    return false;
+  }
+  // 判断撇号后的后缀是否为常见缩写（不区分大小写）
+  const QString suffix = word.mid(apostrophePos + 1).toLower();
+  const bool isShortForm {
+      suffix == "s"  ||
+      suffix == "t"  ||
+      suffix == "re" ||
+      suffix == "d"  ||
+      suffix == "m"  ||
+      suffix == "ll" ||
+      suffix == "ve"
+  };
+  return isShortForm;
+}
+
 QString NameTool::CapitaliseFirstLetterKeepOther(const QString& sentence) {
   QStringList lines = sentence.split('\n');
   QStringList processedLines;
@@ -124,26 +147,12 @@ QString NameTool::CapitaliseFirstLetterKeepOther(const QString& sentence) {
       if (word.isEmpty()) {
         continue;
       }
-
       // 首字母大写，其他字符保持原样
       word[0] = word[0].toUpper();
-
-      const int apostrophePos = word.indexOf('\'');
-      if (apostrophePos != -1 && apostrophePos + 1 < word.length()) {
-        // 判断撇号后的后缀是否为常见缩写（不区分大小写）
-        const QString suffix = word.mid(apostrophePos + 1).toLower();
-        const bool isShortForm {
-            suffix == "s"  ||
-            suffix == "t"  ||
-            suffix == "re" ||
-            suffix == "d"  ||
-            suffix == "m"  ||
-            suffix == "ll" ||
-            suffix == "ve"
-        };
-
+      int apostrophePos{-1};
+      if (!IsSingleQuoteShortForm(word, apostrophePos)) {
         // 非缩写时，撇号后的首字母大写（D'ALEMBERT -> D'Alembert）
-        if (!isShortForm) {
+        if (apostrophePos + 1 < word.length()) {
           word[apostrophePos + 1] = word[apostrophePos + 1].toUpper();
         }
       }

@@ -144,4 +144,4 @@ class ArchiverTest : public PlainTestSuite {
 };
 
 #include "ArchiverTest.moc"
-REGISTER_TEST(ArchiverTest, true)
+REGISTER_TEST(ArchiverTest, false)

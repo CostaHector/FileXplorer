@@ -1,5 +1,5 @@
 ﻿#include "CastAkasManager.h"
-#include "SystemPath.h"
+
 #include "Logger.h"
 #include <QTextStream>
 #include <QRegularExpression>
@@ -7,12 +7,15 @@
 
 template class SingletonManager<CastAkasManager, CAST_AKA_MGR_DATA_T>;
 
-
-CastAkasManager::CastAkasManager() {
+// 生产环境下直接读特定路径下的文件初始化， 测试环境下需要自行调用InitializeImpl并传入构造好的文件路径
 #ifndef RUNNING_UNIT_TESTS
+#include "SystemPath.h"
+CastAkasManager::CastAkasManager() {
   InitializeImpl(SystemPath::GetActorsAliasListFilePath(), "");
-#endif
 }
+#else
+CastAkasManager::CastAkasManager() = default;
+#endif
 
 void CastAkasManager::InitializeImpl(const QString& path, const QString& blackPath) {
   mLocalFilePath = path;
@@ -26,15 +29,18 @@ QHash<QString, QString> CastAkasManager::ReadOutCastAkas() const {
     return {};
   }
 
+  // secondaryName(lowercase) to primaryName
   QHash<QString, QString> akaDict;
   QTextStream stream(&file);
   stream.setCodec("UTF-8");
-  static const QRegularExpression PERF_SPLIT("\\s*,\\s*");
   while (!stream.atEnd()) {
-    QString line = stream.readLine();
-    line.replace(PERF_SPLIT, "|");
-    for (const QString& perf : line.split('|')) {
-      akaDict.insert(perf, line);
+    const QStringList names = stream.readLine().split(',');
+    if (names.isEmpty()) {
+      continue;
+    }
+    const QString primaryName = names.front().trimmed();
+    for (const QString& secondaryName : names) {
+      akaDict.insert(secondaryName.trimmed().toLower(), primaryName);
     }
   }
   file.close();

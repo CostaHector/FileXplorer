@@ -53,17 +53,17 @@ escape folder
   const QList<FsNodeEntry> mNodeEntries//
       {
        {"Music/Ricky Martin/Ricky Martin.jpg", false, ""},
-       {"Music/Ricky Martin/Ricky Martin.pson", false, CastValues2PsonStr("Ricky Martin", 10, "", "", "Music", -1, -1, "", "", "Ricky Martin.jpg", "")},
+       {"Music/Ricky Martin/Ricky Martin.pson", false, CastValues2PsonStr("Ricky Martin", 10, "", "", "Music", -1, -1, "nation", "", "", "Ricky Martin.jpg", "")},
 
        {"Movie/Chris Evans/Chris Evans.jpg", false, ""},
        {"Movie/Chris Evans/Chris Evans 2.jpg", false, ""},
-       {"Movie/Chris Evans/Chris Evans.pson", false, CastValues2PsonStr("Chris Evans", 9, "", "", "Movie", -1, -1, "", "", "Chris Evans 2.jpg\nChris Evans.jpg", "")},
+       {"Movie/Chris Evans/Chris Evans.pson", false, CastValues2PsonStr("Chris Evans", 9, "", "", "Movie", -1, -1, "nation", "", "", "Chris Evans 2.jpg\nChris Evans.jpg", "")},
 
        {"Movie/Hugh Jackman/Hugh Jackman.jpg", false, ""},
-       {"Movie/Hugh Jackman/Hugh Jackman.pson", false, CastValues2PsonStr("Hugh Jackman", 8, "", "", "Movie", -1, -1, "", "", "Hugh Jackman.jpg", "")},
+       {"Movie/Hugh Jackman/Hugh Jackman.pson", false, CastValues2PsonStr("Hugh Jackman", 8, "", "", "Movie", -1, -1, "nation", "", "", "Hugh Jackman.jpg", "")},
 
        {"Movie/Kaka/Kaka.jpg", false, ""},
-       {"Movie/Kaka/Kaka.pson", false, CastValues2PsonStr("Kaka", 10, "", "", "Movie", -1, -1, "", "", "Kaka.jpg", "")},
+       {"Movie/Kaka/Kaka.pson", false, CastValues2PsonStr("Kaka", 10, "", "", "Movie", -1, -1, "nation", "", "", "Kaka.jpg", "")},
 
        {"escape folder/not allowed img.jpg", false, ""},
        };

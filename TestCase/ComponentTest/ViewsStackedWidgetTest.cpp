@@ -805,7 +805,8 @@ private slots:
       QCOMPARE(mp4Ind.data(Qt::DisplayRole).toString(), "Kaka.mp4");
       QCOMPARE(psonInd.data(Qt::DisplayRole).toString(), "Kaka.pson");
       const QModelIndexList selectedRowsIndexes{jpgInd, jsonInd, mp4Ind, psonInd};
-      const std::pair<QString, QStringList> expectPreAndNameSearch{kakaPath, fileNames};
+      const QStringList fileNamesRelatedToRootPath {"/Kaka.jpg", "/Kaka.json", "/Kaka.mp4", "/Kaka.pson"};
+      const std::pair<QString, QStringList> expectPreAndNameSearch{kakaPath, fileNamesRelatedToRootPath};
 
       QVERIFY(!m_fsPanel.hasSelection());
 
@@ -819,7 +820,7 @@ private slots:
 
       QVERIFY(compareModelIndexList(m_fsPanel.getSelectedRows(), selectedRowsIndexes));
       QCOMPARE(m_fsPanel.getFullRecords().size(), 4);
-      QCOMPARE(m_fsPanel.getFileNamesRelativeToRootPath(), fileNames);
+      QCOMPARE(m_fsPanel.getFileNamesRelativeToRootPath(), fileNamesRelatedToRootPath);
       QCOMPARE(m_fsPanel.getFileFullPathAtIndex(jpgInd), mTDir.itemPath("FootballOri/Kaka/Kaka.jpg"));
       QCOMPARE(m_fsPanel.getFileFullPathAtIndex(jsonInd), mTDir.itemPath("FootballOri/Kaka/Kaka.json"));
       QCOMPARE(m_fsPanel.getFileFullPathAtIndex(psonInd), mTDir.itemPath("FootballOri/Kaka/Kaka.pson"));
@@ -1209,4 +1210,4 @@ private slots:
 };
 
 #include "ViewsStackedWidgetTest.moc"
-REGISTER_TEST(ViewsStackedWidgetTest, true)
+REGISTER_TEST(ViewsStackedWidgetTest, false)
