@@ -19,9 +19,8 @@ QToolBar* RenameWidget_PrependParentFolderName::InitControlTB() {
   CHECK_NULLPTR_RETURN_NULLPTR(prependTb);
   auto* pSpacer = SpacerWidget::GetSpacerWidget(prependTb, Qt::Orientation::Horizontal);
   prependTb->addWidget(pSpacer);
-  prependTb->addWidget(m_nameExtIndependent);
+  prependTb->addWidget(m_nameSeparateExtCB);
   prependTb->addWidget(m_recursiveCB);
-  prependTb->addWidget(regexValidLabel);
   return prependTb;
 }
 

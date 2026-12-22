@@ -1,6 +1,6 @@
 #include "ArchiveFiles.h"
 #include "FileOperatorPub.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "UndoRedo.h"
 #include "PathTool.h"
 #include "Logger.h"
@@ -12,7 +12,7 @@
 constexpr int ArchiveFilesReader::INFO_ITEMS_CNT;
 
 bool ArchiveFilesReader::isQZFile(const QString& path) {
-  return TYPE_FILTER::BUILTIN_COMPRESSED_TYPE_SET.contains(PathTool::GetAsteriskDotFileExtension(path));
+  return TypeFiltersNS::isPathCompressed(path);
 }
 
 bool ArchiveFilesReader::isQZFile(const QFileInfo& fi) {
@@ -188,8 +188,7 @@ bool ArchiveFilesWriter::IsNeedCompress(const QFile& fi) {
   if (fi.size() > 10 * 1024 * 1024) {
     return false;
   }
-  const QString dotExt = PathTool::GetDotFileExtension(fi.fileName());
-  return !TYPE_FILTER::isDotExtVideo(dotExt);
+  return !TypeFiltersNS::isPathVideo(fi.fileName());
 }
 
 int ArchiveFilesWriter::AddOneFolder(const QString& workPath, const QString& rel2FolderName) {
@@ -268,7 +267,7 @@ int ArchiveImagesRecusive::CompressImgRecur(const QString& rootPath) {
 
 bool ArchiveImagesRecusive::CompressSubfolder(const QString& path, const QString& qzBaseName) {
   QDir qzPrepathDir{path, "", QDir::SortFlag::Name, QDir::Filter::Files};
-  qzPrepathDir.setNameFilters(TYPE_FILTER::IMAGE_TYPE_SET);
+  qzPrepathDir.setNameFilters(TypeFiltersNS::IMAGE_TYPE_SET);
   const QStringList& imgNames = qzPrepathDir.entryList();
   if (imgNames.isEmpty()) {
     return false; // no need compress

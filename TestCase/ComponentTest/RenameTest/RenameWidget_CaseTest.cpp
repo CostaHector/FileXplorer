@@ -33,7 +33,7 @@ class RenameWidget_CaseTest : public PlainTestSuite {
     pCase.setModal(true);
     pCase.m_upperCase->setChecked(true);
     pCase.m_lowerCaseFileExtension->setChecked(true);
-    pCase.m_nameExtIndependent->setChecked(true);
+    pCase.m_nameSeparateExtCB->setChecked(true);
     pCase.m_recursiveCB->setChecked(true);
 
     pCase.InitTextEditContent(casePath, selectFileNames);

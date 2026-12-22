@@ -66,7 +66,7 @@ constexpr KV ARRANGE_SECTION_INDEX{"RenamerKey/ARRANGE_SECTION_INDEX", Var{"1,2"
 constexpr KV REPLACE_CASE_SENSITIVE{"RenamerKey/REPLACE_CASE_SENSITIVE", Var{true}, GeneralDataType::Type::PLAIN_BOOL, GeneralBoolChecker};
 constexpr KV REGEX_ENABLED{"RenamerKey/REGEX_ENABLED", Var{false}, GeneralDataType::Type::PLAIN_BOOL, GeneralBoolChecker};
 
-constexpr KV NUMERIAZER_UNIQUE_EXT_COUNTER{"RenamerKey/NUMERIAZER_UNIQUE_EXT_COUNTER", Var{true}, GeneralDataType::Type::PLAIN_BOOL, GeneralBoolChecker};
+constexpr KV NUMERIAZER_PER_EXT_COUNTER{"RenamerKey/NUMERIAZER_PER_EXT_COUNTER", Var{true}, GeneralDataType::Type::PLAIN_BOOL, GeneralBoolChecker};
 constexpr KV NUMERIAZER_NO_FORMAT{"RenamerKey/NUMERIAZER_NO_FORMAT", //
                                   Var{" %1\n"                        //
                                       " - %1\n"                      //
@@ -76,7 +76,9 @@ constexpr KV NUMERIAZER_NO_FORMAT{"RenamerKey/NUMERIAZER_NO_FORMAT", //
                                   GeneralBoolChecker};
 constexpr KV NUMERIAZER_NO_FORMAT_DEFAULT_INDEX{"RenamerKey/NUMERIAZER_NO_FORMAT_DEFAULT_INDEX", Var{0}, GeneralDataType::Type::PLAIN_INT, GeneralIntChecker};
 
-constexpr KV JSON_BASENAME_DEFAULT_MAX_LENGTH{"RenamerKey/JSON_BASENAME_DEFAULT_MAX_LENGTH", Var{240}, GeneralDataType::Type::RANGE_INT, GeneralIntRangeChecker<0, 255>};
+constexpr KV MAX_WORDS_COUNT_IN_A_NAME{"RenamerKey/MAX_WORDS_COUNT_IN_A_NAME", Var{3}, GeneralDataType::Type::RANGE_INT, GeneralIntRangeChecker<0, 10>};
+
+constexpr KV FULL_PATH_END_LENGTH{"RenamerKey/FULL_PATH_END_LENGTH", Var{240}, GeneralDataType::Type::RANGE_INT, GeneralIntRangeChecker<0, 255>};
 
 constexpr KV OPEN_SOURCE_ON_DOUBLE_CLICK_SW{"RenamerKey/OPEN_SOURCE_ON_DOUBLE_CLICK_SW", Var{false}, GeneralDataType::Type::PLAIN_BOOL, GeneralBoolChecker};
 

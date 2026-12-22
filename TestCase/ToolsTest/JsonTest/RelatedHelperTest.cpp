@@ -76,10 +76,12 @@ private slots:
     QCOMPARE(GetRelatedJsonAbsPaths(allFiles), expectJsons);
   }
 
-  void getBaseNameForImage_ok() {
-    QCOMPARE(getBaseNameForImage("Chris Evans 1"), "Chris Evans");
-    QCOMPARE(getBaseNameForImage("Chris Evans - 1"), "Chris Evans");
-    QCOMPARE(getBaseNameForImage("Chris Evans - 99"), "Chris Evans");
+  void ChopImageTrailingNumberTimeStampTN_ok() {
+    QStringList baseNames{"Chris Evans_tn", "Chris Evans 1", "Chris Evans - 1", "Chris Evans - 99"};
+    for (QString& s: baseNames) {
+      QVERIFY(ChopImageTrailingNumberTimeStampTN(s));
+      QCOMPARE(s, "Chris Evans");
+    }
   }
 };
 

@@ -252,6 +252,7 @@ void CastCardDelegate::setEditorData(QWidget *editor, const QModelIndex &index) 
   e->mOriBelongToEdit->setText(index.siblingAtColumn(CastDbModelField::FIELD_E::Ori).data(Qt::DisplayRole).toString());
   e->mHeightEdit->setValue(index.siblingAtColumn(    CastDbModelField::FIELD_E::Height).data(Qt::DisplayRole).toInt());
   e->mSizeEdit->setValue(index.siblingAtColumn(      CastDbModelField::FIELD_E::Size).data(Qt::DisplayRole).toInt());
+  e->mNationEdit->setText(index.siblingAtColumn(     CastDbModelField::FIELD_E::Nation).data(Qt::DisplayRole).toString());
   e->mDetailEdit->setPlainText(index.siblingAtColumn(CastDbModelField::FIELD_E::Detail).data(Qt::DisplayRole).toString());
 }
 
@@ -280,6 +281,7 @@ void CastCardDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, 
   const QString newOri     = e->mOriBelongToEdit->text();
   const int newHeightValue = e->mHeightEdit->value();
   const int newSizeValue   = e->mSizeEdit->value();
+  const QString newNation  = e->mNationEdit->text();
   const QString newDetail  = e->mDetailEdit->toPlainText();
 
   srcIndex = pIndex;
@@ -296,6 +298,8 @@ void CastCardDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, 
   targetModel->setData(srcIndex.siblingAtColumn(CastDbModelField::FIELD_E::Height), newHeightValue);
   srcIndex = pIndex;
   targetModel->setData(srcIndex.siblingAtColumn(CastDbModelField::FIELD_E::Size), newSizeValue);
+  srcIndex = pIndex;
+  targetModel->setData(srcIndex.siblingAtColumn(CastDbModelField::FIELD_E::Nation), newNation);
   srcIndex = pIndex;
   targetModel->setData(srcIndex.siblingAtColumn(CastDbModelField::FIELD_E::Detail), newDetail);
 }

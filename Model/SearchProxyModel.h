@@ -28,14 +28,7 @@ public:
   void setFileContentsCaseSensitive(Qt::CaseSensitivity sensitive);
   void setFileNameFiltersCaseSensitive(Qt::CaseSensitivity sensitive);
 
-  void setSourceModel(QAbstractItemModel* sourceModel) override {
-    _searchSourceModel = dynamic_cast<AdvanceSearchModel*>(sourceModel);
-    if (_searchSourceModel == nullptr) {
-      LOG_W("Error. setNameFilterDisables will not work.");
-      return;
-    }
-    QSortFilterProxyModel::setSourceModel(sourceModel);
-  }
+  void setSourceModel(QAbstractItemModel* sourceModel) override;
 
   void setContentFilter(const QString& contentText);
   void PrintRegexDebugMessage() const;

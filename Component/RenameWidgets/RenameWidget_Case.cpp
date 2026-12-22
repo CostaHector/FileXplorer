@@ -64,9 +64,7 @@ const QStringList& RenameWidget_Case::RenameCoreSuffix(const QStringList& replac
   if (!m_lowerCaseFileExtension->isChecked()) {
     return replaceeList;
   }
-  if (!m_lowerCasedExts.isEmpty()) {
-    return m_lowerCasedExts;
-  }
+  m_lowerCasedExts.clear();
   m_lowerCasedExts.reserve(mExts.size());
   for (const QString& dotExt: mExts) {
     m_lowerCasedExts.push_back(NameTool::Lower(dotExt));
@@ -140,7 +138,7 @@ QToolBar* RenameWidget_Case::InitControlTB() {
   caseControlTb->addSeparator();
   caseControlTb->addAction(m_lowerCaseFileExtension);
   caseControlTb->addSeparator();
-  caseControlTb->addWidget(m_nameExtIndependent);
+  caseControlTb->addWidget(m_nameSeparateExtCB);
   caseControlTb->addWidget(m_recursiveCB);
   caseControlTb->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextUnderIcon);
   return caseControlTb;

@@ -47,7 +47,7 @@ private:
   bool on_AutoRenameVideoSourceFrames(bool skipIfExist);
   bool on_AutoRenameVideoStoryboards(bool skipIfExist);
   bool on_ExtractImagesFromThumbnail(int beg, int end, bool skipIfExist = true);
-  bool on_GrabFramesFromVideos(int startPositionSecond, int intervalSecond, int framesCount, bool bSkipIfExist);
+  bool on_GrabFramesFromVideos(int startPositionMs, int intervalMs, int framesCount, bool bSkipIfExist);
 
   bool on_createFilePar2(int rateOfRedundancy);
   bool on_createFilePar2Automatic();

@@ -8,6 +8,7 @@ RenameActions::RenameActions(QObject* parent) : QObject{parent} {
   _STR_INSERTER = new (std::nothrow) QAction(QIcon(":img/NAME_STR_INSERTER_PATH"), tr("String Insert"), this);
   _STR_DELETER = new (std::nothrow) QAction(QIcon(":img/NAME_STR_DELETER_PATH"), tr("String Delete"), this);
   _STR_REPLACER = new (std::nothrow) QAction(QIcon(":img/NAME_STR_REPLACER_PATH"), tr("String Replace"), this);
+  _SECONDARY_NAME_2_PRIMARY_NAME = new (std::nothrow) QAction(QIcon(":img/NAME_STR_SECONDARY2PRIMARY"), tr("Secondary 2 Primary"), this);
   _CONTINUOUS_NUMBERING = new (std::nothrow) QAction(QIcon(":img/_CONTINUOUS_NUMBERING"), tr("Name Continous"), this);
   _CONVERT_UNICODE_TO_ASCII = new (std::nothrow) QAction(QIcon(":img/UNICODE_TO_ASCII_TEXT"), tr("Unicode Char to ASCII"), this);
   _PREPEND_PARENT_FOLDER_NAMES = new (std::nothrow) QAction{QIcon{":img/PREPEND_PARENT_FOLDER_NAMES"}, tr("Prepend parent folder names"), this};
@@ -39,6 +40,8 @@ QActionGroup* RenameActions::Get_Rename_Actions() {
   _STR_REPLACER->setToolTip(QString("<b>%1 (%2)</b><br/> Replace a substring in file name with another string.")
                             .arg(_STR_REPLACER->text(), _STR_REPLACER->shortcut().toString()));
 
+  _SECONDARY_NAME_2_PRIMARY_NAME->setToolTip("Replace secondary name 2 primary name");
+
   _CONTINUOUS_NUMBERING->setToolTip(QString("<b>%1 (%2)</b><br/> Make file number Continuous.").arg(_CONTINUOUS_NUMBERING->text(), _CONTINUOUS_NUMBERING->shortcut().toString()));
 
   _CONVERT_UNICODE_TO_ASCII->setToolTip(
@@ -58,6 +61,7 @@ QActionGroup* RenameActions::Get_Rename_Actions() {
   actionGroup->addAction(_STR_INSERTER);
   actionGroup->addAction(_STR_DELETER);
   actionGroup->addAction(_STR_REPLACER);
+  actionGroup->addAction(_SECONDARY_NAME_2_PRIMARY_NAME);
   actionGroup->addAction(_CONTINUOUS_NUMBERING);
   actionGroup->addAction(_CONVERT_UNICODE_TO_ASCII);
   actionGroup->addAction(_PREPEND_PARENT_FOLDER_NAMES);

@@ -1,17 +1,14 @@
 #include <QtTest/QtTest>
 #include "PlainTestSuite.h"
 
-#include <QSignalSpy>
-
 #include "BeginToExposePrivateMember.h"
 #include "DuplicateVideosMetaInfoTable.h"
 #include "EndToExposePrivateMember.h"
 #include "VideoTestPrecoditionTools.h"
-#include "PublicVariable.h"
-#include "FileTool.h"
-#include "FileToolMock.h"
-#include "PublicCheckMacro.h"
+#include "TypeFiltersNS.h"
+
 #include "TDir.h"
+#include <QSignalSpy>
 #include <QDesktopServices>
 #include <mockcpp/mokc.h>
 #include <mockcpp/GlobalMockObject.h>
@@ -142,7 +139,7 @@ private slots:
     // has only 1 table, select all is also select one
     dupTv.selectRow(0);
     QDir dir(VID_DUR_GETTER_SAMPLE_PATH, "", QDir::SortFlag::Name, QDir::Filter::Files);
-    const QStringList vidNames = dir.entryList(TYPE_FILTER::AI_DUP_VIDEO_TYPE_SET);
+    const QStringList vidNames = dir.entryList(TypeFiltersNS::AI_DUP_VIDEO_TYPE_SET);
 
     // 1. anaylze emit title changed signal
     QSignalSpy windowTitleChangedSpy(&dupTv, &DuplicateVideosMetaInfoTable::windowTitleChanged);

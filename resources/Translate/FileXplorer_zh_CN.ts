@@ -104,29 +104,34 @@
 <context>
     <name>AdvanceRenamer</name>
     <message>
-        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+29"/>
-        <source>Name Ext Independent</source>
-        <translation>名|扩展</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+35"/>
         <source>Recursive</source>
         <translation>穿透</translation>
     </message>
     <message>
+        <location line="-6"/>
+        <source>Sep Ext</source>
+        <translation>分离后缀</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Regex Valid</source>
+        <translation>正则合法</translation>
+    </message>
+    <message>
         <location line="+5"/>
-        <source>Regex expression state</source>
-        <translation>正则表达式状态</translation>
+        <source>Related</source>
+        <translation>关联</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Include Related</source>
-        <translation>含相关文件</translation>
-    </message>
-    <message>
-        <location line="+105"/>
+        <location line="+103"/>
         <source>See commands...</source>
         <translation>查看命令...</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>View Diff</source>
+        <translation>显示差异</translation>
     </message>
 </context>
 <context>
@@ -160,49 +165,6 @@
         <location line="+2"/>
         <source>Archive</source>
         <translation>压缩打包</translation>
-    </message>
-</context>
-<context>
-    <name>BrowserActions</name>
-    <message>
-        <location filename="../../Actions/BrowserActions.cpp" line="+9"/>
-        <source>Search Current Text</source>
-        <translation>搜索当前选中</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Search Multiple Texts</source>
-        <translation>多子串搜索</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Advanced Text Search</source>
-        <translation>高级搜索</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Clear All Selections</source>
-        <translation>清除选中</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Editor Mode</source>
-        <translation>编辑模式</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Add to CAST table</source>
-        <translation>添加到CAST表</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Copy Current Selected Text</source>
-        <translation>复制当前选中文本</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Copy All Selected Text</source>
-        <translation>复制所有选中文本</translation>
     </message>
 </context>
 <context>
@@ -314,7 +276,7 @@
 <context>
     <name>CastDBCardEditor</name>
     <message>
-        <location filename="../../Component/Cast/CastDBCardEditor.cpp" line="+29"/>
+        <location filename="../../Component/Cast/CastDBCardEditor.cpp" line="+30"/>
         <source>Revert</source>
         <translation>重置</translation>
     </message>
@@ -360,6 +322,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Nation</source>
+        <translation>国籍</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Detail</source>
         <translation>详情</translation>
     </message>
@@ -370,6 +337,54 @@
         <location filename="../../Component/Cast/CastDBListView.cpp" line="+29"/>
         <source>Card View</source>
         <translation>卡片视图</translation>
+    </message>
+</context>
+<context>
+    <name>ClickableTextBrowser</name>
+    <message>
+        <location filename="../../Component/FolderPreview/ClickableTextBrowser.cpp" line="+37"/>
+        <source>Translate</source>
+        <translation>翻译</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Search Current Text</source>
+        <translation>搜索当前选中</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Search Multiple Texts</source>
+        <translation>多子串搜索</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Advanced Text Search</source>
+        <translation>高级搜索</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Clear All Selections</source>
+        <translation>清除选中</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Editor Mode</source>
+        <translation>编辑模式</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Add to CAST table</source>
+        <translation>添加到CAST表</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Copy Current Selected Text</source>
+        <translation>复制当前选中文本</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Copy All Selected Text</source>
+        <translation>复制所有选中文本</translation>
     </message>
 </context>
 <context>
@@ -726,7 +741,7 @@
 <context>
     <name>FileImageViewer</name>
     <message>
-        <location filename="../../Component/ImageView/FileImageViewer.cpp" line="+213"/>
+        <location filename="../../Component/ImageView/FileImageViewer.cpp" line="+209"/>
         <source>Open in system application</source>
         <translation>用系统应用打开</translation>
     </message>
@@ -1073,7 +1088,7 @@
 <context>
     <name>FileToolTest</name>
     <message>
-        <location filename="../../TestCase/publicTest/FileToolTest.cpp" line="+126"/>
+        <location filename="../../TestCase/publicTest/FileToolTest.cpp" line="+125"/>
         <location line="+18"/>
         <location line="+7"/>
         <source>Apply</source>
@@ -1092,8 +1107,8 @@
     <message>
         <location filename="../../Component/VideoPlayer/GrabFramesDialog.cpp" line="+11"/>
         <location line="+5"/>
-        <source> s</source>
-        <translation> 秒</translation>
+        <source> ms</source>
+        <translation> 毫秒</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -1711,7 +1726,7 @@
         <translation>创建PAR2(%1%)</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Create PAR2 (Custom)</source>
         <translation>创建PAR2(自定义)</translation>
     </message>
@@ -1947,6 +1962,14 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
     </message>
 </context>
 <context>
+    <name>PlainTextEditGeneral</name>
+    <message>
+        <location filename="../../Component/GeneralDataEditor/PlainTextEditGeneral.cpp" line="+11"/>
+        <source>Translate</source>
+        <translation>翻译</translation>
+    </message>
+</context>
+<context>
     <name>PreferenceActions</name>
     <message>
         <location filename="../../Actions/PreferenceActions.cpp" line="+46"/>
@@ -2165,6 +2188,11 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
     </message>
     <message>
         <location line="+1"/>
+        <source>Secondary 2 Primary</source>
+        <translation>别名转主用名</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Name Continous</source>
         <translation>名称连续化</translation>
     </message>
@@ -2210,7 +2238,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_Case</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_Case.cpp" line="+84"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_Case.cpp" line="+82"/>
         <source>Uppercase</source>
         <translation>纯大写</translation>
     </message>
@@ -2244,22 +2272,22 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
     <name>RenameWidget_CastElider</name>
     <message>
         <location filename="../../Component/RenameWidgets/RenameWidget_CastElider.cpp" line="+24"/>
-        <source>Json file basename MAX length:</source>
-        <translation>Json文件基础名最大长度:</translation>
+        <source>Full path length limit (excl.):</source>
+        <translation>全路径长度上界(不含):</translation>
     </message>
 </context>
 <context>
     <name>RenameWidget_ConsecutiveFileNo</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_ConsecutiveFileNo.cpp" line="+44"/>
-        <source>Start no.:</source>
+        <location filename="../../Component/RenameWidgets/RenameWidget_ConsecutiveFileNo.cpp" line="+40"/>
+        <source>Start number:</source>
         <translation>编号起点:</translation>
     </message>
 </context>
 <context>
     <name>RenameWidget_ConvertBoldUnicodeCharset2Ascii</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_ConvertBoldUnicodeCharset2Ascii.cpp" line="+9"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_ConvertBoldUnicodeCharset2Ascii.cpp" line="+6"/>
         <source>Unicode to ASCII</source>
         <translation>Unicode字符转ASCII字符</translation>
     </message>
@@ -2267,18 +2295,18 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_Insert</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_Insert.cpp" line="+56"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_Insert.cpp" line="+48"/>
         <source>Insert string</source>
         <translation>插入字符串</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>String:</source>
-        <translation>字符串:</translation>
+        <source>Text:</source>
+        <translation>文本:</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Index:</source>
+        <source>Pos:</source>
         <translation>位置:</translation>
     </message>
 </context>
@@ -2304,23 +2332,23 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
     </message>
     <message>
         <location line="+16"/>
-        <source>Extension Unique Counter</source>
-        <translation>扩展名独立计数</translation>
+        <source>Per-Ext Counter</source>
+        <translation>按后缀计数</translation>
     </message>
     <message>
-        <location line="+40"/>
-        <source>Base name:</source>
-        <translation>基础名:</translation>
+        <location line="+44"/>
+        <source>Base:</source>
+        <translation>基础:</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Start no.:</source>
-        <translation>编号起点:</translation>
+        <source>Start:</source>
+        <translation>起点:</translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>No. format:</source>
-        <translation>编号格式:</translation>
+        <source>Format:</source>
+        <translation>格式:</translation>
     </message>
 </context>
 <context>
@@ -2336,17 +2364,35 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <translation>新:</translation>
     </message>
     <message>
-        <location line="+119"/>
+        <location line="+125"/>
         <source>Regex</source>
         <translation>正则</translation>
     </message>
 </context>
 <context>
+    <name>RenameWidget_SecondaryName2PrimaryName</name>
+    <message>
+        <location filename="../../Component/RenameWidgets/RenameWidget_SecondaryName2PrimaryName.cpp" line="+22"/>
+        <source>Reload now</source>
+        <translation>立刻重新加载</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Max words:</source>
+        <translation>人名中最大单词数量:</translation>
+    </message>
+</context>
+<context>
     <name>RenameWidget_SwapFileNames</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_SwapFileNames.cpp" line="+21"/>
-        <source>Swap 2 file names</source>
-        <translation>交换二者文件名</translation>
+        <location filename="../../Component/RenameWidgets/RenameWidget_SwapFileNames.cpp" line="+15"/>
+        <source>Reverse Name Order</source>
+        <translation>反转文件名顺序</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Reverse Order</source>
+        <translation>反转顺序</translation>
     </message>
 </context>
 <context>

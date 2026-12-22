@@ -166,7 +166,7 @@ bool BasicVideoView::PlayAVideo(const QString& filePath, bool forcePlayInstantly
     case VideoPlayTool::PlaybackTriggerMode::AUTO: { // 设置+播放
       SetMediaCore(this, filePath);
       if (!mVideoWidget->updatePauseActionState(false)) {
-        // mPauseAct状态无需更新时, 需要重新播放
+        // mPauseAct 状态无需更新时, 需要重新播放
         PlayCore(this->mPlayer);
       }
       break;
@@ -341,7 +341,7 @@ bool BasicVideoView::onGrabCurrentFrame() {
   if (positionInMS < 0) {
     return false;
   }
-  const int cnt = ImageTool::GrabFramesFromVideos({mCurrentPlayingMediaPath}, positionInMS, ImageTool::DEFAULT_INTERVAL_SECOND, 1, false);
+  const int cnt = ImageTool::GrabFramesFromVideos({mCurrentPlayingMediaPath}, positionInMS, ImageTool::DEFAULT_INTERVAL_MS, 1, false);
   const bool bSucceed{cnt > 0};
   LOG_OE_P(bSucceed, "Grab frame", "At position %d(s)\n%s", positionInMS, qPrintable(mCurrentPlayingMediaPath));
   return bSucceed;
@@ -394,6 +394,7 @@ void BasicVideoView::onStateChanged(QMediaPlayer::State state) {
 
 void BasicVideoView::onMediaStatusChanged(QMediaPlayer::MediaStatus status) {
   if (status == QMediaPlayer::MediaStatus::EndOfMedia) {
+    setMediaWithStatus("", nullptr);
     const QMediaPlaylist::PlaybackMode curPlaybackMode{VideoPlayerActions::GetInst().GetPlaybackMode()};
     if (curPlaybackMode != QMediaPlaylist::PlaybackMode::CurrentItemOnce) {
       emit reqPlayNextOneMedia();

@@ -12,8 +12,8 @@
 #include "RenameNamesUnique.h"
 #include "CommandsPreview.h"
 #include "FileOpActs.h"
+#include "TextDiffLineByLine.h"
 
-#include <QDataStream>
 #include <QScrollBar>
 #include <QPushButton>
 
@@ -26,22 +26,26 @@ int AdvanceRenamer::execCore(AdvanceRenamer* self) {
 
 AdvanceRenamer::AdvanceRenamer(QWidget* parent) //
   : QDialog{parent} {
-  m_nameExtIndependent = new (std::nothrow) QCheckBox{tr("Name Ext Independent"), this};
-  CHECK_NULLPTR_RETURN_VOID(m_nameExtIndependent)
-  m_nameExtIndependent->setToolTip("Display the base name and extension in separate columns.\n"
-                                   "Rename rules apply to base name column only.");
+  m_nameSeparateExtCB = new (std::nothrow) QCheckBox{tr("Sep Ext"), this};
+  CHECK_NULLPTR_RETURN_VOID(m_nameSeparateExtCB)
+  m_nameSeparateExtCB->setToolTip("Split base name and extension into separate columns.\n"
+                                  "Rename rules only apply to the base name.");
+  m_nameSeparateExtCB->setChecked(getConfig(RenamerKey::NAME_EXT_INDEPENDENT).toBool());
 
   m_recursiveCB = new (std::nothrow) QCheckBox{tr("Recursive"), this};
   CHECK_NULLPTR_RETURN_VOID(m_recursiveCB)
   m_recursiveCB->setToolTip("Recursive rename.\n"
-                            "Rules will also work on itself and its subdirectories");
+                            "Apply rules to subfolders and their contents.");
+  m_recursiveCB->setChecked(getConfig(RenamerKey::INCLUDING_DIR).toBool());
 
-  regexValidLabel = new (std::nothrow) StateLabel{tr("Regex expression state"), this};
-  CHECK_NULLPTR_RETURN_VOID(regexValidLabel)
+  m_statusLabel = new (std::nothrow) StateLabel{tr("Regex Valid"), this};
+  CHECK_NULLPTR_RETURN_VOID(m_statusLabel)
+  m_statusLabel->setToolTip("Shows whether the regular expression/rename rule is valid.");
+  m_statusLabel->setHidden(true); // by default
 
-  m_includeRelatedAct = new QAction{QIcon{":img/EXPAND_ALL"}, tr("Include Related"), this};
-  m_includeRelatedAct->setCheckable(true);
-  m_includeRelatedAct->setChecked(getConfig(RenamerKey::INCLUDING_RELATED_FILES).toBool());
+  m_includeRelatedCB = new QCheckBox{tr("Related"), this};
+  m_includeRelatedCB->setToolTip("Include related associated files");
+  m_includeRelatedCB->setChecked(getConfig(RenamerKey::INCLUDING_RELATED_FILES).toBool());
 
   m_mainLayout = new (std::nothrow) QVBoxLayout{this};
   CHECK_NULLPTR_RETURN_VOID(m_mainLayout);
@@ -80,11 +84,9 @@ void AdvanceRenamer::ReadSettings() {
 }
 
 void AdvanceRenamer::initCommonSetting() {
-  m_recursiveCB->setChecked(getConfig(RenamerKey::INCLUDING_DIR).toBool());
-  const bool bNameExtIndependent{getConfig(RenamerKey::NAME_EXT_INDEPENDENT).toBool()};
-  m_nameExtIndependent->setChecked(bNameExtIndependent);
-  m_oExtTE->setVisible(bNameExtIndependent);
-  m_nExtTE->setVisible(bNameExtIndependent);
+  const bool extVisible = m_nameSeparateExtCB->isChecked();
+  m_oExtTE->setVisible(extVisible);
+  m_nExtTE->setVisible(extVisible);
 }
 
 QHBoxLayout* AdvanceRenamer::GetNameEditsLayout() {
@@ -147,7 +149,21 @@ QDialogButtonBox* AdvanceRenamer::GetDlgButtonBox() {
     pHelpBtn->setText(tr("See commands..."));
     pHelpBtn->setCheckable(true);
     pHelpBtn->setChecked(false);
+    connect(pHelpBtn, &QPushButton::toggled, buttonBox, &QDialogButtonBox::helpRequested);
   }
+
+  if (QPushButton* pDiffBtn = buttonBox->addButton(tr("View Diff"), QDialogButtonBox::ButtonRole::ActionRole)) {
+    pDiffBtn->setShortcut(QKeySequence(Qt::Key_F5));
+    pDiffBtn->setToolTip(QString("<b>%1 (%2)</b><br/> View diff between old and new base names.") //
+                             .arg(pDiffBtn->text(), pDiffBtn->shortcut().toString()));
+    buttonBox->addButton(pDiffBtn, QDialogButtonBox::ActionRole);
+    connect(pDiffBtn, &QPushButton::clicked, this, &AdvanceRenamer::onDiffApplyNow);
+  }
+
+  connect(buttonBox, &QDialogButtonBox::accepted, this, [this]() { onApply(false); });
+  connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::close);
+  connect(buttonBox, &QDialogButtonBox::helpRequested, this, &AdvanceRenamer::onHelpRequested);
+
   return buttonBox;
 }
 
@@ -157,7 +173,7 @@ void AdvanceRenamer::init() {
 
   m_controlBar = InitControlTB();
   CHECK_NULLPTR_RETURN_VOID(m_controlBar)
-  m_controlBar->addAction(m_includeRelatedAct);
+  m_controlBar->addWidget(m_includeRelatedCB);
 
   m_nameEditLayout = GetNameEditsLayout();
   CHECK_NULLPTR_RETURN_VOID(m_nameEditLayout)
@@ -180,9 +196,9 @@ void AdvanceRenamer::init() {
 }
 
 void AdvanceRenamer::Subscribe() {
-  connect(m_nameExtIndependent, &QCheckBox::stateChanged, this, &AdvanceRenamer::onNameExtRespective);
-  connect(m_recursiveCB, &QCheckBox::stateChanged, this, &AdvanceRenamer::onIncludingSub);
-  connect(m_includeRelatedAct, &QAction::toggled, this, &AdvanceRenamer::onIncludingRelatedFilesToggled);
+  connect(m_nameSeparateExtCB, &QCheckBox::toggled, this, &AdvanceRenamer::onNameExtRespective);
+  connect(m_recursiveCB, &QCheckBox::toggled, this, &AdvanceRenamer::onIncludingSub);
+  connect(m_includeRelatedCB, &QCheckBox::toggled, this, &AdvanceRenamer::onIncludingRelatedFilesToggled);
 
   connect(m_nBaseTE->verticalScrollBar(), &QScrollBar::valueChanged, this, [this](const int position) {
     m_relNameTE->verticalScrollBar()->setValue(position);
@@ -190,26 +206,36 @@ void AdvanceRenamer::Subscribe() {
     m_oExtTE->verticalScrollBar()->setValue(position);
     m_nExtTE->verticalScrollBar()->setValue(position);
   });
+}
 
-  connect(m_buttonBox, &QDialogButtonBox::accepted, this, [this]() {
-    SetApplyResult(onApply(false));
-    QDialog::accept();
-  });
-  connect(m_buttonBox->button(QDialogButtonBox::StandardButton::Help), &QPushButton::toggled, this, [this](const bool checked) {
-    if (m_commandsPreview == nullptr) {
-      m_commandsPreview = new (std::nothrow) CommandsPreview{"COMMANDS_PREVIEW", this};
-      CHECK_NULLPTR_RETURN_VOID(m_commandsPreview);
-      m_mainLayout->insertWidget(m_mainLayout->count() - 1, m_commandsPreview);
-    }
-    m_commandsPreview->setVisible(checked);
-    if (checked) {
-      onApply(true);
-    }
-  });
-  connect(m_buttonBox, &QDialogButtonBox::rejected, this, &QDialog::close);
+void AdvanceRenamer::onHelpRequested() {
+  const bool bShowCmd = m_buttonBox->button(QDialogButtonBox::Help)->isChecked();
+  if (m_commandsPreview == nullptr) {
+    m_commandsPreview = new (std::nothrow) CommandsPreview{"COMMANDS_PREVIEW", this};
+    CHECK_NULLPTR_RETURN_VOID(m_commandsPreview);
+    m_mainLayout->insertWidget(m_mainLayout->count() - 1, m_commandsPreview);
+  }
+  m_commandsPreview->setHidden(!bShowCmd);
+  if (bShowCmd) {
+    onApply(true);
+  }
+}
+
+void AdvanceRenamer::onDiffApplyNow(bool bSkipIfLinesOverLimit) {
+  // 初始化场景时： bSkipIfLinesOverLimit=true， 点击按钮场景时bSkipIfLinesOverLimit=false
+  // only show diff in 128 lines
+  constexpr int DIFF_APPLY_LINES_LIMIT = 128;
+  if (bSkipIfLinesOverLimit && mNames.size() > DIFF_APPLY_LINES_LIMIT) {
+    return;
+  }
+  if (m_diffApplier == nullptr) {
+    m_diffApplier = new TextDiffLineByLine::DiffApplier{m_oBaseTE->document(), m_nBaseTE->document(), this};
+  }
+  m_diffApplier->onContentsChanged(mNames, m_nBaseTE->toPlainText().split(NAME_SEP));
 }
 
 bool AdvanceRenamer::onApply(const bool isOnlyHelp) {
+  // 点击应用按钮时， isOnlyHelp=false， 点击帮助按钮时isOnlyHelp=true；
   const QStringList& relNameList = mRelToNameWithNoRoot;
   const QStringList& oldCompleteNameList = mNames;
   const QStringList& oldSuffixList = mExts;
@@ -226,7 +252,7 @@ bool AdvanceRenamer::onApply(const bool isOnlyHelp) {
   }
   // rename files first, than its folders;
   using namespace FileOperatorType;
-  const BATCH_COMMAND_LIST_TYPE& renameCmds(renameHelper.getRenameCommands());
+  const BATCH_COMMAND_LIST_TYPE renameCmds(renameHelper.getRenameCommands());
   if (isOnlyHelp) {
     QString cmds;
     for (const ACMD& cmd : renameCmds) {
@@ -237,7 +263,12 @@ bool AdvanceRenamer::onApply(const bool isOnlyHelp) {
     return true;
   }
   emit FileOpActs::GetInst().unlockOccupiedFiles();
-  if (!UndoRedo::GetInst().Do(renameCmds)) {
+
+  const bool allSucceed{UndoRedo::GetInst().Do(renameCmds)};
+  SetApplyResult(allSucceed);
+  QDialog::accept();
+
+  if (!allSucceed) {
     LOG_ERR_NP("Batch commands partially failed", "See details in log");
     return false;
   }
@@ -245,24 +276,16 @@ bool AdvanceRenamer::onApply(const bool isOnlyHelp) {
   return true;
 }
 
-void AdvanceRenamer::onRegex(const int regexState) {
-  const bool isRegexEnabled{regexState == Qt::Checked};
-  setConfig(RenamerKey::REGEX_ENABLED, isRegexEnabled);
-  OnlyTriggerRenameCore();
-}
-
-void AdvanceRenamer::onIncludingSub(int includingSubState) {
-  const bool isIncludingDir = includingSubState == Qt::Checked;
+void AdvanceRenamer::onIncludingSub(bool isIncludingDir) {
   setConfig(RenamerKey::INCLUDING_DIR, isIncludingDir);
   InitTextEditContent(mWorkPath, mSelectedNames);
 }
 
-void AdvanceRenamer::onNameExtRespective(int bStateIndependent) {
-  const bool bNameExtIndependent{bStateIndependent == Qt::Checked};
-  setConfig(RenamerKey::NAME_EXT_INDEPENDENT, bNameExtIndependent);
-  m_oExtTE->setVisible(bNameExtIndependent);
-  m_nExtTE->setVisible(bNameExtIndependent);
-  if (bNameExtIndependent) {
+void AdvanceRenamer::onNameExtRespective(bool bNameExtSeperate) {
+  setConfig(RenamerKey::NAME_EXT_INDEPENDENT, bNameExtSeperate);
+  m_oExtTE->setHidden(!bNameExtSeperate);
+  m_nExtTE->setHidden(!bNameExtSeperate);
+  if (bNameExtSeperate) {
     for (int i = 0; i < mExts.size(); ++i) {
       std::tie(mNames[i], mExts[i]) = PathTool::GetBaseNameExt(mNames[i]);
     }
@@ -275,8 +298,8 @@ void AdvanceRenamer::onNameExtRespective(int bStateIndependent) {
   UpdateNameAndExt();
 }
 
-void AdvanceRenamer::setNewBaseNames(const QStringList& newBaseNames) {
-  m_nBaseTE->setPlainText(newBaseNames.join(NAME_SEP));
+void AdvanceRenamer::setNewBaseNames(const QStringList& newCompleteBaseNames) {
+  m_nBaseTE->setPlainText(newCompleteBaseNames.join(NAME_SEP));
 }
 
 void AdvanceRenamer::setNewDotExts(const QStringList& dotExts) {
@@ -288,18 +311,14 @@ void AdvanceRenamer::UpdateNameAndExt() {
   m_oBaseTE->setPlainText(mNames.join(NAME_SEP));
   m_oExtTE->setPlainText(suffixs);
 
-  const QStringList newCompleteNames = RenameCore(mNames);
-  setNewBaseNames(newCompleteNames);
-
-  const QStringList& newSuffixs = RenameCoreSuffix(mExts);
-  setNewDotExts(newSuffixs);
+  OnlyTriggerRenameCore();
 }
 
 void AdvanceRenamer::onIncludingRelatedFilesToggled(bool bInclude) {
   const QStringList needRenames{bInclude ? FileBatchOps::ExpandRelatedFiles(mWorkPath, mSelectedNames) : mSelectedNames};
 
   const bool bSubDir{m_recursiveCB->isChecked()};
-  const bool bSuffixInsideFilename{!m_nameExtIndependent->isChecked()};
+  const bool bSuffixInsideFilename{!m_nameSeparateExtCB->isChecked()};
 
   FileOsWalker osWalker{mWorkPath, bSuffixInsideFilename};
   osWalker(needRenames, bSubDir);
@@ -309,10 +328,12 @@ void AdvanceRenamer::onIncludingRelatedFilesToggled(bool bInclude) {
   mExts.swap(osWalker.suffixs);
   mSelectedFilesFullPath.swap(osWalker.filesFullPath);
   m_relNameTE->setPlainText(mRelToNameWithNoRoot.join(NAME_SEP));
-  InitDefaultConfigAfterItemsSpecified();
+  if (!m_hasInitDefaultConfigAfterItemsSpecified) {
+    InitDefaultConfigAfterItemsSpecified();
+    m_hasInitDefaultConfigAfterItemsSpecified = true;
+  }
 
   UpdateNameAndExt();
-
   setWindowTitle(windowTitleFormat.arg(mNames.size()).arg(mWorkPath));
 }
 
@@ -324,11 +345,14 @@ void AdvanceRenamer::InitTextEditContent(const QString& workPath, const QStringL
 
 void AdvanceRenamer::OnlyTriggerRenameCore() {
   // will not call OSWalker; only update complete name;
-  setWindowTitle(windowTitleFormat.arg(mNames.size()).arg(mWorkPath));
-  const QStringList newCompleteNames = RenameCore(mNames);
-  setNewBaseNames(newCompleteNames);
+  const QStringList newCompleteBaseNames = RenameCore(mNames);
+  setNewBaseNames(newCompleteBaseNames);
   const QStringList& newSuffixs = RenameCoreSuffix(mExts);
   setNewDotExts(newSuffixs);
+
+  onDiffApplyNow(true);
+
+  setWindowTitle(windowTitleFormat.arg(mNames.size()).arg(mWorkPath));
 }
 
 QStringList AdvanceRenamer::MultiLineStr2StrList(const KV& kv) {

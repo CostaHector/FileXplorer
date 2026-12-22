@@ -18,7 +18,7 @@ QToolBar* RenameWidget_LongPath::InitControlTB() {
   chopSectionTb->addWidget(m_maxPathLengthLE);
   chopSectionTb->addSeparator();
   chopSectionTb->addWidget(m_recursiveCB);
-  chopSectionTb->addWidget(m_nameExtIndependent);
+  chopSectionTb->addWidget(m_nameSeparateExtCB);
   return chopSectionTb;
 }
 

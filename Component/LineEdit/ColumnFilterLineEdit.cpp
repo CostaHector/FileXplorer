@@ -19,8 +19,8 @@ QString ColumnFilterLineEdit::GetFilterExpression() const {
   const auto *p2AkaHash = &EMPTY_HASH;
   const bool bNeedAka{false && GetLineEditName() == "Name" || GetLineEditName() == "Cast"};
   if (bNeedAka) {
-    static auto &dbTM = CastAkasManager::getInst();
-    p2AkaHash = &dbTM.CastAkaMap();
+    static auto &castAliasMgr = CastAkasManager::getInst();
+    p2AkaHash = &castAliasMgr.CastAkaMap();
   }
 
   return QuickWhereClauseHelper::InfixNotation2RPN2Value(coreText, placeholderText(), *p2AkaHash);

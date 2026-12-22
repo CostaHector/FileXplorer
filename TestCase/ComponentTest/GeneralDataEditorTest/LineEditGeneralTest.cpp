@@ -8,7 +8,6 @@
 #include "LineEditColor.h" // test iconUrl is nullptr only
 
 #include "PathTool.h"
-#include "PublicVariable.h"
 #include "SystemPath.h"
 
 #include <QLineEdit>

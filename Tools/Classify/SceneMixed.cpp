@@ -1,18 +1,18 @@
 #include "SceneMixed.h"
 #include "ItemsPileCategory.h"
+#include "TypeFiltersNS.h"
+#include "RelatedHelper.h"
 #include "PathTool.h"
-#include "PublicVariable.h"
 #include "JsonRenameRegex.h"
 #include "StringTool.h"
 #include "Logger.h"
 #include <QDir>
 #include <QSet>
-using namespace ItemsPileCategory;
 
 // Used for Floating Preview
 SceneMixed::GROUP_MAP_TYPE SceneMixed::operator()(const QString& path) {
   QDir mediaDir(path, "", QDir::SortFlag::Name, QDir::Filter::Files);
-  mediaDir.setNameFilters(TYPE_FILTER::VIDEO_TYPE_SET + TYPE_FILTER::IMAGE_TYPE_SET + TYPE_FILTER::JSON_TYPE_SET);
+  mediaDir.setNameFilters(TypeFiltersNS::VIDEO_TYPE_SET + TypeFiltersNS::IMAGE_TYPE_SET + TypeFiltersNS::JSON_TYPE_SET);
   return operator()(mediaDir.entryList());
 }
 
@@ -66,22 +66,21 @@ SceneMixed::GROUP_MAP_TYPE SceneMixed::operator()(const QStringList& files) {
 
   GROUP_MAP_TYPE batches;
 
-  static const T_DOT_EXT_2_TYPE& dotExt2TypeHash = GetTypeFromDotExtension();
-  QString baseName, ext;
+  QString baseName, dotExt;
   for (const QString& medName : files) {
-    std::tie(baseName, ext) = PathTool::GetBaseNameExt(medName);
-    SCENE_COMPONENT_TYPE typeEnum = dotExt2TypeHash.value(ext.toLower(), SCENE_COMPONENT_TYPE::OTHER);
+    std::tie(baseName, dotExt) = PathTool::GetBaseNameExt(medName);
+    TypeFiltersNS::SceneComponentType typeEnum = TypeFiltersNS::GetTypeFromDotExtension(dotExt.toLower(), TypeFiltersNS::OTHER);
     switch (typeEnum) {
-      case IMG: {
+      case TypeFiltersNS::IMG: {
         imageNames.append({baseName, medName});
         break;
       }
-      case VID: {
+      case TypeFiltersNS::VID: {
         m_vid2Name[baseName].append(medName);
         batches[baseName].append(medName);
         break;
       }
-      case JSON: {
+      case TypeFiltersNS::JSON: {
         m_json2Name.insert(baseName);
         batches[baseName].append(medName);
         break;
@@ -105,20 +104,21 @@ SceneMixed::GROUP_MAP_TYPE SceneMixed::operator()(const QStringList& files) {
     // 4.1 "_20260818_155313.075.jpg"
     // 4.2 "_011050.075.jpg"
     QString imgGrpName{img.baseName};
+
     if (batches.contains(img.baseName)) {
       // Poster of a movie "Golden Island part 1.mp4" named "Golden Island part 1.jpg" should be in group "Golden Island part 1"
-    } else if (img.baseName.endsWith(PathTool::THUMBNAIL_FILE_ABBR)) {
-      imgGrpName.chop(sizeof(PathTool::THUMBNAIL_FILE_ABBR) - 1);
-    } else if ((matchResult = IMG_PILE_NAME_PATTERN.match(img.baseName)).hasMatch()) {  // ^(.*?)( | - )(\\d{1,3})?$
+    } else {
+      // ^(.*?)( | - )(\\d{1,3})?$
+
       // Screenshot of a movie "Golden Island part 1.mp4" named
       // "Golden Island part 1 0.jpg",  "Golden Island part 1 1.jpg" should be in group "Golden Island part 1"
-      imgGrpName = matchResult.captured(1);
-    } else if ((noTimestampLen = ItemsPileCategory::GetImageNoTimeStampPatternLength(img.fullName)) >= 0){
+
       // "file.mp4_20260818_155313.075.jpg" -> "file.mp4" -> "file"
       // "file_011050.075.jpg"              -> "file"     -> "file"
-      imgGrpName = img.fullName.left(noTimestampLen);
-      imgGrpName = PathTool::GetBaseName(imgGrpName);
+      imgGrpName = img.baseName;
+      RelatedHelper::ChopImageTrailingNumberTimeStampTN(imgGrpName);
     }
+
     // Image is neither a post nor a screenshot of a movie should be in a seperate group
     m_img2Name[imgGrpName].append(img.fullName);
     batches[imgGrpName].append(img.fullName);

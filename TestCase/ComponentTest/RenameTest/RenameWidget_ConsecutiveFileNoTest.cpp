@@ -31,9 +31,9 @@ class RenameWidget_ConsecutiveFileNoTest : public PlainTestSuite {
     pConse.init();
     pConse.setModal(true);
 
-    // m_nameExtIndependent set indepentent in InitExtraMemberWidget
+    // m_nameSeparateExtCB set indepentent in InitExtraMemberWidget
     pConse.m_fileNoStartIndex->setText("1");
-    QCOMPARE(pConse.m_nameExtIndependent->checkState(), Qt::CheckState::Unchecked);
+    QCOMPARE(pConse.m_nameSeparateExtCB->checkState(), Qt::CheckState::Unchecked);
 
     pConse.InitTextEditContent(consecutivePath, selectFileNames);
     QCOMPARE(pConse.mSelectedNames, (QStringList{"Chris Pine 0.jpg", "Chris Pine 5.jpg", "Chris Pine 11.jpg", "Chris Hemsworth 13.jpg"}));

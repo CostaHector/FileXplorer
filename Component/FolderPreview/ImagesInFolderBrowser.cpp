@@ -1,8 +1,8 @@
 #include "ImagesInFolderBrowser.h"
-#include "PublicVariable.h"
 #include "CastBrowserHelper.h"
 #include "StyleSheet.h"
 #include "StringTool.h"
+#include "TypeFiltersNS.h"
 
 #include <QScrollBar>
 #include <QTextCursor>
@@ -39,7 +39,7 @@ bool ImagesInFolderBrowser::DisplayFileInformation(const QString& path) {
   if (fi.isDir()) {
     m_dirPath = path;
     m_imgsLst += InitImgsList(m_dirPath);
-  } else if (TYPE_FILTER::isDotExtImage("." + fi.suffix().toLower())) {
+  } else if (TypeFiltersNS::isDotExtImage("." + fi.suffix().toLower())) {
     m_dirPath = fi.absolutePath();
     m_imgsLst.push_back(fileName);
   } else {
@@ -70,7 +70,7 @@ QStringList ImagesInFolderBrowser::InitImgsList(const QString& dirPath) const {
   if (!dir.exists()) {
     return {};
   }
-  QStringList imgsLst = dir.entryList(TYPE_FILTER::IMAGE_TYPE_SET, QDir::Filter::Files, QDir::SortFlag::Name);
+  QStringList imgsLst = dir.entryList(TypeFiltersNS::IMAGE_TYPE_SET, QDir::Filter::Files, QDir::SortFlag::Name);
   StringTool::ImgsSortByNumber(imgsLst);
   return imgsLst;
 }

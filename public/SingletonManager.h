@@ -12,6 +12,7 @@ class SingletonManager {
   inline int count() const { return data().size(); }
   DATA_T& data() { return mInternalData; }
   const DATA_T& data() const { return mInternalData; }
+  void clear() { mInternalData.clear(); }
 
   int ForceReload() {
     return static_cast<INST_T*>(this)->ForceReloadImpl();

@@ -5,7 +5,7 @@
 #include "NameTool.h"
 #include "JsonHelper.h"
 #include "FileTool.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "DataFormatter.h"
 #include "VideoDurationGetter.h"
 #include "DvdFileInfo.h"
@@ -122,7 +122,7 @@ QString JsonPr::FindVideoAbsPath() const {
   QString videoAbsPath = m_Prepath + '/' + jsonFileBaseName;
   const int beforeSize = videoAbsPath.size();
   videoAbsPath.reserve(beforeSize + 7);
-  for (const QString& ext: TYPE_FILTER::VIDEO_TYPE_SET) {
+  for (const QString& ext: TypeFiltersNS::VIDEO_TYPE_SET) {
     videoAbsPath += ext.midRef(1);
     if (QFile::exists(videoAbsPath)) {
       return videoAbsPath;
@@ -155,6 +155,10 @@ bool JsonPr::UpdateDurationField(QString videoAbsPath) {
   }
   if (!QFile::exists(videoAbsPath)) {
     LOG_D("Video correspond to json file[%s] not found", qPrintable(jsonFileName));
+    return false;
+  }
+  if (m_Duration > 0 && videoAbsPath.endsWith(".iso", Qt::CaseInsensitive)) {
+    LOG_D("Skip duration probe ISO: path=[%s], already initialized duration=%d", qPrintable(videoAbsPath), m_Duration);
     return false;
   }
   VideoDurationGetter mi;

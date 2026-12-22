@@ -1,13 +1,9 @@
 ﻿#include "RenameWidget_SwapFileNames.h"
 #include "PublicCheckMacro.h"
 
-RenameWidget_SwapFileNames::RenameWidget_SwapFileNames(QWidget* parent)  //
-    : AdvanceRenamer(parent) {
-}
-
 void RenameWidget_SwapFileNames::initExclusiveSetting() {
-  m_nameExtIndependent->setEnabled(false);
-  m_nameExtIndependent->setChecked(false);
+  m_nameSeparateExtCB->setEnabled(false);
+  m_nameSeparateExtCB->setChecked(false);
 }
 
 void RenameWidget_SwapFileNames::InitExtraCommonVariable() {
@@ -16,14 +12,18 @@ void RenameWidget_SwapFileNames::InitExtraCommonVariable() {
 }
 
 QToolBar* RenameWidget_SwapFileNames::InitControlTB() {
-  QToolBar* reverseLstTb{new (std::nothrow) QToolBar{"Swap names list", this}};
+  QToolBar* reverseLstTb{new (std::nothrow) QToolBar{tr("Reverse Name Order"), this}};
   CHECK_NULLPTR_RETURN_NULLPTR(reverseLstTb);
-  auto* reverseLstLabel = new (std::nothrow) QLabel{tr("Swap 2 file names"), reverseLstTb};
+  QLabel* reverseLstLabel = new (std::nothrow) QLabel{tr("Reverse Order"), reverseLstTb};
   CHECK_NULLPTR_RETURN_NULLPTR(reverseLstLabel);
+  reverseLstLabel->setToolTip("Reverse the sequence of selected file names.\n"
+                                 "Example: a, b, c → c, b, a\n"
+                                 "With two items, it swaps them.");
+
   reverseLstTb->addWidget(reverseLstLabel);
   reverseLstTb->addSeparator();
   reverseLstTb->addWidget(m_recursiveCB);
-  reverseLstTb->addWidget(m_nameExtIndependent);
+  reverseLstTb->addWidget(m_nameSeparateExtCB);
   return reverseLstTb;
 }
 

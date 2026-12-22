@@ -1,6 +1,5 @@
 #include "DetailPreview.h"
-#include "PublicVariable.h"
-#include "PathTool.h"
+#include "TypeFiltersNS.h"
 #include "Configuration.h"
 #include "PublicCheckMacro.h"
 
@@ -48,7 +47,7 @@ void DetailPreview::onStopPlaying() {
 }
 
 void DetailPreview::UpdateWhenSelectAFile(const QString& pth) {
-  const bool bIsAVideo{TYPE_FILTER::isDotExtVideo(PathTool::GetDotFileExtension(pth))};
+  const bool bIsAVideo{TypeFiltersNS::isPathVideo(pth)};
   // 更新可见性, 开始/停止播放, 更新基础描述html文本
   if (mBasicVideoView->isHidden() == bIsAVideo) {
     mBasicVideoView->setVisible(bIsAVideo);

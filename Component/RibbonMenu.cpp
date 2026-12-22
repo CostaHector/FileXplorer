@@ -347,13 +347,13 @@ QToolBar* RibbonMenu::LeafMediaTools() const {
   mediaDupFinder->addAction(fileOpAgInst._DUPLICATE_VIDEOS_FINDER);
   SetLayoutAlightment(mediaDupFinder->layout(), Qt::AlignmentFlag::AlignLeft);
 
-  auto& arrangeIns = g_NameRulerActions();
-  QToolButton* nameRulerToolButton = new (std::nothrow) MenuToolButton(arrangeIns.NAME_RULES_ACTIONS_LIST,
+  auto& rulerInst = FileRenameRulerActions::GetInst();
+  QToolButton* nameRulerToolButton = new (std::nothrow) MenuToolButton(rulerInst.NAME_RULES_ACTIONS_LIST,
                                                                        QToolButton::MenuButtonPopup,
                                                                        Qt::ToolButtonStyle::ToolButtonTextUnderIcon,
                                                                        IMAGE_SIZE::TABS_ICON_IN_MENU_16);
   CHECK_NULLPTR_RETURN_NULLPTR(nameRulerToolButton);
-  nameRulerToolButton->setDefaultAction(arrangeIns._NAME_RULER);
+  nameRulerToolButton->setDefaultAction(rulerInst._NAME_RULER);
 
   QToolBar* archiveVidsTB{new (std::nothrow) QToolBar{"Leaf Arrange Files"}};
   CHECK_NULLPTR_RETURN_NULLPTR(archiveVidsTB);

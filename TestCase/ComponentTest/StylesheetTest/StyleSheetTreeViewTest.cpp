@@ -476,7 +476,6 @@ private slots:
       QWidget* multiLinePlainTextEdit = delegate->createEditor(&view, QStyleOptionViewItem{}, r7Index3);
       QPlainTextEdit* mutilineEdit = qobject_cast<QPlainTextEdit*>(multiLinePlainTextEdit);
       QVERIFY(mutilineEdit != nullptr);
-      QCOMPARE(mutilineEdit->actions().size(), 0);
 
       mutilineEdit->setPlainText("a\nb\nc");
       QCOMPARE(mutilineEdit->toPlainText(), "a\nb\nc");

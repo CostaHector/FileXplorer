@@ -1,14 +1,8 @@
 #include "StudiosManager.h"
-
-#include "PathTool.h"
-#include "SystemPath.h"
 #include "JsonRenameRegex.h"
-#include "PublicCheckMacro.h"
-#include "JsonModelField.h"
-#include "JsonHelper.h"
-#include <QVariantHash>
+#include "Logger.h"
+
 #include <QDir>
-#include <QDirIterator>
 #include <QTextStream>
 
 template class SingletonManager<StudiosManager, STUDIO_MGR_DATA_T>;
@@ -25,11 +19,14 @@ bool StudiosManager::isHypenIndexValidReverse(const QString& sentence, int& hype
   return (hypenIndex < sentence.size() - 1) && (hypenIndex >= sentence.size() - STUDIO_HYPEN_MAX_INDEX);
 }
 
-StudiosManager::StudiosManager() {
 #ifndef RUNNING_UNIT_TESTS
+#include "SystemPath.h"
+StudiosManager::StudiosManager() {
   InitializeImpl(SystemPath::GetVendorsTableFilePath(), SystemPath::GetMononymVendorsListFilePath());
-#endif
 }
+#else
+StudiosManager::StudiosManager() = default;
+#endif
 
 void StudiosManager::InitializeImpl(const QString& path, const QString& blackPath) {
   mLocalFilePath = path;

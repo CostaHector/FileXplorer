@@ -17,8 +17,14 @@ ImageViewerActions::ImageViewerActions(QObject *parent) : QObject{parent} {
   RECOGNIZE_FACE_ON_SELECTION_COMPLETE_ACT = new (std::nothrow) QAction(QIcon{":img/FACE_RECOGNIZE_AUTO"}, "Auto Recognize Face");
   RECOGNIZE_FACE_ON_SELECTION_COMPLETE_ACT->setCheckable(true);
   RECOGNIZE_FACE_ON_SELECTION_COMPLETE_ACT->setChecked(getConfig(ImageViewerKey::RECOGNIZE_FACE_ON_SELECTION_COMPLETE).toBool());
-  RECOGNIZE_FACE_ON_SELECTION_COMPLETE_ACT->setToolTip(QString{"<b>%1 (%2)</b><br/>Automatically recognize faces immediately after making a selection."}
+  RECOGNIZE_FACE_ON_SELECTION_COMPLETE_ACT->setToolTip(QString{"<b>%1 (%2)</b><br/>Automatically recognize faces in the selection immediately after making a selection."}
                                         .arg(RECOGNIZE_FACE_ON_SELECTION_COMPLETE_ACT->text(), RECOGNIZE_FACE_ON_SELECTION_COMPLETE_ACT->shortcut().toString()));
+
+  RECOGNIZE_TEXT_ON_SELECTION_COMPLETE_ACT = new (std::nothrow) QAction(QIcon{":img/TEXT_RECOGNIZE"}, "Auto Recognize Text");
+  RECOGNIZE_TEXT_ON_SELECTION_COMPLETE_ACT->setCheckable(true);
+  RECOGNIZE_TEXT_ON_SELECTION_COMPLETE_ACT->setChecked(getConfig(ImageViewerKey::RECOGNIZE_TEXT_ON_SELECTION_COMPLETE).toBool());
+  RECOGNIZE_TEXT_ON_SELECTION_COMPLETE_ACT->setToolTip(QString{"<b>%1 (%2)</b><br/>Automatically extract the text in the selection immediately after making a selection."}
+                                                           .arg(RECOGNIZE_TEXT_ON_SELECTION_COMPLETE_ACT->text(), RECOGNIZE_TEXT_ON_SELECTION_COMPLETE_ACT->shortcut().toString()));
 
   AUTO_SAVE_ON_SELECTION_COMPLETE_ACT = new (std::nothrow) QAction(QIcon{":img/AUTO_SAVE"}, "Auto Save on Selection");
   AUTO_SAVE_ON_SELECTION_COMPLETE_ACT->setCheckable(true);
@@ -42,6 +48,9 @@ void ImageViewerActions::subscribe() {
   });
   connect(RECOGNIZE_FACE_ON_SELECTION_COMPLETE_ACT, &QAction::toggled, [](bool bChecked) {
     setConfig(ImageViewerKey::RECOGNIZE_FACE_ON_SELECTION_COMPLETE, bChecked);
+  });
+  connect(RECOGNIZE_TEXT_ON_SELECTION_COMPLETE_ACT, &QAction::toggled, [](bool bChecked) {
+    setConfig(ImageViewerKey::RECOGNIZE_TEXT_ON_SELECTION_COMPLETE, bChecked);
   });
   connect(AUTO_SAVE_ON_SELECTION_COMPLETE_ACT, &QAction::toggled, [](bool bChecked) {
     setConfig(ImageViewerKey::AUTO_SAVE_ON_SELECTION_COMPLETE, bChecked);

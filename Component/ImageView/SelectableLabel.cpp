@@ -1,7 +1,7 @@
 #include "SelectableLabel.h"
 #include "ImageViewerActions.h"
 #include "NotificatorMacro.h"
-#include "FaceRecognizeGuest.h"
+#include "RecognizeGuest.h"
 #include "PathTool.h"
 
 #include <QPixmap>
@@ -16,6 +16,7 @@ SelectableLabel::SelectableLabel(QWidget* parent) : QLabel{parent} {
   mFrame->hide();
 
   connect(mFrame, &SelectionFrame::faceRecognizeRequested, this, &SelectableLabel::onFaceRecognizeRequested);
+  connect(mFrame, &SelectionFrame::textRecognizeRequested, this, &SelectableLabel::onTextRecognizeRequested);
   connect(mFrame, &SelectionFrame::closeRequested, this, &SelectableLabel::cancelSelection);
   connect(mFrame, &SelectionFrame::saveRequested, this, &SelectableLabel::onSaveRequested);
 }
@@ -29,11 +30,24 @@ void SelectableLabel::onSaveRequested() {
   cancelSelection();
 }
 
-void SelectableLabel::onFaceRecognizeRequested() {
+int GetFaceNameTopKValue(bool bNeedRecognizeFace) {
+  return bNeedRecognizeFace ? 5 : 0;
+}
+
+void SelectableLabel::onRecognizeRequested(bool bNeedRecognizeFace, bool bNeedRecognizeText) {
   LazyUpdateRectSelectionImage();
   if (mRectSelectedPixmap.isNull()) return;
-  auto& inst = FaceRecognizeGuest::GetInst();
-  inst.PostRecognize(mRectSelectedPixmap, mFrame->GetFaceRecognizeResultLabel(), 5);
+  auto& inst = RecognizeGuest::GetInst();
+  const int topK = GetFaceNameTopKValue(bNeedRecognizeFace);
+  inst.PostRecognizeImage(mRectSelectedPixmap, topK, bNeedRecognizeText, mFrame);
+}
+
+void SelectableLabel::onFaceRecognizeRequested() {
+  onRecognizeRequested(true, false);
+}
+
+void SelectableLabel::onTextRecognizeRequested() {
+  onRecognizeRequested(false, true);
 }
 
 void SelectableLabel::setSelectionEnabled(bool on) {
@@ -134,10 +148,14 @@ void SelectableLabel::mouseReleaseEvent(QMouseEvent* e) {
   mFrame->show();
   mFrame->raise();
 
-  if (ImageViewerActions::GetInst().isRecognizeFaceOnSelectionComplete()) {
-    onFaceRecognizeRequested();
+  auto& inst = ImageViewerActions::GetInst();
+  const bool bAutoRecognizeFace{inst.isRecognizeFaceOnSelectionComplete()};
+  const bool bAutoRecognizeText{inst.isRecognizeTextOnSelectionComplete()};
+  if (bAutoRecognizeFace || bAutoRecognizeText) {
+    onRecognizeRequested(bAutoRecognizeFace, bAutoRecognizeText);
   }
-  if (ImageViewerActions::GetInst().isAutoSaveOnSelectionComplete()) {
+  const bool bAutoSave{inst.isAutoSaveOnSelectionComplete()};
+  if (bAutoSave) {
     onSaveRequested();
   }
 }
@@ -182,6 +200,12 @@ bool SelectableLabel::SaveRectSelectionImage(const QPixmap& rectSelectedImg, con
 
   QString sourceImageFileBaseName, sourceImageDotExt;
   std::tie(sourceImageFileBaseName, sourceImageDotExt) = PathTool::GetBaseNameExt(sourceImageFileName);
+  if (sourceImageDotExt.size() <= 1) {
+    LOG_WARN_NP("Cannot save. invalid suffix", sourceImageFileName);
+    return false;
+  }
+  const QString dotImageFormat{sourceImageDotExt.compare(".jfif", Qt::CaseInsensitive) == 0 ? "jpeg" : sourceImageDotExt.mid(1)};
+
   const QSize srcSize{rectSelectedImg.size()};
   const QString dstImageFileName{QString{"%1 %2x%3%4"}
                                      .arg(sourceImageFileBaseName)
@@ -199,7 +223,8 @@ bool SelectableLabel::SaveRectSelectionImage(const QPixmap& rectSelectedImg, con
       return false;
     }
   }
-  const bool bSavedResult{rectSelectedImg.save(actualSavedToPath)};
+
+  const bool bSavedResult{rectSelectedImg.save(actualSavedToPath, dotImageFormat.toUtf8())};
   LOG_OE_NP(bSavedResult, "Save image", actualSavedToPath);
   return bSavedResult;
 }

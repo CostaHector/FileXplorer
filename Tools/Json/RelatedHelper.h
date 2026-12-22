@@ -7,7 +7,7 @@
 namespace RelatedHelper {
 bool getJsonPathFromFile(QString fileAbsPath, QString& jsonPath);
 QSet<QString> GetRelatedJsonAbsPaths(const QStringList& paths);
-QString getBaseNameForImage(const QString& imagePath);
+bool ChopImageTrailingNumberTimeStampTN(QString& imageBaseName);
 }
 
 #endif // RELATEDHELPER_H

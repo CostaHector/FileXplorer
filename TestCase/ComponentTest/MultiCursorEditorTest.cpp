@@ -32,9 +32,6 @@ private slots:
   void default_ok() {
     // 初始时无提示
     MultiCursorEditor mce;
-    QVERIFY(mce.m_hintLabel != nullptr);
-    QVERIFY(mce.m_hintTimer != nullptr);
-    QCOMPARE(mce.m_hintTimer->isActive(), false);
     QCOMPARE(mce.m_altDragActive, false);
     QCOMPARE(mce.m_altDragStartPos.isNull(), true);
 

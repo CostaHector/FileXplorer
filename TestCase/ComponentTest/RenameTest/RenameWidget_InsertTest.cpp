@@ -32,7 +32,7 @@ class RenameWidget_InsertTest : public PlainTestSuite {
     pInsert.init();
     pInsert.setModal(true);
 
-    pInsert.m_nameExtIndependent->setChecked(true);  // file | .txt
+    pInsert.m_nameSeparateExtCB->setChecked(true);  // file | .txt
     pInsert.m_recursiveCB->setChecked(true);         // including sub
 
     pInsert.insertStrCB->setCurrentText("");  // insert nothing
@@ -89,7 +89,7 @@ class RenameWidget_InsertTest : public PlainTestSuite {
     // common behavior 2: when nameExtIndependent changed to false " - Captain Steve" insert at 256
     {
       pInsert.insertAtCB->setCurrentText("256");
-      pInsert.m_nameExtIndependent->setChecked(false);
+      pInsert.m_nameSeparateExtCB->setChecked(false);
       const QString& sOldName = pInsert.m_oBaseTE->toPlainText();
       const QString& sOldExt = pInsert.m_oExtTE->toPlainText();
       const QString& sNewName = pInsert.m_nBaseTE->toPlainText();

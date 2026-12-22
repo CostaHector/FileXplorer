@@ -1,6 +1,6 @@
 ﻿#include "DupVidsManager.h"
 #include "MountHelper.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "MD5Calculator.h"
 #include "VideoDurationGetter.h"
 #include "NotificatorMacro.h"
@@ -105,7 +105,7 @@ bool DupVidsManager::ScanALocation(const QString& path) {
 
   const bool bSkipDuration = isSkipGetVideosDuration();
   int suceedCnt = 0;
-  QDirIterator it{path, TYPE_FILTER::AI_DUP_VIDEO_TYPE_SET, QDir::Files, QDirIterator::Subdirectories};
+  QDirIterator it{path, TypeFiltersNS::AI_DUP_VIDEO_TYPE_SET, QDir::Files, QDirIterator::Subdirectories};
   while (it.hasNext()) {
     const QString file_path = it.next();
     const QFileInfo vidFileInfo{file_path};

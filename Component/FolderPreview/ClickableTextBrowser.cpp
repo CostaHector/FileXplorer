@@ -1,5 +1,4 @@
 #include "ClickableTextBrowser.h"
-#include "BrowserActions.h"
 #include "FdBasedDb.h"
 #include "CastBaseDb.h"
 #include "BrowserKey.h"
@@ -13,6 +12,8 @@
 #include "StringTool.h"
 #include "ImageTool.h"
 #include "DetailBrowserHelper.h"
+#include "RecognizeGuest.h"
+
 #include <QInputDialog>
 #include <QTextDocument>
 #include <QTextCursor>
@@ -24,7 +25,7 @@ constexpr int ClickableTextBrowser::MIN_SINGLE_SEARCH_PATTERN_LEN;
 constexpr int ClickableTextBrowser::MIN_EACH_KEYWORD_LEN;
 
 ClickableTextBrowser::ClickableTextBrowser(QWidget* parent)  //
-    : QTextBrowser{parent} {
+  : QTextBrowser{parent} {
   mCastVideosVisisble = getConfig(BrowserKey::CAST_PREVIEW_BROWSER_SHOW_RELATED_VIDEOS).toBool();
   mCastImagesVisisble = getConfig(BrowserKey::CAST_PREVIEW_BROWSER_SHOW_RELATED_IMAGES).toBool();
   setOpenLinks(false);
@@ -33,20 +34,94 @@ ClickableTextBrowser::ClickableTextBrowser(QWidget* parent)  //
   mCurIconSizeIndex = IMAGE_SIZE::GetInitialScaledSize("ClickableTextBrowser");  // [0, WHEEL_CANDIDATES_N)
   mIconSize = IMAGE_SIZE::ICON_SIZE_CANDIDATES[mCurIconSizeIndex];
 
-  auto& inst = BrowserActions::GetInst();
-  mBrowserMenu = inst.GetSearchInDBMenu(this);
-  mFloatingTb = inst.GetSearchInDBToolbar(this);
+  QAction* m_translateSelection = new QAction(QIcon{":/TopSideToolBar/LANGUAGE"}, tr("Translate"), this);
+  m_translateSelection->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_T));
+  m_translateSelection->setToolTip(QString{"<b>%1 (%2)</b><br/>Translate for currently selected text into Chinese(zh-cn)"}//
+                                       .arg(m_translateSelection->text(), m_translateSelection->shortcut().toString()));
+  m_translateSelection->setShortcutContext(Qt::WidgetWithChildrenShortcut);
 
-  setReadOnly(!inst.EDITOR_MODE->isChecked());
+  QAction * searchCurTextAct = new QAction{QIcon{":img/SEARCH"}, tr("Search Current Text"), this};
+  searchCurTextAct->setToolTip(QString{"<b>%1 (%2)</b><br/>Search for currently selected text in database"}//
+                                   .arg(searchCurTextAct->text(), searchCurTextAct->shortcut().toString()));
 
-  connect(inst.SEARCH_CUR_TEXT, &QAction::triggered, this, &ClickableTextBrowser::onSearchSelectionReq);
-  connect(inst.ADVANCED_TEXT_SEARCH, &QAction::triggered, this, &ClickableTextBrowser::onSearchSelectionAdvanceReq);
-  connect(inst.SEARCH_MULTIPLE_TEXTS, &QAction::triggered, this, &ClickableTextBrowser::onSearchMultiSelectionReq);
-  connect(inst.CLEAR_ALL_SELECTIONS, &QAction::triggered, this, &ClickableTextBrowser::ClearAllSelections);
-  connect(inst.EDITOR_MODE, &QAction::triggered, this, [this](bool bEditable) { setReadOnly(!bEditable); });
-  connect(inst.COPY_CUR_SELECTED_TEXT, &QAction::triggered, this, [this](){ FileTool::CopyTextToSystemClipboard(GetCurrentSelectedText()); });
-  connect(inst.COPY_ALL_SELECTED_TEXT, &QAction::triggered, this, [this](){ FileTool::CopyTextToSystemClipboard(GetMultiSelectedTexts().join(' ')); });
-  connect(inst.ADD_SELECTIONS_2_CAST_TABLE, &QAction::triggered, this, &ClickableTextBrowser::onAppendMultiSelectionToCastDbReq);
+  QAction *searchMultipleTextsAct = new QAction{QIcon{":img/SEARCH_MULTI_KEYWORDS"}, tr("Search Multiple Texts"), this};
+  searchMultipleTextsAct->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_F));
+  searchMultipleTextsAct->setToolTip(QString{"<b>%1 (%2)</b><br/>Search for multiple selected texts (order insensitive) in database"}//
+                                         .arg(searchMultipleTextsAct->text(), searchMultipleTextsAct->shortcut().toString()));
+
+  QAction *advancedTextAct = new QAction{QIcon{":img/SEARCH_CHOICE"}, tr("Advanced Text Search"), this};
+  advancedTextAct->setToolTip(QString{"<b>%1 (%2)</b><br/>Provides multiple search options and allows editing WHERE clause before executing search"}
+                                  .arg(advancedTextAct->text(), advancedTextAct->shortcut().toString()));
+
+  QAction *clearAllSelectionsAct = new QAction{QIcon{":/TopSideToolBar/SELECT_NONE"}, tr("Clear All Selections"), this};
+  clearAllSelectionsAct->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_3));
+  clearAllSelectionsAct->setToolTip(QString{"<b>%1 (%2)</b><br/>Clear all text selections in current browser"}//
+                                        .arg(clearAllSelectionsAct->text(), clearAllSelectionsAct->shortcut().toString()));
+
+  QAction *editorModeAct = new QAction{QIcon{":img/EDITOR_MODE"}, tr("Editor Mode"), this};
+  editorModeAct->setToolTip(QString{"<b>%1 (%2)</b><br/>Toggle editor/viewer mode"}//
+                                .arg(editorModeAct->text(), editorModeAct->shortcut().toString()));
+  editorModeAct->setCheckable(true);
+  editorModeAct->setChecked(false);
+  setReadOnly(!editorModeAct->isChecked());
+
+  QAction *addSelections2CastTableAct = new QAction{QIcon{":img/CAST_VIEW"}, tr("Add to CAST table"), this};
+  addSelections2CastTableAct->setToolTip(QString{"<b>%1 (%2)</b><br/>Add current multi-selection text as casts name to `CAST` Table"}//
+                                             .arg(addSelections2CastTableAct->text(), addSelections2CastTableAct->shortcut().toString()));
+
+  QAction *copyCurSelectedTextAct = new QAction{QIcon{":img/COPY_TEXT"}, tr("Copy Current Selected Text"), this};
+  copyCurSelectedTextAct->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_1));
+  copyCurSelectedTextAct->setToolTip(QString{"<b>%1 (%2)</b><br/>Copy the selected text to system clipboard"}//
+                                         .arg(copyCurSelectedTextAct->text(), copyCurSelectedTextAct->shortcut().toString()));
+
+  QAction *copyAllSelectedTextAct = new QAction{QIcon{":img/COPY_ALL_TEXT"}, tr("Copy All Selected Text"), this};
+  copyAllSelectedTextAct->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_2));
+  copyAllSelectedTextAct->setToolTip(QString{"<b>%1 (%2)</b><br/>Copy all selected text(s) to system clipboard"}//
+                                         .arg(copyAllSelectedTextAct->text(), copyAllSelectedTextAct->shortcut().toString()));
+
+  {
+    m_floatingToolbar = new (std::nothrow) QToolBar{"Browser search toolbar", viewport()};
+    m_floatingToolbar->setOrientation(Qt::Orientation::Vertical);
+    m_floatingToolbar->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonIconOnly);
+    m_floatingToolbar->setMovable(false);
+    m_floatingToolbar->setFloatable(false);
+    m_floatingToolbar->setAutoFillBackground(true);
+    m_floatingToolbar->raise();
+    m_floatingToolbar->addAction(copyCurSelectedTextAct);
+    m_floatingToolbar->addAction(searchCurTextAct);
+    m_floatingToolbar->addAction(addSelections2CastTableAct);
+    m_floatingToolbar->addSeparator();
+    m_floatingToolbar->addAction(searchMultipleTextsAct);
+    m_floatingToolbar->addSeparator();
+    m_floatingToolbar->addAction(clearAllSelectionsAct);
+
+    m_browserMenu = new (std::nothrow) QMenu{"Browser search menu", parent};
+    m_browserMenu->setToolTipsVisible(true);
+    m_browserMenu->addAction(copyCurSelectedTextAct);
+    m_browserMenu->addAction(copyAllSelectedTextAct);
+    m_browserMenu->addSeparator();
+    m_browserMenu->addAction(searchCurTextAct);
+    m_browserMenu->addAction(searchMultipleTextsAct);
+    m_browserMenu->addAction(advancedTextAct);
+    m_browserMenu->addSeparator();
+    m_browserMenu->addAction(addSelections2CastTableAct);
+    m_browserMenu->addAction(editorModeAct);
+    m_browserMenu->addSeparator();
+    m_browserMenu->addAction(clearAllSelectionsAct);
+    m_browserMenu->addAction(m_translateSelection);
+
+    this->addAction(m_translateSelection);
+  }
+
+  connect(m_translateSelection, &QAction::triggered, this, &ClickableTextBrowser::onTranslateSelectionReq);
+  connect(searchCurTextAct, &QAction::triggered, this, &ClickableTextBrowser::onSearchSelectionReq);
+  connect(advancedTextAct, &QAction::triggered, this, &ClickableTextBrowser::onSearchSelectionAdvanceReq);
+  connect(searchMultipleTextsAct, &QAction::triggered, this, &ClickableTextBrowser::onSearchMultiSelectionReq);
+  connect(clearAllSelectionsAct, &QAction::triggered, this, &ClickableTextBrowser::ClearAllSelections);
+  connect(editorModeAct, &QAction::triggered, this, [this](bool bEditable) { setReadOnly(!bEditable); });
+  connect(copyCurSelectedTextAct, &QAction::triggered, this, [this](){ FileTool::CopyTextToSystemClipboard(GetCurrentSelectedText()); });
+  connect(copyAllSelectedTextAct, &QAction::triggered, this, [this](){ FileTool::CopyTextToSystemClipboard(GetMultiSelectedTexts().join(' ')); });
+  connect(addSelections2CastTableAct, &QAction::triggered, this, &ClickableTextBrowser::onAppendMultiSelectionToCastDbReq);
   connect(this, &QTextBrowser::anchorClicked, this, &ClickableTextBrowser::onAnchorClicked);
 
   QTimer::singleShot(0, this, [this]() { AdjustButtonPosition(); });
@@ -118,10 +193,18 @@ QString ClickableTextBrowser::FormatSearchSentence(QString text) {
   return '%' + text + '%';
 }
 
+void ClickableTextBrowser::AdjustButtonPosition() {
+  if (m_floatingToolbar == nullptr) {
+    return;
+  }
+  m_floatingToolbar->move(width() - m_floatingToolbar->width() - 16, height() - m_floatingToolbar->height() - 16);
+  m_floatingToolbar->raise();
+}
+
 void ClickableTextBrowser::contextMenuEvent(QContextMenuEvent *event) {
   CHECK_NULLPTR_RETURN_VOID(event);
-  if (mBrowserMenu != nullptr) {
-    mBrowserMenu->popup(event->globalPos());
+  if (m_browserMenu != nullptr) {
+    m_browserMenu->popup(event->globalPos());
   }
   event->accept();
 }
@@ -134,6 +217,12 @@ void ClickableTextBrowser::onSearchSelectionReq() {
   }
   LOG_D("Search:[%s]", qPrintable(searchKeyString));
   SearchAndAppendParagraphOfResult(FdBasedDb::WHERE_NAME_CORE_TEMPLATE.arg(searchKeyString));
+}
+
+void ClickableTextBrowser::onTranslateSelectionReq() {
+  QString text = GetCurrentSelectedText();
+  auto& inst = RecognizeGuest::GetInst();
+  inst.PostTranslateText(text);
 }
 
 void ClickableTextBrowser::onSearchSelectionAdvanceReq() {
@@ -193,9 +282,21 @@ int ClickableTextBrowser::onAppendMultiSelectionToCastDbReq() {
 #ifdef RUNNING_UNIT_TESTS
   std::tie(bAccept, perfsText) = UserSpecifiedBrowerInteractMock::mockMultiLinePerfsText();
 #else
-  perfsText =                                       //
-      QInputDialog::getMultiLineText(this, "Edit 'Casts(, alias)'",  //
-                                     "Example:\n Guardiola, Pep\nHugh Jackman, Wolverine", rawStringFromSelection, &bAccept);
+  constexpr const char LABEL_TEXT_ARRAY[] {
+      R"(Example 1(freqName):
+Guardiola
+Hugh Jackman
+
+Example 2(freqName, alias):
+Guardiola, Pep
+Hugh Jackman, Wolverine
+
+Example 3(freqName, alias; ori):
+Guardiola, Pep; Football
+Hugh Jackman, Wolverine;Movie)"
+  };
+
+  perfsText = QInputDialog::getMultiLineText(this, "Input casts below", LABEL_TEXT_ARRAY, rawStringFromSelection, &bAccept);
 #endif
   if (!bAccept) {
     LOG_OK_NP("[skip] User cancel append", "return");

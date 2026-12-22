@@ -1,5 +1,5 @@
 #include "LineEditFilePath.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "SystemPath.h"
 #include "NotificatorMacro.h"
 #include <QFileDialog>
@@ -26,7 +26,7 @@ const QString& LineEditFilePath::GetFileFilters(GeneralDataType::Type gDataType)
         QString filtersStr;
         filtersStr.reserve(100);
         filtersStr += "Image Files (";
-        filtersStr += TYPE_FILTER::IMAGE_TYPE_SET.join(' ');
+        filtersStr += TypeFiltersNS::IMAGE_TYPE_SET.join(' ');
         filtersStr += ")";
         return filtersStr;
       }();

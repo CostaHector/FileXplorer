@@ -3,9 +3,10 @@
 
 #include "AdvanceRenamer.h"
 class RenameWidget_PrependParentFolderName : public AdvanceRenamer {
-  Q_OBJECT
  public:
   using AdvanceRenamer::AdvanceRenamer;
+
+ private:
   void initExclusiveSetting() override;
   void InitExtraCommonVariable() override;
   QToolBar* InitControlTB() override;

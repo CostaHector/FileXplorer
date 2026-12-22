@@ -30,16 +30,18 @@ bool IsMultiPar2Available(const QString& multiParPath) {
 
 int GetRateOfRedundancyFromRate(int rate) {
   switch (rate) {
+    case 6:
+      return 0;   // 及格线，可接受丢失
     case 7:
-      return 8;
+      return 5;   // 原8% -> 5%，对良好文件采用基础保护
     case 8:
-      return 10;
+      return 6;   // 原10% -> 6%，略高于基础
     case 9:
-      return 15;
+      return 8;   // 原15% -> 8%，提供稳健保护
     case 10:
-      return 20;
+      return 10;  // 原20% -> 10%，与coldpack等工具的长期归档标准对齐
     default:
-      return 5;
+      return 0;   // 低于及格线，无需冗余
   }
 }
 
@@ -53,6 +55,9 @@ std::pair<bool, int> CreatePar2Automatic(const QStringList& filesAbsPath) {
     const QString& jsonCorrespondVideo{PathTool::FileExtReplacedWithJson(vidPath)};
     const int scoreValue{JsonParser::GetRateFromJsonFile(jsonCorrespondVideo, 0)};
     const int rateOfRedundancy{GetRateOfRedundancyFromRate(scoreValue)};
+    if (rateOfRedundancy <= 0) {
+      continue;
+    }
     rateOfRedundancyGroup[rateOfRedundancy].push_back(vidPath);
   }
 
@@ -113,8 +118,14 @@ std::pair<bool, int> CreatePar2(const QStringList& filesAbsPath, int rateOfRedun
 
 ParVerifyInfomation VerifyAFile(const QString& multiParPath, const QString& parFileAbsPath) {
   QProcess verifyProcess;
-  const QStringList verifyArgs{"v", "/uo", parFileAbsPath};
-  verifyProcess.start(multiParPath, verifyArgs);
+  const QString srcLocatedIn = PathTool::absolutePath(parFileAbsPath);
+  // 完全按 par2j 语法构造原始参数：/d"路径"
+  // par2j.exe v -uo -d"srcLocatedIn" "par2FullPath"
+  const QString nativeArgs = QString("v /uo /d\"%1\" \"%2\"").arg(srcLocatedIn, parFileAbsPath);
+  verifyProcess.setProgram(multiParPath);
+  verifyProcess.setNativeArguments(nativeArgs);
+  verifyProcess.setProcessChannelMode(QProcess::MergedChannels);
+  verifyProcess.start();
   const bool verifyRet = verifyProcess.waitForFinished(); // block and wait for finish
   if (!verifyRet) {
     LOG_W("[Failed] verify .par2 for file[%s]", qPrintable(parFileAbsPath));

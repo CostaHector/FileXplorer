@@ -1,7 +1,8 @@
 #include "SearchProxyModel.h"
-#include "PublicVariable.h"
-#include "FileTool.h"
+#include "Logger.h"
+#include "TypeFiltersNS.h"
 #include "PathTool.h"
+#include "FileTool.h"
 
 void SearchProxyModel::setSearchMode(SearchTools::SearchModeE newSearchMode) {
   initSearchMode(newSearchMode);
@@ -89,6 +90,15 @@ bool SearchProxyModel::ReturnPostOperation(const bool isPass, const QModelIndex&
   return true;  // show and gray/disable
 }
 
+void SearchProxyModel::setSourceModel(QAbstractItemModel* sourceModel) {
+  _searchSourceModel = dynamic_cast<AdvanceSearchModel*>(sourceModel);
+  if (_searchSourceModel == nullptr) {
+    LOG_W("Error. setNameFilterDisables will not work.");
+    return;
+  }
+  QSortFilterProxyModel::setSourceModel(sourceModel);
+}
+
 bool SearchProxyModel::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const {
   // when m_nameFilterDisablesOrHidden is true,  and not pass => hidden,         pass => show
   // when m_nameFilterDisablesOrHidden is false, and not pass => grayAndDisable, pass => show
@@ -101,7 +111,7 @@ bool SearchProxyModel::filterAcceptsRow(int source_row, const QModelIndex& sourc
   // 2. Check if file content pass the content filter
   if (isFileNamePass) {
     const QString filePath = _searchSourceModel->filePath(nameModelIndex);
-    const bool isFilePlainText{TYPE_FILTER::NON_BINARY_SET.contains('*' + PathTool::GetDotFileExtension(filePath))};
+    const bool isFilePlainText{TypeFiltersNS::NON_BINARY_SET.contains('*' + PathTool::GetDotFileExtension(filePath))};
     // if search content is empty. always pass
     const bool isContentPass = isFilePlainText && (m_contentRawText.isEmpty() || CheckIfContentsContained(filePath, m_contentRawText));
     return ReturnPostOperation(isContentPass, nameModelIndex);

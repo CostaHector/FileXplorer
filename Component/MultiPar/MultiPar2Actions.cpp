@@ -17,7 +17,7 @@ MultiPar2Actions& MultiPar2Actions::GetInst() {
 }
 
 QAction* MultiPar2Actions::newCreatePar2Action(int rateOfRedundancy) {
-  QAction* createParFile = new QAction{QIcon{":img/RATE_OF_REDUNDANCY_" + QString::number(rateOfRedundancy)}, //
+  QAction* createParFile = new QAction{QIcon{":img/RATE_OF_REDUNDANCY_" + QString::asprintf("%02d", rateOfRedundancy)}, //
                                        tr("Create PAR2 (%1%)").arg(rateOfRedundancy),                         //
                                        this};
   createParFile->setToolTip(QString{"Generate PAR2 recovery files at %1% redundancy"}.arg(rateOfRedundancy));
@@ -30,9 +30,10 @@ MultiPar2Actions::MultiPar2Actions(QObject* parent)
   : QObject{parent} {
   CREATE_PAR2_AG = new QActionGroup{this};
 
+  _CREATE_PAR2_FILES_05 = newCreatePar2Action(5);
+  _CREATE_PAR2_FILES_06 = newCreatePar2Action(6);
+  _CREATE_PAR2_FILES_08 = newCreatePar2Action(8);
   _CREATE_PAR2_FILES_10 = newCreatePar2Action(10);
-  _CREATE_PAR2_FILES_15 = newCreatePar2Action(15);
-  _CREATE_PAR2_FILES_20 = newCreatePar2Action(20);
 
   _CREATE_PAR2_FILES_CUSTOM = new QAction{QIcon{":img/RENAME"}, tr("Create PAR2 (Custom)"), this};
   _CREATE_PAR2_FILES_CUSTOM->setToolTip(tr("Generate PAR2 files with user-defined redundancy"));
@@ -104,7 +105,7 @@ void MultiPar2Actions::subscribe() {
 
 QWidget* MultiPar2Actions::GetCreatePar2ToolButton(QWidget* parent) {
   CHECK_NULLPTR_RETURN_NULLPTR(parent);
-  QList<QAction*> dropdownActions{_CREATE_PAR2_FILES_10, _CREATE_PAR2_FILES_15, _CREATE_PAR2_FILES_20, _CREATE_PAR2_FILES_CUSTOM, _CREATE_PAR2_FILES_AUTOMATIC};
+  QList<QAction*> dropdownActions{_CREATE_PAR2_FILES_05, _CREATE_PAR2_FILES_06, _CREATE_PAR2_FILES_08, _CREATE_PAR2_FILES_10, _CREATE_PAR2_FILES_CUSTOM, _CREATE_PAR2_FILES_AUTOMATIC};
   MenuToolButton* crtPar2Button = new (std::nothrow) MenuToolButton(dropdownActions,                              //
                                                                     QToolButton::MenuButtonPopup,                 //
                                                                     Qt::ToolButtonStyle::ToolButtonTextUnderIcon, //

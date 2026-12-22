@@ -14,6 +14,9 @@
 
 class FileOsWalker;
 struct KV;
+namespace TextDiffLineByLine {
+class DiffApplier;
+}
 
 class AdvanceRenamer : public QDialog {
   Q_OBJECT
@@ -22,42 +25,35 @@ class AdvanceRenamer : public QDialog {
   explicit AdvanceRenamer(QWidget* parent = nullptr);
   ~AdvanceRenamer();
 
-  void ReadSettings();
-
-  void initCommonSetting();
-  virtual void initExclusiveSetting() {}
-  QHBoxLayout* GetNameEditsLayout();
-  QDialogButtonBox* GetDlgButtonBox();
   void init();
 
-  void Subscribe();
   bool GetApplyResult() const { return m_bApplyResult; }
-  bool onApply(const bool isOnlyHelp = false);
-  void onRegex(const int regexState);
-  void onIncludingSub(int includingSubState);
-  void onNameExtRespective(int bStateIndependent);
+  bool IsIncludingRelatedFiles() const {return m_includeRelatedCB != nullptr && m_includeRelatedCB->isChecked(); }
 
   virtual bool isCaseChangedOnly() const { return false; }
-  virtual void FilterNames(FileOsWalker& /*walker*/) const {}
-  void UpdateNameAndExt();
+
   void InitTextEditContent(const QString& workPath, const QStringList& selectedNames);
   void OnlyTriggerRenameCore();
   void setNewBaseNames(const QStringList& newBaseNames);
   void setNewDotExts(const QStringList& dotExts);
   QStringList GetSelectedFilesFullPath() const { return mSelectedFilesFullPath; }
-  virtual void InitExtraCommonVariable() {}
-  virtual void InitExtraMemberWidget() {}
-  virtual QToolBar* InitControlTB() = 0;
-  virtual void extraSubscribe() {}
-  virtual QStringList RenameCore(const QStringList& replaceeList) const = 0;
-  virtual const QStringList& RenameCoreSuffix(const QStringList& replaceeList) const { return replaceeList; }
 
   QString windowTitleFormat = "%1 | %2";
 
  protected:
-  static constexpr char NAME_SEP = '\n';
-  void showEvent(QShowEvent* event) override;
+  virtual void InitExtraCommonVariable() {}
+  virtual void InitExtraMemberWidget() {}
+  virtual QToolBar* InitControlTB() = 0;
+  virtual void initExclusiveSetting() {}
+  virtual void extraSubscribe() {}
+  virtual QStringList RenameCore(const QStringList& replaceeList) const = 0;
+  virtual const QStringList& RenameCoreSuffix(const QStringList& replaceeList) const { return replaceeList; }
   virtual void InitDefaultConfigAfterItemsSpecified() {}
+  virtual void FilterNames(FileOsWalker& /*walker*/) const {}
+
+  static constexpr char NAME_SEP = '\n';
+
+  void showEvent(QShowEvent* event) override;
 
   QString preAt(int i) const {
     if (i < 0 || i >= mNames.size()) return "";
@@ -71,10 +67,14 @@ class AdvanceRenamer : public QDialog {
     if (i < 0 || i >= mNames.size()) return "";
     return mRelToNameWithNoRoot[i] + fileNameAt(i);
   }
+  int pathBeforeItemCharsCountAt(int i) const {
+    if (i < 0 || i >= mNames.size()) return 0;
+    return mWorkPath.size() + mRelToNameWithNoRoot[i].size();
+  }
 
-  QCheckBox* m_nameExtIndependent{nullptr};
+  QCheckBox* m_nameSeparateExtCB{nullptr};
   QCheckBox* m_recursiveCB{nullptr};
-  StateLabel* regexValidLabel{nullptr};
+  StateLabel* m_statusLabel{nullptr};
 
   QString mWorkPath;
   QStringList mSelectedNames;
@@ -95,18 +95,34 @@ class AdvanceRenamer : public QDialog {
   static QStringList MultiLineStr2StrList(const KV& kv);
 
  private:
+  void ReadSettings();
+  void initCommonSetting();
+  QHBoxLayout* GetNameEditsLayout();
+  QDialogButtonBox* GetDlgButtonBox();
+  void Subscribe();
+  void UpdateNameAndExt();
+
+  bool onApply(const bool isOnlyHelp = false);
+  void onIncludingSub(bool isIncludingDir);
+  void onNameExtRespective(bool bNameExtSeperate);
+
+  void onHelpRequested();
+  void onDiffApplyNow(bool bSkipIfLinesOverLimit);
   void SetApplyResult(bool applyResult) { m_bApplyResult = applyResult; }
-  bool IsIncludingRelatedFiles() const {return m_includeRelatedAct != nullptr && m_includeRelatedAct->isChecked(); }
+
   void onIncludingRelatedFilesToggled(bool bInclude);
+  bool m_hasInitDefaultConfigAfterItemsSpecified{false};
 
   QTextBrowser* m_commandsPreview{nullptr};
   QDialogButtonBox* m_buttonBox{nullptr};
 
-  QAction* m_includeRelatedAct{nullptr};
+  QCheckBox* m_includeRelatedCB{nullptr};
   QToolBar* m_controlBar{nullptr};
   QHBoxLayout* m_nameEditLayout{nullptr};
   QVBoxLayout* m_mainLayout{nullptr};
   bool m_bApplyResult{false};
+
+  TextDiffLineByLine::DiffApplier *m_diffApplier{nullptr};
 
   void saveDialogGeometry();
   QByteArray m_dialogGeometry;

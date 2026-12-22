@@ -464,7 +464,7 @@ private slots:
     QVERIFY(contextMenuEvent.isAccepted());
 
     { // bounder test
-      QVERIFY(browser.mBrowserMenu != nullptr);
+      QVERIFY(browser.m_browserMenu != nullptr);
       QVERIFY(browser.iconSize().isValid());
       browser.resizeEvent(nullptr); // should not crashdown
       QResizeEvent resizeEvent(QSize(300, 200), browser.size());

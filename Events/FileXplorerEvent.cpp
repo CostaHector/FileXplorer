@@ -6,8 +6,10 @@
 #include "FileOpActs.h"
 #include "JsonUpdater.h"
 #include "RenameActions.h"
+#include "RenameWidget_SecondaryName2PrimaryName.h"
 #include "RightClickMenuActions.h"
 #include "SystemAppHelper.h"
+#include "TypeFiltersNS.h"
 #include "VideoMetaRecordNormalizer.h"
 #include "ViewActions.h"
 #include "FileLeafAction.h"
@@ -321,7 +323,7 @@ bool FileXplorerEvent::on_ExtractImagesFromThumbnail(int beg, int end, bool skip
   return true;
 }
 
-bool FileXplorerEvent::on_GrabFramesFromVideos(int startPositionSecond, int intervalSecond, int framesCount, bool bSkipIfExist) {
+bool FileXplorerEvent::on_GrabFramesFromVideos(int startPositionMs, int intervalMs, int framesCount, bool bSkipIfExist) {
   if (!__CanNewItem()) {
     return false;
   }
@@ -329,7 +331,7 @@ bool FileXplorerEvent::on_GrabFramesFromVideos(int startPositionSecond, int inte
   QStringList videoFiles;
   videoFiles.reserve(mixedFiles.size());
   for (const QString& filePath : mixedFiles) {
-    if (!TYPE_FILTER::isDotExtVideo(PathTool::GetDotFileExtension(filePath))) {
+    if (!TypeFiltersNS::isPathVideo(filePath)) {
       continue;
     }
     videoFiles.push_back(filePath);
@@ -338,8 +340,8 @@ bool FileXplorerEvent::on_GrabFramesFromVideos(int startPositionSecond, int inte
     LOG_INFO_NP("Skip grab frames", "No video selected");
     return true;
   }
-  const int cnt = ImageTool::GrabFramesFromVideos(videoFiles, startPositionSecond, intervalSecond, framesCount, bSkipIfExist);
-  LOG_OK_P("Grab frames", "%d videos frame grabbed", cnt);
+  const int cnt = ImageTool::GrabFramesFromVideos(videoFiles, startPositionMs, intervalMs, framesCount, bSkipIfExist);
+  LOG_OK_P("Grab frames", "%d videos frame grabbed parm[start:%d interval:%d cnt:%d]", cnt, startPositionMs, intervalMs, framesCount);
   return true;
 }
 
@@ -601,7 +603,7 @@ void FileXplorerEvent::subscribe() {
   }
 
   {
-    auto& rulerInst = g_NameRulerActions();
+    auto& rulerInst = FileRenameRulerActions::GetInst();
     connect(rulerInst._NAME_RULER, &QAction::triggered, this, &FileXplorerEvent::on_NameStandardize);
   }
 
@@ -643,6 +645,10 @@ void FileXplorerEvent::subscribe() {
     connect(renameInst._STR_REPLACER, &QAction::triggered, this, [this]() -> void {
       RenameWidget_Replace pReplacer;
       on_Rename(pReplacer);
+    });
+    connect(renameInst._SECONDARY_NAME_2_PRIMARY_NAME, &QAction::triggered, this, [this]() -> void {
+      RenameWidget_SecondaryName2PrimaryName pReplaceSecondaryName2PrimaryName;
+      on_Rename(pReplaceSecondaryName2PrimaryName);
     });
     connect(renameInst._CONTINUOUS_NUMBERING, &QAction::triggered, this, [this]() -> void {
       RenameWidget_ConsecutiveFileNo pNoConsecutive;
@@ -722,15 +728,15 @@ void FileXplorerEvent::on_Rename(AdvanceRenamer& renameWid) {
     LOG_WARN_NP("[Abort] Current view not support rename", _contentPane->GetCurViewName());
     return;
   }
-  const QString& currentPath{_contentPane->getRootPath()};
+  const QString currentPath{_contentPane->getRootPath()};
   if (PathTool::isLinuxRootOrWinEmpty(currentPath)) {
     LOG_WARN_NP("[Abort] Path root or empty", currentPath);
     return;
   }
 
-  const QStringList& preNames = _contentPane->getFileNamesRelativeToRootPath();
+  const QStringList preNames = _contentPane->getFileNamesRelativeToRootPath();
   if (preNames.isEmpty()) {
-    LOG_WARN_NP("[Skip] Nothing selected", "return");
+    LOG_WARN_NP("[Skip] Nothing selected", "select some items at first");
     return;
   }
   FileBatchOps::prepareRenameDialog(renameWid, currentPath, preNames);
@@ -740,7 +746,7 @@ void FileXplorerEvent::on_Rename(AdvanceRenamer& renameWid) {
 
   const FileBatchOps::OpStatus r = FileBatchOps::execRenameDialog(renameWid);
   if (r == FileBatchOps::OpStatus::SKIP) {
-    LOG_INFO_P("[Cancel] rename", "User cancel rename %d item(s)", preNames.size());
+    LOG_INFO_P("[Cancel] rename", "User cancel rename %d item(s) bIncludeRelated:%d", preNames.size(), renameWid.IsIncludingRelatedFiles());
     guard.disable();
   }
 }

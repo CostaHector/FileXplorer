@@ -7,7 +7,6 @@
 #include "PathKey.h"
 #include "Configuration.h"
 #include "TDir.h"
-#include "PublicVariable.h"
 
 #include <QFileDialog>
 #include <QPushButton>

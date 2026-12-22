@@ -13,6 +13,10 @@ struct IMG_INFO_DATA_T {
     m_commonFileHash.swap(rhs.m_commonFileHash);
     m_commonFileSizeSet.swap(rhs.m_commonFileSizeSet);
   }
+  void clear() {
+    m_commonFileHash.clear();
+    m_commonFileSizeSet.clear();
+  }
 
   bool contains(const QByteArray& hash) const { return m_commonFileHash.contains(hash); }
   void insert(const QByteArray& hash) { m_commonFileHash.insert(hash); }

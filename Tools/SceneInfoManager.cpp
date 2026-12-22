@@ -1,5 +1,5 @@
 #include "SceneInfoManager.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "SceneMixed.h"
 #include "JsonHelper.h"
 #include "PathTool.h"
@@ -53,7 +53,7 @@ JsonOp::Counter ScnMgr::operator()(const QString& rootPath) {  // will iterate a
 }
 
 int ScnMgr::UpdateScnFiles(const QString& rootPath) {
-  QDirIterator jsonIt{rootPath, TYPE_FILTER::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator jsonIt{rootPath, TypeFiltersNS::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
   QMap<QString, SceneInfoList> folder2Scenes;  // relativePathToJsonFile -> scenes
   int scnTotalCnt = 0;
   while (jsonIt.hasNext()) {

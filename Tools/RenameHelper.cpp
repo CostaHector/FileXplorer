@@ -3,6 +3,20 @@
 #include "ItemsPileCategory.h"
 
 namespace RenameHelper {
+QString RmvBelongLetter(const QString& word) {
+  QString s = word.trimmed();
+  if (s.endsWith("'s")) {
+    s.chop(2);
+  } else if (s.endsWith("'")) {
+    s.chop(1);
+  }
+  return s;
+}
+
+bool IsNameWordChar(QChar ch) {
+  return ch.isLetterOrNumber() || ch == '@' || ch == '-' || ch == '_' || ch == '\'';
+}
+
 QStringList SpecialDigitReplace2Char(const QStringList& replaceeList) {
   if (replaceeList.isEmpty()) {
     return {};
@@ -71,7 +85,7 @@ QStringList NumerizeRename(const QStringList& replaceeList,
                            const QString& baseName,
                            const int startInd,
                            const QString& namePattern,
-                           bool bUniqueExtCounter) {
+                           bool bCounterExtByExt) {
   if (replaceeList.isEmpty()) {
     return {};
   }
@@ -86,15 +100,7 @@ QStringList NumerizeRename(const QStringList& replaceeList,
 
   QStringList numerizedNames;
   numerizedNames.reserve(suffixs.size());
-  if (!bUniqueExtCounter) {                         // 不区分后缀, 统一计数
-    const int val = startInd + suffixs.size() - 1;  // start 9, len 1, max index should be 9, not 10
-    const int fieldWidth{GetDigitsCount(val)};
-    // 补充0到fieldWidth位
-    for (int i = 0; i < suffixs.size(); ++i) {
-      numerizedNames.push_back(GetNameWithPatternIndex(baseName, namePattern, i + startInd, fieldWidth));
-    }
-    return numerizedNames;
-  } else {  // 区分后缀, 独立计数
+  if (bCounterExtByExt) {  // 按照后缀, 独立计数
     QMap<QString, int> sufCntMap;
     for (const QString& suf : suffixs) {
       auto extIt = sufCntMap.find(suf);
@@ -123,8 +129,15 @@ QStringList NumerizeRename(const QStringList& replaceeList,
       numerizedNames.append(GetNameWithPatternIndex(baseName, namePattern, sufCurIndex[suf], suf2fieldWidth[suf]));
       sufCurIndex[suf] += 1;
     }
-    return numerizedNames;
+  } else {                // 不区分后缀统一计数
+    const int val = startInd + suffixs.size() - 1;  // start 9, len 1, max index should be 9, not 10
+    const int fieldWidth{GetDigitsCount(val)};
+    // 补充0到fieldWidth位
+    for (int i = 0; i < suffixs.size(); ++i) {
+      numerizedNames.push_back(GetNameWithPatternIndex(baseName, namePattern, i + startInd, fieldWidth));
+    }
   }
+  return numerizedNames;
 }
 
 /// @par insertAt: >=0 代表在指定位置插入, <0 代表在末尾编号前插入, 没有编号时则在末尾插入
@@ -187,6 +200,95 @@ QStringList PrependParentFolderNameToFileName(const QStringList& parentFolders, 
     }
   }
   return ansNames;
+}
+
+QString SecondaryName2PrimaryName(const QString& sentence, int maxWords, const QHash<QString, QString>& secondary2primary) {
+  if (sentence.isEmpty() || maxWords <= 0 || secondary2primary.isEmpty()) {
+    return sentence;
+  }
+
+  // 1) 切词，保留每个词在原文中的位置，分隔符原样不动
+  QList<QPair<int, int>> spans;   // 词 [begin, end)
+  int tokenBegin = -1;
+  for (int i = 0; i < sentence.size(); ++i) {
+    if (IsNameWordChar(sentence.at(i))) {
+      if (tokenBegin < 0) {
+        tokenBegin = i;
+      }
+    } else if (tokenBegin >= 0) {
+      spans.append(qMakePair(tokenBegin, i));
+      tokenBegin = -1;
+    }
+  }
+  if (tokenBegin >= 0) {
+    spans.append(qMakePair(tokenBegin, sentence.size()));
+  }
+  if (spans.isEmpty()) {
+    return sentence;
+  }
+
+  const int N = spans.size();
+  QString out;
+  out.reserve(sentence.size() + 32);
+  int lastEnd = 0;
+  int i = 0;
+  while (i < N) {
+    bool replaced = false;
+    const int maxWindow = qMin(maxWords, N - i);
+    for (int window = maxWindow; window >= 1; --window) {
+      // 2) 组 key：只有末词剥所有格，其余原样；整体小写后查表
+      QString key;
+      QString belongSuffix;
+      for (int k = i; k < i + window; ++k) {
+        const QString token = sentence.mid(spans[k].first, spans[k].second - spans[k].first);
+        const bool isLast = (k == i + window - 1);
+        const QString word = isLast ? RmvBelongLetter(token) : token;
+        if (isLast) {
+          belongSuffix = token.mid(word.size());   // "'s" 或 "'"，词内无空白故 trimmed 不影响
+        }
+        if (!key.isEmpty()) {
+          key += ' ';
+        }
+        key += word;
+      }
+      const auto foundIt = secondary2primary.constFind(key.toLower());
+      if (foundIt == secondary2primary.constEnd()) {
+        continue;
+      }
+      const QString& primary = foundIt.value();
+      if (primary.isEmpty() || key == primary) {
+        // 空值/自映射不改
+        continue;
+      }
+
+      // 3) 覆盖整段（含末词的撇号），所有格后缀接在主名之后
+      out += sentence.mid(lastEnd, spans[i].first - lastEnd);
+      out += primary;
+      out += belongSuffix;
+      lastEnd = spans[i + window - 1].second;
+      i += window;
+      replaced = true;
+      break;
+    }
+    if (!replaced) {
+      ++i;
+    }
+  }
+  out += sentence.mid(lastEnd);
+  return out;
+}
+
+QStringList ReplaceSecondaryNameByPrimaryName(const QStringList& replaceeList, int maxWords, const QHash<QString, QString>& secondary2primary) {
+  if (replaceeList.isEmpty() || maxWords <= 0 || secondary2primary.isEmpty()) {
+    return replaceeList;
+  }
+  QStringList primaryNames;
+  primaryNames.reserve(replaceeList.size());
+  for (const QString& replacee: replaceeList) {
+    const QString primaryName = SecondaryName2PrimaryName(replacee, maxWords, secondary2primary);
+    primaryNames.push_back(primaryName);
+  }
+  return primaryNames;
 }
 
 }  // namespace RenameHelper

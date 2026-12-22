@@ -1,5 +1,5 @@
 #include "FileSystemItemFilter.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -56,5 +56,5 @@ QStringList FileSystemItemFilter::FilesOut(const QStringList& items, const QStri
 }
 
 QStringList FileSystemItemFilter::MP4Out(const QStringList& items) {
-  return FilesOut(items, TYPE_FILTER::VIDEO_TYPE_SET);
+  return FilesOut(items, TypeFiltersNS::VIDEO_TYPE_SET);
 }

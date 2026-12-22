@@ -1,18 +1,20 @@
 #include "CastManager.h"
 #include "JsonRenameRegex.h"
-#include "SystemPath.h"
+#include "RenameHelper.h"
 #include "Logger.h"
 #include <QDir>
-#include <QDirIterator>
 #include <QTextStream>
 
 template class SingletonManager<CastManager, CAST_MGR_DATA_T>;
 
-CastManager::CastManager() {
 #ifndef RUNNING_UNIT_TESTS
+#include "SystemPath.h"
+CastManager::CastManager() {
   InitializeImpl(SystemPath::GetActorsListFilePath(), SystemPath::GetMononymActorsListFilePath());
-#endif
 }
+#else
+CastManager::CastManager() = default;
+#endif
 
 void CastManager::InitializeImpl(const QString& path, const QString& blackPath) {
   mLocalFilePath = path;
@@ -144,16 +146,6 @@ QStringList CastManager::SplitSentence(QString sentence) {
   return sentence.split(AT_LEAST_1_SPACE_COMP);
 }
 
-QString CastManager::RmvBelongLetter(const QString& word) {
-  QString s = word.trimmed();
-  if (s.endsWith("'s")) {
-    s.chop(2);
-  } else if (s.endsWith("'")) {
-    s.chop(1);
-  }
-  return s;
-}
-
 QStringList CastManager::FilterPerformersOut(const QStringList& words, const bool bIsActorFromSingleWordStudio) const {
   if (words.isEmpty()) {
     return {};
@@ -164,7 +156,7 @@ QStringList CastManager::FilterPerformersOut(const QStringList& words, const boo
   const int N = words.size();
   while (i < N) {
     if (i < N - 2) {
-      const QString& w3 = words[i] + " " + words[i + 1] + " " + RmvBelongLetter(words[i + 2]);
+      const QString& w3 = words[i] + " " + words[i + 1] + " " + RenameHelper::RmvBelongLetter(words[i + 2]);
       if (actorsSet.contains(w3.toLower())) {
         actorsList.append(w3);
         i += 3;
@@ -172,14 +164,14 @@ QStringList CastManager::FilterPerformersOut(const QStringList& words, const boo
       }
     }
     if (i < N - 1) {
-      const QString& w2 = words[i] + " " + RmvBelongLetter(words[i + 1]);
+      const QString& w2 = words[i] + " " + RenameHelper::RmvBelongLetter(words[i + 1]);
       if (actorsSet.contains(w2.toLower())) {
         actorsList.append(w2);
         i += 2;
         continue;
       }
     }
-    const QString& w1 = RmvBelongLetter(words[i]);
+    const QString& w1 = RenameHelper::RmvBelongLetter(words[i]);
     if (!w1.isEmpty()
         && (actorsSet.contains(w1.toLower())                                              //
             || (bIsActorFromSingleWordStudio && mSingleWordActors.contains(w1.toLower())) //

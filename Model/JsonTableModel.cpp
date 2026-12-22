@@ -1,7 +1,7 @@
 #include "JsonTableModel.h"
 #include "NameTool.h"
 #include "StudiosManager.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "DataFormatter.h"
 #include "CastManager.h"
 #include "PathTool.h"
@@ -142,7 +142,7 @@ int JsonTableModel::setRootPath(const QString& path, bool isForce) {
   }
 
   QVector<JsonPr> tempCachedJsons;
-  QDirIterator it{path, TYPE_FILTER::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{path, TypeFiltersNS::JSON_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
   while (it.hasNext()) {
     it.next();
     tempCachedJsons.append(JsonPr::fromJsonFile(it.filePath()));
@@ -634,7 +634,7 @@ int JsonTableModel::FormatCast(const QModelIndexList& rowIndexes) {
 
 QHash<QString, QString> JsonTableModel::GetVidBaseName2FullPath() const {
   QHash<QString, QString> vidBaseName2FullPath;
-  QDirIterator it{mRootPath, TYPE_FILTER::VIDEO_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+  QDirIterator it{mRootPath, TypeFiltersNS::VIDEO_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
   while (it.hasNext()) {
     QString vidFullPath = it.next();
     QString vidBaseName = PathTool::GetFileNameExtRemoved(vidFullPath);
@@ -700,7 +700,7 @@ int JsonTableModel::JsonFieldValueUpdateCore(const QModelIndexList& rowIndexes, 
     }
   }
   if (maxRow < 0 || minRow > maxRow) {
-    LOG_W("Cast Field of %d row(s) NO format at all", rowIndexes.size());
+    LOG_D("Json Field of %d row(s) NO change at all", rowIndexes.size());
     return 0;
   }
   const QModelIndex& frontInd = sibling(minRow, field, {});

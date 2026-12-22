@@ -37,8 +37,10 @@ class CastAkasManagerTest : public PlainTestSuite {
   void contents_ok() {
     QVERIFY(pCastAka != nullptr);
     CAST_AKA_MGR_DATA_T& akaMap = pCastAka->CastAkaMap();
-    QVERIFY(akaMap.contains("Captain America"));
-    QVERIFY(akaMap.contains("Cristiano Ronaldo"));
+    QCOMPARE(akaMap.value("steve", ""), "Captain America");
+    QCOMPARE(akaMap.value("captain america", ""), "Captain America");
+    QCOMPARE(akaMap.value("cr7", ""), "Cristiano Ronaldo");
+    QCOMPARE(akaMap.value("cristiano ronaldo", ""), "Cristiano Ronaldo");
 
     QCOMPARE(pCastAka->ForceReloadImpl(), 0); // unchange
   }

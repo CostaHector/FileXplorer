@@ -20,6 +20,7 @@ public:
   QLineEdit*      mOriBelongToEdit{nullptr};
   QSpinBox*       mHeightEdit{nullptr};
   QSpinBox*       mSizeEdit{nullptr};
+  QLineEdit*      mNationEdit{nullptr};
   QPlainTextEdit* mDetailEdit{nullptr};
 
 #ifdef RUNNING_UNIT_TESTS

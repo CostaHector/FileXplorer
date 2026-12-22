@@ -2,6 +2,7 @@
 #include "FileSystemModel.h"
 #include "AdvanceSearchModel.h"
 #include "FdBasedDbModel.h"
+#include "PublicCheckMacro.h"
 #include <QApplication>
 #include <QClipboard>
 

@@ -1,6 +1,6 @@
 #include "FolderNxtAndLastIterator.h"
 #include "Logger.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "PathTool.h"
 #include <QDirIterator>
 
@@ -9,11 +9,11 @@ FolderNxtAndLastIterator FolderNxtAndLastIterator::GetInstsNaviFolders() {
 }
 
 FolderNxtAndLastIterator FolderNxtAndLastIterator::GetInstsNaviImages(bool bIncludingSubDir) {
-  return FolderNxtAndLastIterator{TYPE_FILTER::IMAGE_TYPE_SET, QDir::Filter::Files, bIncludingSubDir};
+  return FolderNxtAndLastIterator{TypeFiltersNS::IMAGE_TYPE_SET, QDir::Filter::Files, bIncludingSubDir};
 }
 
 FolderNxtAndLastIterator* FolderNxtAndLastIterator::NewInstsNaviVideos(bool bIncludingSubDir) {
-  return new FolderNxtAndLastIterator{TYPE_FILTER::AI_DUP_VIDEO_TYPE_SET, QDir::Filter::Files, bIncludingSubDir};
+  return new FolderNxtAndLastIterator{TypeFiltersNS::AI_DUP_VIDEO_TYPE_SET, QDir::Filter::Files, bIncludingSubDir};
 }
 
 FolderNxtAndLastIterator::FolderNxtAndLastIterator(const QStringList& nameFilters, QDir::Filters dirFilters, bool bIncludingSubDir)

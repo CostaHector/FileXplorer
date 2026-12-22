@@ -1,13 +1,13 @@
 ﻿#include "ItemsUnpacker.h"
 #include "PathTool.h"
-#include "ItemsPileCategory.h"
+#include "TypeFiltersNS.h"
+#include "RelatedHelper.h"
 #include "UndoRedo.h"
 #include "Logger.h"
 
 #include <QRegularExpression>
 #include <QDir>
 
-using namespace ItemsPileCategory;
 using namespace FileOperatorType;
 
 QMap<QString, QStringList> ItemsUnpacker::GetFolder2ItemsMapByCurPath(const QString& path) {
@@ -29,31 +29,22 @@ bool ItemsUnpacker::CanExtractOut(const QStringList& items) {
 
   QString noNumberName;
   QRegularExpressionMatch result;
-  static const T_DOT_EXT_2_TYPE& dotExt2TypeHash = GetTypeFromDotExtension();
   for (const QString& medName : items) {
-    QString baseName, ext;
-    std::tie(baseName, ext) = PathTool::GetBaseNameExt(medName);
+    QString baseName, dotExt;
+    std::tie(baseName, dotExt) = PathTool::GetBaseNameExt(medName);
     noNumberName = baseName;
-    auto typeEnum = dotExt2TypeHash.value(ext.toLower(), SCENE_COMPONENT_TYPE::OTHER);
+    const TypeFiltersNS::SceneComponentType typeEnum = TypeFiltersNS::GetTypeFromDotExtension(dotExt.toLower(), TypeFiltersNS::OTHER);
     switch (typeEnum) {
-      case IMG: {
-        int noTimestampLen = -1;
-        if (baseName.endsWith(PathTool::THUMBNAIL_FILE_ABBR)) {
-          noNumberName.chop(sizeof(PathTool::THUMBNAIL_FILE_ABBR) - 1);
-        } else if ((result = IMG_PILE_NAME_PATTERN.match(baseName)).hasMatch()) {
-          noNumberName = result.captured(1);
-        } else if ((noTimestampLen = ItemsPileCategory::GetImageNoTimeStampPatternLength(medName)) >= 0) {
-          noNumberName = medName.left(noTimestampLen);
-          noNumberName = PathTool::GetBaseName(noNumberName);
-        }
+      case TypeFiltersNS::IMG: {
+        RelatedHelper::ChopImageTrailingNumberTimeStampTN(noNumberName);
         break;
       }
-      case VID: {
+      case TypeFiltersNS::VID: {
         noNumberName = baseName;
         break;
       }
-      case JSON:
-      case OTHER:
+      case TypeFiltersNS::JSON:
+      case TypeFiltersNS::OTHER:
         break;
     }
     if (stdName.isEmpty()) {

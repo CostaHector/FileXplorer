@@ -30,6 +30,10 @@ QLabel[needFloatingAndCodeFontFamilyFlag="true"] {
     background: transparent;
     font-family: "%6";
 }
+QLabel[selectionFrameFlag="true"] {
+  background-color: rgba(255, 0, 0, 40);
+  border: 1px dashed rgb(255, 0, 0);
+}
 
 QLineEdit {
     border: 1px solid #CCEBFF;

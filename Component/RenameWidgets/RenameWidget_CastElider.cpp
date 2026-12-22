@@ -7,39 +7,40 @@
 constexpr int RenameWidget_CastElider::JSON_BASENAME_LENGTH_MIN, RenameWidget_CastElider::JSON_BASENAME_LENGTH_MAX;
 
 RenameWidget_CastElider::~RenameWidget_CastElider() {
-  setConfig(RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH, m_JsonBaseNameMaxLength);
+  setConfig(RenamerKey::FULL_PATH_END_LENGTH, m_fullpathLengthEndValue);
 }
 
 void RenameWidget_CastElider::initExclusiveSetting() {
   m_recursiveCB->setEnabled(false);
   m_recursiveCB->setChecked(false);
 
-  m_nameExtIndependent->setEnabled(false);
-  m_nameExtIndependent->setChecked(true);
+  m_nameSeparateExtCB->setEnabled(false);
+  m_nameSeparateExtCB->setChecked(true);
 }
 
 QToolBar* RenameWidget_CastElider::InitControlTB() {
   auto* elideSectionTb = new (std::nothrow) QToolBar{"Drop Control Toolbar", this};
   CHECK_NULLPTR_RETURN_NULLPTR(elideSectionTb);
-  auto* pMaxPathLength = new (std::nothrow) QLabel{tr("Json file basename MAX length:"), elideSectionTb};
-  CHECK_NULLPTR_RETURN_NULLPTR(pMaxPathLength);
+  auto* pFullPathEndLengthLabel = new (std::nothrow) QLabel{tr("Full path length limit (excl.):"), elideSectionTb};
+  CHECK_NULLPTR_RETURN_NULLPTR(pFullPathEndLengthLabel);
 
-  elideSectionTb->addWidget(pMaxPathLength);
-  elideSectionTb->addWidget(m_maxNameLength);
+  elideSectionTb->addWidget(pFullPathEndLengthLabel);
+  elideSectionTb->addWidget(m_fullpathEndLengthLE);
   elideSectionTb->addSeparator();
   elideSectionTb->addWidget(m_recursiveCB);
-  elideSectionTb->addWidget(m_nameExtIndependent);
+  elideSectionTb->addWidget(m_nameSeparateExtCB);
   return elideSectionTb;
 }
 
 void RenameWidget_CastElider::extraSubscribe() {
-  connect(m_maxNameLength, &QLineEdit::textEdited, this, &RenameWidget_CastElider::onJsonBaseNameMaxLengthChanged);
+  connect(m_fullpathEndLengthLE, &QLineEdit::textEdited, this, &RenameWidget_CastElider::onFullPathEndLengthChanged);
 }
 
 void RenameWidget_CastElider::InitExtraMemberWidget() {
-  m_JsonBaseNameMaxLength = getConfig(RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH).toInt();
-  m_maxNameLength = new (std::nothrow) QLineEdit{QString::number(m_JsonBaseNameMaxLength), this};
-  CHECK_NULLPTR_RETURN_VOID(m_maxNameLength);
+  m_fullpathLengthEndValue = getConfig(RenamerKey::FULL_PATH_END_LENGTH).toInt();
+  m_fullpathEndLengthLE = new (std::nothrow) QLineEdit{QString::number(m_fullpathLengthEndValue), this};
+  CHECK_NULLPTR_RETURN_VOID(m_fullpathEndLengthLE);
+  m_fullpathEndLengthLE->setToolTip("Full path length upper bound (exclusive). The bound itself is not included.");
 }
 
 void RenameWidget_CastElider::InitExtraCommonVariable() {
@@ -48,7 +49,7 @@ void RenameWidget_CastElider::InitExtraCommonVariable() {
   setWindowIcon(QIcon(":/JsonEditor/FILENAME_FROM_JSON_NAME"));
 }
 
-bool RenameWidget_CastElider::onJsonBaseNameMaxLengthChanged(const QString& maxNameLengthStr) {
+bool RenameWidget_CastElider::onFullPathEndLengthChanged(const QString& maxNameLengthStr) {
   bool isnumeric = false;
   const int maxNameLength = maxNameLengthStr.toInt(&isnumeric);
   if (!isnumeric) {
@@ -56,16 +57,16 @@ bool RenameWidget_CastElider::onJsonBaseNameMaxLengthChanged(const QString& maxN
     return false;
   }
 
-  if (RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH.pChecker) {
-    if (!RenamerKey::JSON_BASENAME_DEFAULT_MAX_LENGTH.pChecker(maxNameLength)) {
+  if (RenamerKey::FULL_PATH_END_LENGTH.pChecker) {
+    if (!RenamerKey::FULL_PATH_END_LENGTH.pChecker(maxNameLength)) {
       LOG_W("Insert index[%d] out of range", maxNameLength);
       return false;
     }
   }
-  if (m_JsonBaseNameMaxLength == maxNameLength) {
+  if (m_fullpathLengthEndValue == maxNameLength) {
     return false;
   }
-  m_JsonBaseNameMaxLength = maxNameLength;
+  m_fullpathLengthEndValue = maxNameLength;
   OnlyTriggerRenameCore();
   return true;
 }
@@ -113,9 +114,13 @@ QStringList RenameWidget_CastElider::RenameCore(const QStringList& replaceeList)
     const int coreNameEndAt = relativeJsonFilePath.size() - (sizeof(".json") - 1);
     const QString& coreName = relativePath2relatedFile.mid(coreNameStartAt, coreNameEndAt - coreNameStartAt);
 
-    const int postfixWithoutExtLen = relativePath2relatedFile.size() - coreNameEndAt - mExts[i].size();
-    newNames.push_back(NameTool::ComposeNameWithinLimit(coreName, castList, m_JsonBaseNameMaxLength)
-                       + relativePath2relatedFile.mid(coreNameEndAt, postfixWithoutExtLen));
+    // 计算预留字符数给Name和Cast拼接, 两种方式, 这里采用2
+    // 1: 上限-前缀长度-后置后缀, 非item的前面都视为前缀, 从coreNameEndAt开始到均视为后置后缀, 此时会导致.json, .jpg省略不同导致无法分组, 影响Scene视图
+    // 2: 上限-前缀长度-".json", 就可以分组到一起了
+    const QString textAfterBase = relativePath2relatedFile.mid(coreNameEndAt).chopped(mExts[i].size());
+    // const int charsCntLeftForCoreName = m_fullpathLengthEndValue - pathBeforeItemCharsCountAt(i) - relativePath2relatedFile.midRef(coreNameEndAt).size();
+    const int charsCntLeftForCoreName = m_fullpathLengthEndValue - pathBeforeItemCharsCountAt(i) - (sizeof(".json") - 1);
+    newNames.push_back(NameTool::ComposeNameWithinLimit(coreName, castList, charsCntLeftForCoreName) + textAfterBase);
   }
   return newNames;
 }

@@ -1,7 +1,7 @@
 #include "VideoTableModel.h"
 #include "VideoDurationGetter.h"
 #include "PathTool.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "DataFormatter.h"
 #include "RateHelper.h"
 #include "Logger.h"
@@ -65,7 +65,7 @@ int VideoTableModel::setRootPath(const QString& rootPath, VideoFindMode findMode
   QList<QFileInfo> mediaFileInfoLst;
   mediaFileInfoLst.reserve(8);
   if (mFindMode == VideoFindMode::INCLUDING_SUBDIRECTORY) {
-    QDirIterator it{mPlayPath, TYPE_FILTER::VIDEO_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
+    QDirIterator it{mPlayPath, TypeFiltersNS::VIDEO_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
     while (it.hasNext()) {
       it.next();
       mediaFileInfoLst.push_back(it.fileInfo());
@@ -74,7 +74,7 @@ int VideoTableModel::setRootPath(const QString& rootPath, VideoFindMode findMode
     static const auto GetDirectMediaFileInfo = [](const QString& path, bool bSkipIfSpecial) -> QList<QFileInfo> {
       QList<QFileInfo> fiInfoLst;
       QDir dir{path, "", QDir::SortFlag::Name, QDir::Filter::Files};
-      dir.setNameFilters(TYPE_FILTER::VIDEO_TYPE_SET);
+      dir.setNameFilters(TypeFiltersNS::VIDEO_TYPE_SET);
       for (const QFileInfo& fi : dir.entryInfoList()) {
         if (bSkipIfSpecial && fi.size() < 10 * 1024 * 1024) {
           continue;

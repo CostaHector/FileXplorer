@@ -1,7 +1,7 @@
 #include "ImageTool.h"
 #include "StringTool.h"
 #include "PathTool.h"
-#include "PublicVariable.h"
+#include "TypeFiltersNS.h"
 #include "Configuration.h"
 #include "Logger.h"
 #include "DataFormatter.h"
@@ -14,11 +14,6 @@
 #include <QImageReader>
 
 namespace ImageTool {
-bool IsFileAbsPathImage(const QString& fileAbsPath) {
-  // .jpg, .webp, .avif
-  return TYPE_FILTER::isDotExtImage(PathTool::GetDotFileExtension(fileAbsPath));
-}
-
 bool IsGifFile(const QString& fileAbsPath) {
   return fileAbsPath.endsWith(".gif", Qt::CaseInsensitive);
 }
@@ -51,7 +46,7 @@ QPixmap GetPixmapFromCached(const QString& fileAbsPath, int expectWidth, int exp
   if (QPixmapCache::find(imgKey, &pm)) {
     return pm;
   }
-  if (fileAbsPath.startsWith(':') || IsFileAbsPathImage(fileAbsPath)) {
+  if (fileAbsPath.startsWith(':') || TypeFiltersNS::isPathImage(fileAbsPath)) {
     if (QFile{fileAbsPath}.size() > 10 * 1024 * 1024) { // 10MB
       return {};                                        // image files too large
     }
@@ -128,7 +123,7 @@ int CreateThumbnailForAllDirectFoldersUnder(const QString& folderPath, bool bSki
   int thumbnailCrtCnt{0};
   QDir dir{folderPath, "", QDir::SortFlag::Name, QDir::Filter::Dirs | QDir::Filter::NoDotAndDotDot};
   QDir subFolderDir{"", "", QDir::SortFlag::Name, QDir::Filter::Files};
-  subFolderDir.setNameFilters(TYPE_FILTER::IMAGE_TYPE_SET);
+  subFolderDir.setNameFilters(TypeFiltersNS::IMAGE_TYPE_SET);
   for (const QString& folderName : dir.entryList()) {
     const QString dirPath{dir.absoluteFilePath(folderName)};
     subFolderDir.setPath(dirPath);
@@ -179,7 +174,8 @@ bool CreateThumbnailCore(const QString& srcImgAbsPath, const QString& dstThumbna
   return true;
 }
 
-int GrabFramesFromVideos(const QStringList& videosAbsPath, int startPositionMS, int intervalSecond, int framesCount, bool bSkipIfExist) {
+// return number of video generated frame image
+int GrabFramesFromVideos(const QStringList& videosAbsPath, int startPositionMS, int intervalMs, int framesCount, bool bSkipIfExist) {
   if (videosAbsPath.isEmpty()) {
     return 0;
   }
@@ -196,7 +192,7 @@ int GrabFramesFromVideos(const QStringList& videosAbsPath, int startPositionMS, 
 
     bool bNeedGrab{false};
     for (int i = 0; i < framesCount; ++i) {
-      const int positionMs = startPositionMS + i * intervalSecond * 1000;
+      const int positionMs = startPositionMS + i * intervalMs;
       const QString timeStamp = QDateTime::fromMSecsSinceEpoch(positionMs, Qt::UTC).toString("HHmmss.zzz");
       const QString destOutputImgPath{PathTool::GetFileNameExtRemoved(vidAbsPath) + "_" + timeStamp + ".jpg"};
       if (bSkipIfExist && QFile::exists(destOutputImgPath)) {

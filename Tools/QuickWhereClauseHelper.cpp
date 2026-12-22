@@ -1,7 +1,6 @@
 #include "QuickWhereClauseHelper.h"
 #include "StringTool.h"
 #include "MovieDBModelField.h"
-#include "PublicCheckMacro.h"
 #include "PathTool.h"
 #include <QSet>
 #include <QSqlQuery>
@@ -66,6 +65,7 @@ QString InfixNotation2RPN2Value(const QString& infixNot,       //
       }
       // autoCompleteAka
       const QString& perf = infixNot.mid(startIndex, i - startIndex);
+      // 使用primary name去查找
       values << unaryCondition.arg(ALIAS_MAP.value(perf, perf));
 
       // right now the i points to

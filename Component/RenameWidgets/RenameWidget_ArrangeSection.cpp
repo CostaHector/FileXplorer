@@ -6,9 +6,9 @@
 #include "NameSectionArrange.h"
 
 void RenameWidget_ArrangeSection::initExclusiveSetting() {
-  m_nameExtIndependent->setEnabled(false);
-  m_nameExtIndependent->setChecked(true);
-  regexValidLabel->setVisible(true);
+  m_nameSeparateExtCB->setEnabled(false);
+  m_nameSeparateExtCB->setChecked(true);
+  m_statusLabel->setHidden(false);
 }
 
 auto RenameWidget_ArrangeSection::extraSubscribe() -> void {
@@ -84,12 +84,12 @@ QStringList RenameWidget_ArrangeSection::RenameCore(const QStringList& replaceeL
   if (_SWAP_SECTION_AT_2_INDEXES->isChecked()) {
     if (!SubscriptsStr2Int(m_swap2Index->currentText(), sortedSequenceIndex)) {
       LOG_W("Swapped 2 indexes[%s] invalid, not number element find", qPrintable(m_sectionsUsedToJoin->currentText()));
-      regexValidLabel->ToNotSaved();
+      m_statusLabel->ToNotSaved();
       return {};
     }
     if (sortedSequenceIndex.size() != 2) {
       LOG_W("Swapped 2 indexes[%s] invalid must 2 number but [%d] number(s) in factor", qPrintable(m_sectionsUsedToJoin->currentText()), sortedSequenceIndex.size());
-      regexValidLabel->ToNotSaved();
+      m_statusLabel->ToNotSaved();
       return {};
     }
     setConfig(RenamerKey::ARRANGE_SECTION_INDEX, m_swap2Index->currentText());
@@ -97,17 +97,17 @@ QStringList RenameWidget_ArrangeSection::RenameCore(const QStringList& replaceeL
   } else if (_SECTIONS_USED_TO_JOIN->isChecked()) {
     if (!SubscriptsDigitChar2Int(m_sectionsUsedToJoin->currentText(), sortedSequenceIndex)) {
       LOG_W("Sorted arrange indexes[%s] invalid", qPrintable(m_sectionsUsedToJoin->currentText()));
-      regexValidLabel->ToNotSaved();
+      m_statusLabel->ToNotSaved();
       return {};
     }
     nsa = NameSectionArrange(sortedSequenceIndex, bRecordWasted, bChopPostFix);
   } else {
     LOG_W("Section arrange method not found");
-    regexValidLabel->ToNotSaved();
+    m_statusLabel->ToNotSaved();
     return {};
   }
 
-  regexValidLabel->ToSaved();
+  m_statusLabel->ToSaved();
 
   const QStringList& newNames = nsa.BatchSwapper(replaceeList);
   if (bRecordWasted && nsa.HasWasted()) {
@@ -137,7 +137,7 @@ QToolBar* RenameWidget_ArrangeSection::InitControlTB() {
   arrangeControlTb->addWidget(m_recordWasted);
   arrangeControlTb->addSeparator();
   arrangeControlTb->addWidget(m_recursiveCB);
-  arrangeControlTb->addWidget(m_nameExtIndependent);
-  arrangeControlTb->addWidget(regexValidLabel);
+  arrangeControlTb->addWidget(m_nameSeparateExtCB);
+  arrangeControlTb->addWidget(m_statusLabel);
   return arrangeControlTb;
 }

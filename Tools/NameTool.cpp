@@ -1,5 +1,8 @@
 #include "NameTool.h"
 #include "Logger.h"
+
+#include <QRegularExpressionMatch>
+#include <QRegularExpressionMatchIterator>
 #include <QPlainTextEdit>
 #include <QTextEdit>
 #include <QLineEdit>
@@ -78,22 +81,29 @@ bool isAllCastInsideCoreName(const QString& coreName, const QStringList& castLst
   return true;
 }
 
-QString NameTool::ComposeNameWithinLimit(const QString& coreName, const QStringList& actors, const int kMaxLen) {
+QString NameTool::ComposeNameWithinLimit(const QString& coreName, const QStringList& actors, const int lengthMaxEnd) {
   if (isAllCastInsideCoreName(coreName, actors)) {
     return coreName;
   }
+
+  // 不可取到 lengthMaxEnd
   const QString prefix = coreName + " - ";
-  // 大多数情况下足够
   const QString fullName = prefix + actors.join(COMMA_SPACE);
-  if (fullName.size() <= kMaxLen) {
+  if (fullName.size() < lengthMaxEnd) {
     return fullName;
   }
-  const QString suffix = COMMA_SPACE_EXT;
-  const int maximumActorsIndex = fullName.lastIndexOf(COMMA_SPACE, kMaxLen - COMMA_SPACE_EXT_LEN);
+
+  const int searchFromBackIndex = lengthMaxEnd - COMMA_SPACE_EXT_LEN - 1;
+  if (searchFromBackIndex < 0) {
+    // 连", etc"都放不下，不拼接
+    return coreName;
+  }
+  // 直接从倒数扣除" etc"个字符处开始找
+  const int maximumActorsIndex = fullName.lastIndexOf(COMMA_SPACE, searchFromBackIndex);
   if (maximumActorsIndex == -1 || maximumActorsIndex <= prefix.size()) {
     return coreName; // cannot append cast to name
   }
-  return fullName.left(maximumActorsIndex) + suffix;
+  return fullName.left(maximumActorsIndex) + COMMA_SPACE_EXT;
 }
 
 // d'alembert => D'Alembert
@@ -105,6 +115,26 @@ QString NameTool::ComposeNameWithinLimit(const QString& coreName, const QStringL
 // I'm
 // He'd
 // Sailor's
+
+bool NameTool::IsSingleQuoteShortForm(const QString& word, int& apostrophePos) {
+  apostrophePos = word.lastIndexOf('\'');
+  if (apostrophePos == -1) {
+    return false;
+  }
+  // 判断撇号后的后缀是否为常见缩写（不区分大小写）
+  const QString suffix = word.mid(apostrophePos + 1).toLower();
+  const bool isShortForm {
+      suffix == "s"  ||
+      suffix == "t"  ||
+      suffix == "re" ||
+      suffix == "d"  ||
+      suffix == "m"  ||
+      suffix == "ll" ||
+      suffix == "ve"
+  };
+  return isShortForm;
+}
+
 QString NameTool::CapitaliseFirstLetterKeepOther(const QString& sentence) {
   QStringList lines = sentence.split('\n');
   QStringList processedLines;
@@ -117,26 +147,12 @@ QString NameTool::CapitaliseFirstLetterKeepOther(const QString& sentence) {
       if (word.isEmpty()) {
         continue;
       }
-
       // 首字母大写，其他字符保持原样
       word[0] = word[0].toUpper();
-
-      const int apostrophePos = word.indexOf('\'');
-      if (apostrophePos != -1 && apostrophePos + 1 < word.length()) {
-        // 判断撇号后的后缀是否为常见缩写（不区分大小写）
-        const QString suffix = word.mid(apostrophePos + 1).toLower();
-        const bool isShortForm {
-            suffix == "s"  ||
-            suffix == "t"  ||
-            suffix == "re" ||
-            suffix == "d"  ||
-            suffix == "m"  ||
-            suffix == "ll" ||
-            suffix == "ve"
-        };
-
+      int apostrophePos{-1};
+      if (!IsSingleQuoteShortForm(word, apostrophePos)) {
         // 非缩写时，撇号后的首字母大写（D'ALEMBERT -> D'Alembert）
-        if (!isShortForm) {
+        if (apostrophePos + 1 < word.length()) {
           word[apostrophePos + 1] = word[apostrophePos + 1].toUpper();
         }
       }

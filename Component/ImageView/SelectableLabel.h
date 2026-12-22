@@ -16,11 +16,10 @@ public:
   void setBaseImageFullPath(const QString& baseImageFullPath) const { mBaseImageFullPath = baseImageFullPath; }
   static bool SaveRectSelectionImage(const QPixmap& rectSelectedImg, const QString& sourceImageFullPath, bool bSilentSave);
 
-signals:
-  void rectSelectionFinished(const QPixmap& rectSelectedImg);
-
 public slots:
+  void onRecognizeRequested(bool bNeedRecognizeFace, bool bNeedRecognizeText);
   void onFaceRecognizeRequested();
+  void onTextRecognizeRequested();
   void onSaveRequested();
 
 protected:

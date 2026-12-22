@@ -10,15 +10,15 @@ class RenameWidget_ArrangeSection : public AdvanceRenamer {
   Q_OBJECT
  public:
   using AdvanceRenamer::AdvanceRenamer;
-  void initExclusiveSetting() override;
 
+ private:
+  void initExclusiveSetting() override;
   void InitExtraCommonVariable() override;
   QToolBar* InitControlTB() override;
   void extraSubscribe() override;
   void InitExtraMemberWidget() override;
   QStringList RenameCore(const QStringList& replaceeList) const override;
 
- private:
   QAction* _CHOP_POSTFIX{nullptr};
   QAction* _SWAP_SECTION_AT_2_INDEXES{nullptr};
   QAction* _SECTIONS_USED_TO_JOIN{nullptr};

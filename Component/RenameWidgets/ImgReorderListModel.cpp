@@ -1,8 +1,6 @@
 #include "ImgReorderListModel.h"
 #include "RenameHelper.h"
 #include "Logger.h"
-#include "PublicVariable.h"
-#include "PathTool.h"
 #include <QMimeData>
 
 constexpr const char* ImgReorderListModel::MIME_TYPE;

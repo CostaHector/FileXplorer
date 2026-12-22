@@ -1,7 +1,7 @@
 #include "ImagesInFolderSlider.h"
-#include "PublicVariable.h"
 #include "ArchiveFiles.h"
 #include "PublicCheckMacro.h"
+#include "TypeFiltersNS.h"
 #include <QPixmap>
 #include <QDir>
 #include <QFileInfo>
@@ -68,9 +68,9 @@ void ImagesInFolderSlider::getImgsPathAndVidsCount(const QString& path) {
   const QFileInfo pathFi{path};
   if (pathFi.isFile()) {
     const QString& dotExt = "." + pathFi.suffix().toLower();
-    if (TYPE_FILTER::isDotExtImage(dotExt)) {
+    if (TypeFiltersNS::isDotExtImage(dotExt)) {
       ResetImgsList(new PlainStringList(QStringList{path}));
-    } else if (TYPE_FILTER::isDotExtCompressed(dotExt)) {
+    } else if (TypeFiltersNS::isDotExtCompressed(dotExt)) {
       auto* pArchiveReader = new ArchiveFilesReader;
       pArchiveReader->ReadAchiveFile(path);
       ResetImgsList(pArchiveReader);
@@ -81,7 +81,7 @@ void ImagesInFolderSlider::getImgsPathAndVidsCount(const QString& path) {
   }
   if (pathFi.isDir()) {
     QDir dir{path, "", QDir::SortFlag::Name, QDir::Filter::Files};
-    dir.setNameFilters(TYPE_FILTER::IMAGE_TYPE_SET);
+    dir.setNameFilters(TypeFiltersNS::IMAGE_TYPE_SET);
     QStringList imgs;
     foreach (const QString& imgName, dir.entryList()) {
       imgs.append(dir.absoluteFilePath(imgName));
