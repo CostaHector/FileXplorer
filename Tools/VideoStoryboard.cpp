@@ -196,7 +196,13 @@ bool VideoStoryboard::AutoRenameVideoStoryboards(const QString& path) const {
         LOG_D("newImageName occupied[%s] skip it", qPrintable(vidBaseName));
         continue;
       }
+#ifdef RUNNING_UNIT_TESTS
+      // 测试环境下, 直接删除
+      cmds.push_back(ACMD::GetInstRMFILE(directFolderPath, vidBaseName));
+#else
+      // 生产环境下, 回收
       cmds.push_back(ACMD::GetInstMOVETOTRASH(directFolderPath, vidBaseName));
+#endif
     }
     cmds.push_back(ACMD::GetInstRENAME(directFolderPath, oldImgName, vidBaseName));
   }

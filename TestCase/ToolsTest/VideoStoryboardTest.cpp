@@ -7,6 +7,7 @@
 #include "BeginToExposePrivateMember.h"
 #include "VideoStoryboard.h"
 #include "EndToExposePrivateMember.h"
+#include "UndoRedo.h"
 #include "VideoTestPrecoditionTools.h"
 #include "ImageTestPrecoditionTools.h"
 #include "ImageTool.h"
@@ -25,7 +26,7 @@ bool ColorsApproximatelyEqual(quint32 actualColor, quint32 expectColor, int tole
 
   const bool approEqual = (abs(r1 - r2) <= tolerance) && (abs(g1 - g2) <= tolerance) && (abs(b1 - b2) <= tolerance);
   if (!approEqual) {
-    LOG_D("actual: 0x06x, expect: 0x06x", actualColor, expectColor);
+    LOG_D("actual: 0x%06x, expect: 0x%06x", actualColor, expectColor);
   }
   return approEqual;
 }
@@ -201,7 +202,7 @@ private slots:
     };
     QCOMPARE(tDir.createEntries(nodes), nodes.size());
 
-    // not skip
+    // not skip, override instead
     VideoStoryboard it{false};
     QVERIFY(it.AutoRenameVideoStoryboards(tDir.path()));
 
