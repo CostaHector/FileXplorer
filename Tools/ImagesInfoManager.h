@@ -5,11 +5,11 @@
 #include "SingletonManager.h"
 #include "DuplicateImagesHelper.h"
 
-struct IMG_INFO_DATA_T {
+struct TImgInfoData {
   int countHash() const { return m_commonFileHash.size(); }
   int countSize() const { return m_commonFileSizeSet.size(); }
   int size() const { return countHash() + countSize(); }
-  void swap(IMG_INFO_DATA_T& rhs) {
+  void swap(TImgInfoData& rhs) {
     m_commonFileHash.swap(rhs.m_commonFileHash);
     m_commonFileSizeSet.swap(rhs.m_commonFileSizeSet);
   }
@@ -28,16 +28,16 @@ struct IMG_INFO_DATA_T {
 };
 
 class ImagesInfoManager;
-extern template class SingletonManager<ImagesInfoManager, IMG_INFO_DATA_T>;
+extern template class SingletonManager<ImagesInfoManager, TImgInfoData>;
 
-class ImagesInfoManager final : public SingletonManager<ImagesInfoManager, IMG_INFO_DATA_T> {
+class ImagesInfoManager final : public SingletonManager<ImagesInfoManager, TImgInfoData> {
  public:
-  friend class SingletonManager<ImagesInfoManager, IMG_INFO_DATA_T>;
-  IMG_INFO_DATA_T& ImgDataStruct() { return data(); }
-  const IMG_INFO_DATA_T& ImgDataStruct() const { return data(); }
+  friend class SingletonManager<ImagesInfoManager, TImgInfoData>;
+  TImgInfoData& ImgDataStruct() { return data(); }
+  const TImgInfoData& ImgDataStruct() const { return data(); }
 
-  IMG_INFO_DATA_T ReadOutImgsInfo() const;
-  int ForceReloadImpl();
+  TImgInfoData ReadOutImgsInfo() const;
+  std::pair<int, int> ForceReloadImpl();
 
   static QString GetDynRedunPath();
 
@@ -49,7 +49,7 @@ class ImagesInfoManager final : public SingletonManager<ImagesInfoManager, IMG_I
  private:
   ImagesInfoManager();
   ImagesInfoManager(const ImagesInfoManager& rhs) noexcept = delete;
-  void InitializeImpl(const QString& path, const QString& blackPath="");
+  void InitializeImpl(const QString& path, const QString& /*blackPath*/="");
 };
 
 #endif  // IMAGESINFOMANAGER_H

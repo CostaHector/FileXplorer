@@ -1,7 +1,7 @@
 #include "RenameWidget_SecondaryName2PrimaryName.h"
 #include "PublicCheckMacro.h"
 #include "RenameHelper.h"
-#include "CastAkasManager.h"
+#include "CastAliasManager.h"
 #include "FileRenameRulerActions.h"
 #include "Configuration.h"
 #include "RenamerKey.h"
@@ -59,6 +59,6 @@ void RenameWidget_SecondaryName2PrimaryName::extraSubscribe() {
 }
 
 QStringList RenameWidget_SecondaryName2PrimaryName::RenameCore(const QStringList& replaceeList) const {
-  const CastAkasManager& castAliasMgr = CastAkasManager::getInst();
+  const CastAliasManager& castAliasMgr = CastAliasManager::getInst();
   return RenameHelper::ReplaceSecondaryNameByPrimaryName(replaceeList, m_maxWordsSB->value(), castAliasMgr.data());
 }

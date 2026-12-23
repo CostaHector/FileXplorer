@@ -24,9 +24,9 @@
 #include <mockcpp/MockObjectHelper.h>
 USING_MOCKCPP_NS
 
-class JsonPrTest : public PlainTestSuite {
+    class JsonPrTest : public PlainTestSuite {
   Q_OBJECT
- public:
+public:
   TDir mTDir;
   QString rootpath{mTDir.path()};
   QList<FsNodeEntry> gNodeEntries;
@@ -35,19 +35,19 @@ class JsonPrTest : public PlainTestSuite {
   const QString newJsonName = "SuperMan - Chris Evans.json";
   const QString occupiedJsonName = "My Good Boy.json";
   const QString fixedAbsPath{rootpath + '/' + fixedJsonName};
- private slots:
+private slots:
   void initTestCase() {
     QVERIFY(mTDir.IsValid());
     gNodeEntries = QList<FsNodeEntry>  //
         {
-            FsNodeEntry{"cast_list.txt", false, {}},                                          //
-            FsNodeEntry{"My Good Boy.json", false, JsonTestPrecoditionTools::JSON_CONTENTS},  //
-            FsNodeEntry{"studio_list.txt", false, {}},                                        //
-            FsNodeEntry{"SuperMan - Henry Cavill 1.jpg", false, {}},                          //
-            FsNodeEntry{"SuperMan - Henry Cavill 999.mp4", false, "aa"},                      //
-            FsNodeEntry{"SuperMan - Henry Cavill.jpg", false, {}},                            //
-            FsNodeEntry{"SuperMan - Henry Cavill.json", false, {}},
-        };
+         FsNodeEntry{"cast_list.txt", false, {}},                                          //
+         FsNodeEntry{"My Good Boy.json", false, JsonTestPrecoditionTools::JSON_CONTENTS},  //
+         FsNodeEntry{"studio_list.txt", false, {}},                                        //
+         FsNodeEntry{"SuperMan - Henry Cavill 1.jpg", false, {}},                          //
+         FsNodeEntry{"SuperMan - Henry Cavill 999.mp4", false, "aa"},                      //
+         FsNodeEntry{"SuperMan - Henry Cavill.jpg", false, {}},                            //
+         FsNodeEntry{"SuperMan - Henry Cavill.json", false, {}},
+         };
     mTDir.createEntries(gNodeEntries);
   }
 
@@ -81,17 +81,21 @@ class JsonPrTest : public PlainTestSuite {
     QCOMPARE(castChanged, false);
 
     auto& psm = StudiosManager::getInst();
-    STUDIO_MGR_DATA_T tempStudios;
-    tempStudios["marvelfilms"] = "MarvelFilms";
-    tempStudios["marvel films"] = "MarvelFilms";
-    tempStudios["realmadrid"] = "ReadMadrid";
-    tempStudios["real madrid"] = "ReadMadrid";
+    TVendorInfoData tempStudios {
+        TNameConverterTbl {
+                          {"marvelfilms", "MarvelFilms"},
+                          {"marvel films", "MarvelFilms"},
+                          {"realmadrid", "ReadMadrid"},
+                          {"real madrid", "ReadMadrid"},
+                          },
+        TNameAllowMononymSet{}
+    };
     psm.ProStudioMap().swap(tempStudios);
     OnScopeExit {
       psm.ProStudioMap().swap(tempStudios);
     };
     auto& pm = CastManager::getInst();
-    CAST_MGR_DATA_T tempCast{"a1 c1", "b1 d1", "a1 b1"};
+    TCastInfoData tempCast{"a1 c1", "b1 d1", "a1 b1"};
     pm.CastSet().swap(tempCast);
     OnScopeExit {
       pm.CastSet().swap(tempCast);
@@ -285,8 +289,13 @@ class JsonPrTest : public PlainTestSuite {
   void Construct_Clear_CastStudioValue_ok() {
     auto& pm = CastManager::getInst();
     auto& psm = StudiosManager::getInst();
-    CAST_MGR_DATA_T tempCastsList{"chris hemsworth", "keanu reeves", "chris evans"};
-    STUDIO_MGR_DATA_T tempStudiosMap{{"paramount pictures", "Paramount Pictures"}};
+    TCastInfoData tempCastsList{"chris hemsworth", "keanu reeves", "chris evans"};
+    TVendorInfoData tempStudiosMap{
+        TNameConverterTbl{
+                          {"paramount pictures", "Paramount Pictures"},
+                          },
+        TNameAllowMononymSet{}
+    };
     pm.CastSet().swap(tempCastsList);
     psm.ProStudioMap().swap(tempStudiosMap);
     OnScopeExit {
@@ -302,9 +311,6 @@ class JsonPrTest : public PlainTestSuite {
     jr.m_Name = "Marvil Films X Men HughX JackmanX, MichaelX FassbenderX";
     QCOMPARE(pm.CastSet().contains(QString("HughX JackmanX").toLower()), false);
     QCOMPARE(pm.CastSet().contains(QString("MichaelX FassbenderX").toLower()), false);
-    int isHypenIndexInvalid{-1};
-    QCOMPARE(StudiosManager::isHypenIndexValid(jr.m_Name, isHypenIndexInvalid), false);
-    QCOMPARE(isHypenIndexInvalid, -1);
     // 2.1 should no change
     QVERIFY(!jr.ConstructCastStudioValue());
     QCOMPARE(jr.m_Studio.isEmpty(), true);

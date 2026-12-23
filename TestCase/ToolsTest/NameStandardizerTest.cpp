@@ -1,20 +1,19 @@
-#include <QtTest>
-#include <QCoreApplication>
-
-// add necessary includes here
-#include "OnScopeExit.h"
+#include <QtTest/QtTest>
 #include "PlainTestSuite.h"
-#include "NameStandardizer.h"
+// add necessary includes here
 
-#include "BeginToExposePrivateMember.h"
+#include "NameStandardizer.h"
 #include "StudiosManager.h"
-#include "EndToExposePrivateMember.h"
 
 class NameStandardizerTest : public PlainTestSuite {
   Q_OBJECT
- public:
+public:
   NameStandardizer ns;
- private slots:
+private slots:
+  void init() { //
+    StudiosManager::getInst().clear();
+  }
+
   void test_remove_nbspInHtml() {
     QCOMPARE(ns("A B"), "A B");
   }
@@ -46,17 +45,22 @@ class NameStandardizerTest : public PlainTestSuite {
   }
   void test_RemoveMultiHypen();
   void test_RemoveBacket();
+
   void test_BasicFunc() {
-    static auto& psm = StudiosManager::getInst();
-    STUDIO_MGR_DATA_T tempStudios;
-    tempStudios["marvelfilms"] = "MarvelFilms";
-    tempStudios["marvel films"] = "MarvelFilms";
-    tempStudios["realmadrid"] = "ReadMadrid";
-    tempStudios["real madrid"] = "ReadMadrid";
-    psm.ProStudioMap().swap(tempStudios);
-    OnScopeExit {
-      psm.ProStudioMap().swap(tempStudios);
+    TVendorInfoData data {
+        TNameConverterTbl//
+        {
+         {"marvelfilms", "MarvelFilms"},
+         {"marvel films", "MarvelFilms"},
+         {"realmadrid", "ReadMadrid"},
+         {"real madrid", "ReadMadrid"},
+         }, //
+        TNameAllowMononymSet{}
     };
+
+    static auto& psm = StudiosManager::getInst();
+    psm.ProStudioMap().swap(data);
+
     QCOMPARE(ns("marvelfilms-1.mp4"), "MarvelFilms - 1.mp4");
     QCOMPARE(ns("marvel films-1.mp4"), "MarvelFilms - 1.mp4");
     QCOMPARE(ns("[marvel films]1.mp4"), "MarvelFilms - 1.mp4");
@@ -65,6 +69,8 @@ class NameStandardizerTest : public PlainTestSuite {
     QCOMPARE(ns("(marvel films) 1.mp4"), "MarvelFilms - 1.mp4");
     QCOMPARE(ns("real madrid - 1.mp4"), "ReadMadrid - 1.mp4");
     QCOMPARE(ns("[real madrid]1.mp4"), "ReadMadrid - 1.mp4");
+
+    QCOMPARE(ns("euro cup - real madrid 2016 DVD.mp4"), "euro cup - ReadMadrid 2016 DVD.mp4");
   }
 };
 

@@ -1,138 +1,119 @@
 #include "CastManager.h"
+#include "FileTool.h"
 #include "JsonRenameRegex.h"
 #include "RenameHelper.h"
 #include "Logger.h"
-#include <QDir>
-#include <QTextStream>
 
-template class SingletonManager<CastManager, CAST_MGR_DATA_T>;
+template class SingletonManager<CastManager, TCastInfoData>;
 
 #ifndef RUNNING_UNIT_TESTS
 #include "SystemPath.h"
 CastManager::CastManager() {
-  InitializeImpl(SystemPath::GetActorsListFilePath(), SystemPath::GetMononymActorsListFilePath());
+  InitializeImpl(SystemPath::GetActorsListFilePath(), "");
 }
 #else
 CastManager::CastManager() = default;
 #endif
 
-void CastManager::InitializeImpl(const QString& path, const QString& blackPath) {
+void CastManager::InitializeImpl(const QString& path, const QString& /*blackPath*/) {
   mLocalFilePath = path;
-  mLocalSingleWordFilePath = blackPath;
-  std::tie(CastSet(), mSingleWordActors) = ReadOutActors();
+  CastSet() = ReadOut();
+  LOG_D("%d actors read out", CastSet().size());
 }
 
-bool CastManager::IsActorNameValid(const QString& actorName) {
-  static constexpr int EFFECTIVE_ACTOR_NAME_IF_LENGTH_GE = 12;
-  if (actorName.size() >= EFFECTIVE_ACTOR_NAME_IF_LENGTH_GE) {
-    return true;
-  }
-  static const QRegularExpression EFFECTIVE_CAST_NAME_CONTAIN_LETTERS{R"([@ _\.0-9])"};
-  if (actorName.contains(EFFECTIVE_CAST_NAME_CONTAIN_LETTERS)) {
-    return true;
-  }
-  return false;
-}
-
-std::pair<CAST_MGR_DATA_T, CAST_MGR_DATA_T> CastManager::ReadOutActors() const {
-  CAST_MGR_DATA_T singleWordActors;
-  {
-    QFile singleWordFi{mLocalSingleWordFilePath};
-    if (singleWordFi.open(QIODevice::ReadOnly | QIODevice::Text)) {
-      QTextStream in(&singleWordFi);
-      in.setCodec("UTF-8");
-      while (!in.atEnd()) {
-        const QString ln = in.readLine(128);
-        if (ln.contains(' ')) {
-          continue;
-        }
-        singleWordActors.insert(ln);
-      }
-    }
-  }
-
-  QFile castFi{mLocalFilePath};
-  if (!castFi.exists()) {
-    LOG_D("Cast list file[%s] not exist", qPrintable(castFi.fileName()));
-    return {};
-  }
-  if (castFi.size() <= 0) {
-    LOG_D("Cast list file[%s] is empty", qPrintable(castFi.fileName()));
-    return {};
-  }
-  if (!castFi.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    LOG_D("File[%s] open for read failed", qPrintable(castFi.fileName()));
-    return {};
-  }
-
-  QTextStream stream(&castFi);
-  stream.setCodec("UTF-8");
-
-  CAST_MGR_DATA_T actorsSet;
-  QString name;
-  while (!stream.atEnd()) {
-    name = stream.readLine().toLower();
-    if (!IsActorNameValid(name)) {
+TCastInfoData CastManager::ReadOutAllActors(const QString& contentsLF) {
+  TCastInfoData allActorsSet;
+  for (const QString& ln: contentsLF.split('\n')) {
+    if (ln.isEmpty()) {
       continue;
     }
-    if (singleWordActors.contains(name)) {
-      continue;
-    }
-    actorsSet.insert(name);
+    allActorsSet.insert(ln.toLower());
   }
-  castFi.close();
-  LOG_D("%d performers read out", actorsSet.size());
-  return {actorsSet, singleWordActors};
+  return allActorsSet;
+}
+TCastInfoData CastManager::ReadOut() const {
+  return ReadOutAllActors(FileTool::StringTextReader(mLocalFilePath));
 }
 
-int CastManager::ForceReloadImpl() {
-  int beforeStudioNameCnt = CastSet().size();
-  std::tie(CastSet(), mSingleWordActors) = ReadOutActors();
-  int afterStudioNameCnt = CastSet().size();
-  LOG_D("%d performers added/removed", afterStudioNameCnt - beforeStudioNameCnt);
-  return afterStudioNameCnt - beforeStudioNameCnt;
+std::pair<int, int> CastManager::ForceReloadImpl() {
+  const int befActorsCnt{CastSet().size()};
+  CastSet() = ReadOut();
+  const int aftActosCnt{CastSet().size()};
+  LOG_D("actors:%d->%d", befActorsCnt, aftActosCnt);
+  return std::make_pair(aftActosCnt - befActorsCnt, 0);
 }
 
-CAST_MGR_DATA_T CastManager::ActorIncrement(const CAST_MGR_DATA_T& actors) {
-  CAST_MGR_DATA_T increments = actors;
+TCastInfoData CastManager::ActorIncrement(const TCastInfoData& allActors) {
+  TCastInfoData increments = allActors;
   increments -= CastSet();
   CastSet() += increments;
   return increments;
 }
 
-CAST_MGR_DATA_T CastManager::SingleWordActorIncrement(const CAST_MGR_DATA_T& singleWordActors) {
-  CAST_MGR_DATA_T increments = singleWordActors;
-  increments -= mSingleWordActors;
-  mSingleWordActors += increments;
-  return increments;
-}
-
-int CastManager::WriteIntoLocalDictionaryFiles(const CAST_MGR_DATA_T& increments, bool bWriteIntoSingleWordFilePath) const {
+int CastManager::WriteIntoLocalDictionaryFiles(const TCastInfoData& increments) const {
   if (increments.isEmpty()) {
     LOG_D("Empty increments, skip writing.");
     return 0;
   }
-  QFile file{bWriteIntoSingleWordFilePath ? mLocalSingleWordFilePath : mLocalFilePath};
-  if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) {
-    LOG_W("Open file[%s] to write failed. Cannot write studio increasement.", qPrintable(file.fileName()));
-    return -1;
-  }
-  QTextStream out(&file);
-  out.setCodec("UTF-8");
 
-  QString content;
-  content.reserve(increments.size() * 32);
+  QString buffer;
+  buffer.reserve(increments.size() * 32);
   for (const QString& item : increments) {
-    content.append(item).append('\n');
+    buffer.append(item).append('\n');
   }
-  out << content;
-  if (out.status() != QTextStream::Ok) {
-    LOG_C("Write failed: %s", qPrintable(file.errorString()));
-    return -2;
-  }
-  file.close();
-  LOG_D("Successfully wrote %d cast items to file %s", increments.size(), qPrintable(mLocalFilePath));
+  const bool bWriteResult = FileTool::StringTextWriter(mLocalFilePath, buffer, //
+                                                       QIODevice::OpenModeFlag::WriteOnly | QIODevice::OpenModeFlag::Append /*不可用Text*/);
+  LOG_D("Write %d cast items into file[%s], bResult:%d", increments.size(), qPrintable(mLocalFilePath), bWriteResult);
   return increments.size();
+}
+
+CastManager::TActorNameCategory CastManager::GetActorNameClass(const QString& actorName) {
+  // 有空格 -> MULTI_WORD_ACCEPT
+  // 无空格:
+  // 1. 有中文,日文或者其它编码
+  // 2. 有特殊字符@_.0123456789
+  // 3. 长度足够长(>=12)
+  // 其它: INVALID
+  if (actorName.isEmpty()) {
+    return INVALID;
+  }
+
+  // 有空格 -> 多词人名
+  if (actorName.contains(QLatin1Char(' '))) {
+    return MULTI_WORD_ACCEPT;
+  }
+
+  // 含非 ASCII 字符（中文、日文等） -> 单词名
+  for (const QChar ch : actorName) {
+    if (ch.unicode() > 0x7F) {
+      return MONONYM_NON_ASCII;
+    }
+  }
+
+  // 含特殊字符 @ _ . 或数字 -> 单词名
+  static const QRegularExpression kSpecialCharOrDigit{QStringLiteral(R"([@_.0-9])")};
+  if (actorName.contains(kSpecialCharOrDigit)) {
+    return MONONYM_SPEICAIL_CHAR;
+  }
+
+  // 足够长 -> 单词名
+  static constexpr int kEffectiveNameMinLength = 12;
+  if (actorName.size() >= kEffectiveNameMinLength) {
+    return MONONYM_LONG_ENOUGH;
+  }
+
+  return MONONYM_DEPEND_ON_VENDOR;
+}
+
+bool CastManager::IsNameAccept(const QString& actorName, bool bVendorAllowMononym, int switches) const {
+  const auto tpe = GetActorNameClass(actorName);
+  if ((tpe & switches) == 0) {
+    return false;
+  }
+  if (tpe == MONONYM_DEPEND_ON_VENDOR) {
+    return bVendorAllowMononym && CastSet().contains(actorName.toLower());
+  }
+  return CastSet().contains(actorName.toLower());
 }
 
 QStringList CastManager::SplitSentence(QString sentence) {
@@ -143,21 +124,24 @@ QStringList CastManager::SplitSentence(QString sentence) {
   sentence.replace(DISCRAD_LETTER_COMP, " ");
   sentence.replace(AND_COMP, " ");
   sentence.remove(RESOLUTION_COMP);
-  return sentence.split(AT_LEAST_1_SPACE_COMP);
+  return sentence.split(AT_LEAST_1_SPACE_COMP, Qt::SplitBehaviorFlags::SkipEmptyParts);
 }
 
-QStringList CastManager::FilterPerformersOut(const QStringList& words, const bool bIsActorFromSingleWordStudio) const {
+QStringList CastManager::operator()(const QString& sentence, bool bVendorAllowMononym, int actorNameAcceptSwitch) const {
+  if (sentence.isEmpty()) {
+    return {};
+  }
+  const QStringList words = SplitSentence(sentence);
   if (words.isEmpty()) {
     return {};
   }
-  const CAST_MGR_DATA_T& actorsSet = CastSet();
   QStringList actorsList;
   int i = 0;
   const int N = words.size();
   while (i < N) {
     if (i < N - 2) {
       const QString& w3 = words[i] + " " + words[i + 1] + " " + RenameHelper::RmvBelongLetter(words[i + 2]);
-      if (actorsSet.contains(w3.toLower())) {
+      if (CastSet().contains(w3.toLower())) {
         actorsList.append(w3);
         i += 3;
         continue;
@@ -165,18 +149,15 @@ QStringList CastManager::FilterPerformersOut(const QStringList& words, const boo
     }
     if (i < N - 1) {
       const QString& w2 = words[i] + " " + RenameHelper::RmvBelongLetter(words[i + 1]);
-      if (actorsSet.contains(w2.toLower())) {
+      if (CastSet().contains(w2.toLower())) {
         actorsList.append(w2);
         i += 2;
         continue;
       }
     }
+
     const QString& w1 = RenameHelper::RmvBelongLetter(words[i]);
-    if (!w1.isEmpty()
-        && (actorsSet.contains(w1.toLower())                                              //
-            || (bIsActorFromSingleWordStudio && mSingleWordActors.contains(w1.toLower())) //
-            )                                                                             //
-    ) {
+    if (IsNameAccept(w1, bVendorAllowMononym, actorNameAcceptSwitch)) {
       actorsList.append(w1);
       i += 1;
       continue;
@@ -186,8 +167,4 @@ QStringList CastManager::FilterPerformersOut(const QStringList& words, const boo
   std::sort(actorsList.begin(), actorsList.end());
   actorsList.erase(std::unique(actorsList.begin(), actorsList.end()), actorsList.end());
   return actorsList;
-}
-
-QStringList CastManager::operator()(const QString& sentence, const bool bIsActorFromSingleWordStudio) const {
-  return FilterPerformersOut(SplitSentence(sentence), bIsActorFromSingleWordStudio);
 }

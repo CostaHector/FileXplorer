@@ -7,7 +7,7 @@
 #include "NotificatorMacro.h"
 #include <QDirIterator>
 
-template class SingletonManager<ImagesInfoManager, IMG_INFO_DATA_T>;
+template class SingletonManager<ImagesInfoManager, TImgInfoData>;
 
 using namespace DuplicateImageMetaInfo;
 
@@ -15,66 +15,51 @@ QString ImagesInfoManager::GetDynRedunPath() {
   return getConfig(RedunImgFinderKey::RUND_IMG_PATH).toString();
 }
 
-ImagesInfoManager::ImagesInfoManager() {
 #ifndef RUNNING_UNIT_TESTS
+ImagesInfoManager::ImagesInfoManager() {
   InitializeImpl(GetDynRedunPath(), "");
-#endif
 }
+#else
+ImagesInfoManager::ImagesInfoManager() = default;
+#endif
 
-void ImagesInfoManager::InitializeImpl(const QString& path, const QString& blackPath) {
+void ImagesInfoManager::InitializeImpl(const QString& path, const QString& /*blackPath*/) {
   // don't save path to member here. path existence is not guaranteed
   setConfig(RedunImgFinderKey::RUND_IMG_PATH, path);
   ImgDataStruct() = ReadOutImgsInfo();
 }
 
-IMG_INFO_DATA_T ImagesInfoManager::ReadOutImgsInfo() const {
+TImgInfoData ImagesInfoManager::ReadOutImgsInfo() const {
   const QString benchmarkPath = GetDynRedunPath();
   if (!QFileInfo{benchmarkPath}.isDir()) {
     LOG_W("Benchmark path[%s] not exists", qPrintable(benchmarkPath));
     return {};
   }
-  IMG_INFO_DATA_T imgMgrData;
-  decltype(imgMgrData.m_commonFileHash) hashSet;
-  decltype(imgMgrData.m_commonFileSizeSet) sizeSet;
 
+  TImgInfoData imgMgrData;
   int filesCnt = 0;
   QDirIterator it{benchmarkPath, TypeFiltersNS::IMAGE_TYPE_SET, QDir::Filter::Files, QDirIterator::IteratorFlag::Subdirectories};
   while (it.hasNext()) {
     const QString fileAbsPath = it.next();
     const qint64 sz = QFile{fileAbsPath}.size();
     const QByteArray& md5 = MD5Calculator::GetFileMD5(fileAbsPath);
-    sizeSet.insert(sz);
-    hashSet.insert(md5);
+    imgMgrData.m_commonFileSizeSet.insert(sz);
+    imgMgrData.m_commonFileHash.insert(md5);
     ++filesCnt;
   }
-  LOG_D("benchmarkPath[%s] sizeSet count[%d] and hashSet count[%d] from %d file(s)", //
-        qPrintable(benchmarkPath),
-        sizeSet.size(),
-        hashSet.size(),
-        filesCnt);
-  imgMgrData.m_commonFileHash.swap(hashSet);
-  imgMgrData.m_commonFileSizeSet.swap(sizeSet);
   return imgMgrData;
 }
 
-int ImagesInfoManager::ForceReloadImpl() {
-  auto& before = ImgDataStruct();
-  int beforeHashCnt = before.size();
-  int beforeSzCnt = before.size();
-
-  auto after = ReadOutImgsInfo();
-  int afterHashCnt = after.size();
-  int afterSzCnt = after.size();
-  before.swap(after);
+std::pair<int, int> ImagesInfoManager::ForceReloadImpl() {
+  const int befSzCnt = ImgDataStruct().countSize(), befHashCnt = ImgDataStruct().countHash();
+  ImgDataStruct() = ReadOutImgsInfo();
+  const int aftSzCnt = ImgDataStruct().countSize(), aftHashCnt = ImgDataStruct().countHash();
 
   const QString benchmarkPath = GetDynRedunPath();
-  LOG_OK_P(benchmarkPath,
-           "sizeSet count[%d->%d] and hashSet count delta[%d->%d]", //
-           beforeSzCnt,
-           afterSzCnt,
-           beforeHashCnt,
-           afterHashCnt);
-  return afterSzCnt + afterHashCnt - beforeSzCnt - beforeHashCnt;
+  LOG_OK_P(benchmarkPath, "sizeSet count[%d->%d] and hashSet count delta[%d->%d]", //
+           befSzCnt, aftSzCnt, //
+           befHashCnt, aftHashCnt);
+  return std::make_pair(aftHashCnt - befHashCnt, aftSzCnt - befSzCnt);
 }
 
 RedundantImagesList ImagesInfoManager::FindRedunImgs(const QString& folderPath, const bool bAlsoFindEmpty) const {

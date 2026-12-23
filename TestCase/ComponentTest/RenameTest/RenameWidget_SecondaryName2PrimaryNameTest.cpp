@@ -1,5 +1,5 @@
 #include <QtTest/QtTest>
-#include "CastAkasManager.h"
+#include "CastAliasManager.h"
 #include "PlainTestSuite.h"
 
 #include "BeginToExposePrivateMember.h"
@@ -41,8 +41,8 @@ private slots:
         "Captain America",
         "Captain America",
     };
-    CastAkasManager::getInst().clear();
-    const CastAkasManager& castAliasMgr = CastAkasManager::getInst();
+    CastAliasManager::getInst().clear();
+    const CastAliasManager& castAliasMgr = CastAliasManager::getInst();
     QCOMPARE(castAliasMgr.count(), 0);
 
     int maxWordsInAName{0};

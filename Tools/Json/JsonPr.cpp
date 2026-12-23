@@ -200,14 +200,15 @@ bool JsonPr::ConstructCastStudioValue() {
   static const StudiosManager& studioMgr = StudiosManager::getInst();
   bool bIsActorFromSingleWordStudio = false;
   if (m_Studio.isEmpty()) {
-    QString newStudio = studioMgr(m_Name);
+    std::pair<int, int> vendorRange{-1, -1};
+    QString newStudio = studioMgr(m_Name, vendorRange);
     if (!newStudio.isEmpty()) {
       m_Studio.swap(newStudio);
       changed = true;
     }
-    bIsActorFromSingleWordStudio = studioMgr.isStudioWithSingleWord(hintStudio);
+    bIsActorFromSingleWordStudio = studioMgr.isStudioAlloweMononymActor(hintStudio);
   } else {
-    bIsActorFromSingleWordStudio = studioMgr.isStudioWithSingleWord(m_Studio);
+    bIsActorFromSingleWordStudio = studioMgr.isStudioAlloweMononymActor(m_Studio);
   }
 
   if (m_Cast.isEmpty()) {
@@ -293,10 +294,11 @@ bool JsonPr::BuildNameHintWithCast() const {
 
 void JsonPr::HintForCastStudio(const QString& selectedText, bool& studioChanged, bool& castChanged) const {
   static StudiosManager& studioMgr = StudiosManager::getInst();
-  hintStudio = studioMgr(m_Name);
+  std::pair<int, int> vendorRange{-1, -1};
+  hintStudio = studioMgr(m_Name, vendorRange);
   bool bIsActorFromSingleWordStudio = false;
   if (!hintStudio.isEmpty()) {
-    bIsActorFromSingleWordStudio = studioMgr.isStudioWithSingleWord(hintStudio);
+    bIsActorFromSingleWordStudio = studioMgr.isStudioAlloweMononymActor(hintStudio);
     if (m_Studio != hintStudio) { // not equal update
       studioChanged = true;
     } else {
@@ -305,7 +307,7 @@ void JsonPr::HintForCastStudio(const QString& selectedText, bool& studioChanged,
     }
   } else {
     studioChanged = false;
-    bIsActorFromSingleWordStudio = studioMgr.isStudioWithSingleWord(m_Studio);
+    bIsActorFromSingleWordStudio = studioMgr.isStudioAlloweMononymActor(m_Studio);
   }
 
   static CastManager& actorMgr = CastManager::getInst();

@@ -4,35 +4,47 @@
 #include <QSet>
 #include <QString>
 #include "SingletonManager.h"
-using CAST_MGR_DATA_T = QSet<QString>;
+using TCastInfoData = QSet<QString>;
 class CastManager;
-extern template class SingletonManager<CastManager, CAST_MGR_DATA_T>;
 
-class CastManager final : public SingletonManager<CastManager, CAST_MGR_DATA_T> {
- public:
-  friend class SingletonManager<CastManager, CAST_MGR_DATA_T>;
-  CAST_MGR_DATA_T& CastSet() { return data(); }
-  const CAST_MGR_DATA_T& CastSet() const { return data(); }
-  const CAST_MGR_DATA_T& SingleWordActorSet() const { return mSingleWordActors; }
+extern template class SingletonManager<CastManager, TCastInfoData>;
 
-  std::pair<CAST_MGR_DATA_T,CAST_MGR_DATA_T> ReadOutActors() const;
-  int ForceReloadImpl();
+class CastManager final : public SingletonManager<CastManager, TCastInfoData> {
+public:
+  friend class SingletonManager<CastManager, TCastInfoData>;
+  TCastInfoData& CastSet() { return data(); }
+  const TCastInfoData& CastSet() const { return data(); }
 
-  CAST_MGR_DATA_T ActorIncrement(const CAST_MGR_DATA_T& actors);
-  CAST_MGR_DATA_T SingleWordActorIncrement(const CAST_MGR_DATA_T& singleWordActors);
-  int WriteIntoLocalDictionaryFiles(const CAST_MGR_DATA_T& increments, bool bWriteIntoSingleWordFilePath=false) const;
+  std::pair<int, int> ForceReloadImpl();
 
-  static QStringList SplitSentence(QString sentence);
-  QStringList FilterPerformersOut(const QStringList& words, const bool bIsActorFromSingleWordStudio) const;
-  QStringList operator()(const QString& sentence, const bool bIsActorFromSingleWordStudio=false) const;
+  TCastInfoData ActorIncrement(const TCastInfoData& allActors);
+  int WriteIntoLocalDictionaryFiles(const TCastInfoData& increments) const;
 
- private:
+  enum TActorNameCategory {
+    INVALID = 0,
+    MONONYM_DEPEND_ON_VENDOR = 0x01,
+    MONONYM_NON_ASCII = 0x02,
+    MONONYM_SPEICAIL_CHAR = 0x04,
+    MONONYM_LONG_ENOUGH = 0x08,
+    MULTI_WORD_ACCEPT = 0x10,
+  };
+  static constexpr int DEFAULT_ACCEPT_ACTOR_NAME = -1;
+
+  QStringList operator()(const QString& sentence, bool bVendorAllowMononym=false, int actorNameAcceptSwitch = DEFAULT_ACCEPT_ACTOR_NAME) const;
+
+private:
   CastManager();
   CastManager(const CastManager& rhs) noexcept = delete;
-  static bool IsActorNameValid(const QString& actorName);
-  void InitializeImpl(const QString& path, const QString& blackPath="");
-  CAST_MGR_DATA_T mSingleWordActors;
-  QString mLocalFilePath, mLocalSingleWordFilePath;
+
+  static TActorNameCategory GetActorNameClass(const QString& actorName);
+  bool IsNameAccept(const QString& actorName, bool bVendorAllowMononym, int switches) const;
+  static QStringList SplitSentence(QString sentence);
+
+  void InitializeImpl(const QString& path, const QString& /*blackPath*/="");
+  TCastInfoData ReadOut() const;
+  static TCastInfoData ReadOutAllActors(const QString& contentsLF);
+
+  QString mLocalFilePath;
 };
 
 #endif  // CastManager_H

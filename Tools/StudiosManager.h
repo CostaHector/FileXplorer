@@ -9,51 +9,72 @@
 // coarse studio name -> std studio name
 // warner bros. => WarnerBros.
 // warnerbros. => WarnerBros.
-using STUDIO_MGR_DATA_T = QHash<QString, QString>;
-using STUDIOS_SET_T = QSet<QString>;
-using STD_STUDIOS_SET_T = STUDIOS_SET_T;
+using TNameConverterTbl = QHash<QString, QString>;
+using TNameAllowMononymSet = QSet<QString>;
 class StudiosManager;
-extern template class SingletonManager<StudiosManager, STUDIO_MGR_DATA_T>;
+struct TVendorInfoData {
+  TVendorInfoData() = default;
+  TVendorInfoData(TNameConverterTbl&& _nameConverterTbl, TNameAllowMononymSet&& _nameAllowMononymSet) :
+    nameConverterTbl{std::move(_nameConverterTbl)}, nameAllowMononymSet{std::move(_nameAllowMononymSet)} {
+    QStringList stdNameLst = nameConverterTbl.values();
+    stdNameSet += TNameAllowMononymSet{stdNameLst.begin(), stdNameLst.end()};
+  }
+  int countNameConvert() const { return nameConverterTbl.size(); }
+  int countNameAllowMononym() const { return nameAllowMononymSet.size(); }
+  int size() const { return countNameConvert() + stdNameSet.size() + countNameAllowMononym(); }
+  void swap(TVendorInfoData& rhs) {
+    nameConverterTbl.swap(rhs.nameConverterTbl);
+    stdNameSet.swap(rhs.stdNameSet);
+    nameAllowMononymSet.swap(rhs.nameAllowMononymSet);
+  }
+  void clear() {
+    nameConverterTbl.clear();
+    stdNameSet.clear();
+    nameAllowMononymSet.clear();
+  }
+  bool operator==(const TVendorInfoData& rhs) const {
+    return nameConverterTbl == rhs.nameConverterTbl && stdNameSet == rhs.stdNameSet && nameAllowMononymSet == rhs.nameAllowMononymSet;
+  }
 
-class StudiosManager final : public SingletonManager<StudiosManager, STUDIO_MGR_DATA_T> {
- public:
-  friend class SingletonManager<StudiosManager, STUDIO_MGR_DATA_T>;
+  TNameConverterTbl nameConverterTbl;
+  TNameAllowMononymSet stdNameSet;
+  TNameAllowMononymSet nameAllowMononymSet;
+};
 
-  STUDIO_MGR_DATA_T& ProStudioMap() { return data(); }
-  const STUDIO_MGR_DATA_T& ProStudioMap() const { return data(); }
+extern template class SingletonManager<StudiosManager, TVendorInfoData>;
 
-  const STD_STUDIOS_SET_T& StdStudiosSet() const {return mStdStudioNamesSet;}
+class StudiosManager final : public SingletonManager<StudiosManager, TVendorInfoData> {
+public:
+  friend class SingletonManager<StudiosManager, TVendorInfoData>;
 
-  std::pair<STUDIO_MGR_DATA_T, STUDIOS_SET_T> ReadOutStdStudioName() const;
+  TVendorInfoData& ProStudioMap() { return data(); }
+  const TVendorInfoData& ProStudioMap() const { return data(); }
 
-  int ForceReloadImpl();
+  std::pair<int, int> ForceReloadImpl();
 
-  int StudioIncrement(STUDIO_MGR_DATA_T& increments, const QString& stdStudioName);
-  int WriteIntoLocalDictionaryFiles(const STUDIO_MGR_DATA_T& increments) const;
+  int StudioIncrement(TNameConverterTbl& increments, const QString& stdStudioName);
+  int WriteIntoLocalDictionaryFiles(const TNameConverterTbl& increments) const;
 
   QString ProductionStudioFilterOut(const QString& words) const;
   QSet<QString> GetCoarseStudioNames(QString standardPs) const;
 
-  QString operator()(const QString& sentence) const;  // from a file name
+  QString operator()(const QString& sentence, std::pair<int, int>& vendorRange) const;  // from a file name
   QString operator[](const QString& nm) const {       // name standardlize not change sequence
-    return ProStudioMap().value(nm.toLower(), nm);
+    return ProStudioMap().nameConverterTbl.value(nm.toLower(), nm);
   }
-  bool isStudioWithSingleWord(const QString& studioName) const;
+  bool isStudioAlloweMononymActor(const QString& studioName) const;
 
-  static bool isHypenIndexValid(const QString& sentence, int& hypenIndex);
-  static bool isHypenIndexValidReverse(const QString& sentence, int& hypenIndex);
-  static constexpr int STUDIO_HYPEN_MAX_INDEX = 22;  // hypen index can be no greater then 22 char
- private:
+  static constexpr int MAX_WORDS_IN_A_VENDOR = 4;
+private:
   StudiosManager();  // valid localFilePath only used in llt
   StudiosManager(const StudiosManager& rhs) noexcept = delete;
-  void InitializeImpl(const QString& path, const QString& blackPath="");
-  void UpdateStdStudioNamesStd();
-  STD_STUDIOS_SET_T mStdStudioNamesSet;
-  STUDIOS_SET_T mStudioWithSingleWordActor;
+  void InitializeImpl(const QString& path, const QString& mononymWordPath="");
+  TVendorInfoData ReadOut() const;
+  static TNameConverterTbl ReadOutVendorNameConvert(const QString& contentsLF);
+  static TNameAllowMononymSet ReadOutVendorNameAllowMononymActor(const QString& contentsLF);
+  QString DeductVendorInSpecialSection(const QString& sentence, std::pair<int, int>& vendorRange) const;
+  QString DeductVendorFallback(const QString& sentence, int maxWords, std::pair<int, int>& vendorRange) const;
 
-  QString FileName2StudioNameSection(QString sentence) const;
-  QString FileNameLastSection2StudioNameSection(QString sentence) const;
-  QString mLocalFilePath, mLocalBlackFilePath;
+  QString mLocalFilePath, mLocalMononymFilePath;
 };
-
 #endif  // STUDIOSMANAGER_H
