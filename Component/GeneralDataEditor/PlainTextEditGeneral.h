@@ -6,8 +6,9 @@
 
 class PlainTextEditGeneral : public QPlainTextEdit {
 public:
-  explicit PlainTextEditGeneral(GeneralDataType::Type gDataType, QWidget *parent = nullptr);
+  explicit PlainTextEditGeneral(GeneralDataType::Type gDataType, QWidget *parent = nullptr, const QSet<QString>* pLineChecker = nullptr);
   GeneralDataType::Type type() const { return mDataType; }
+
   virtual QString getSetDataEditRoleValue() const { return toPlainText();}
   virtual void updateCurrentTextFromEditRole(const QVariant &editRoleData) { setPlainText(editRoleData.toString()); }
 
@@ -20,7 +21,8 @@ protected:
 private:
   GeneralDataType::Type mDataType;
   QAction* m_translateSelection{nullptr};
+  void updateHighlights();
+  const QSet<QString> * const m_pLineChecker{nullptr};
 };
-
 
 #endif // PLAINTEXTEDITGENERAL_H

@@ -1,12 +1,15 @@
 #include "PlainTextEditGeneral.h"
 #include "PlainTextEditCommaSeperatedStrList.h"
 #include "Logger.h"
+#include "LineCheckerDisplayEffectHelper.h"
 #include "RecognizeGuest.h"
+#include "CastManager.h"
 #include <QMenu>
+#include <QTextBlock>
 
-PlainTextEditGeneral::PlainTextEditGeneral(GeneralDataType::Type gDataType, QWidget *parent)
+PlainTextEditGeneral::PlainTextEditGeneral(GeneralDataType::Type gDataType, QWidget *parent, const QSet<QString>* pLineChecker)
   : QPlainTextEdit{parent}
-  , mDataType{gDataType} {
+  , mDataType{gDataType}, m_pLineChecker{pLineChecker} {
   setFocusPolicy(Qt::FocusPolicy::StrongFocus);
   m_translateSelection = new QAction(QIcon{":/TopSideToolBar/LANGUAGE"}, tr("Translate"), this);
   m_translateSelection->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_T));
@@ -20,6 +23,8 @@ PlainTextEditGeneral::PlainTextEditGeneral(GeneralDataType::Type gDataType, QWid
     auto& inst = RecognizeGuest::GetInst();
     inst.PostTranslateText(text);
   });
+
+  connect(this, &QPlainTextEdit::textChanged, this, &PlainTextEditGeneral::updateHighlights);
 }
 
 PlainTextEditGeneral *PlainTextEditGeneral::create(int generalDataType, QWidget *parent) {
@@ -29,7 +34,9 @@ PlainTextEditGeneral *PlainTextEditGeneral::create(int generalDataType, QWidget 
     return nullptr;
   }
   if (typeE == GeneralDataType::COMMA_SEPERATED_STR_LIST) {
-    return new PlainTextEditCommaSeperatedStrList{typeE, parent};
+    return new PlainTextEditCommaSeperatedStrList{typeE, parent, nullptr};
+  } else if (typeE == GeneralDataType::COMMA_SEPERATED_STR_LIST_CAST_CHECKER) {
+    return new PlainTextEditCommaSeperatedStrList{typeE, parent, &CastManager::getInst().CastSet()};
   }
   return new PlainTextEditGeneral(typeE, parent);
 }
@@ -47,4 +54,13 @@ void PlainTextEditGeneral::contextMenuEvent(QContextMenuEvent* e) {
   pTempMenu->insertAction(pTempMenu->actions().value(0, nullptr), m_translateSelection);
   pTempMenu->exec(e->globalPos());
   e->accept();
+}
+
+void PlainTextEditGeneral::updateHighlights() {
+  if (m_pLineChecker == nullptr || m_pLineChecker->isEmpty()) {
+    return;
+  }
+  using namespace LineCheckerDisplayEffectHelper;
+  QList<QTextEdit::ExtraSelection> selections = updateHighlightsCore(document()->begin(), *m_pLineChecker);
+  setExtraSelections(selections);
 }

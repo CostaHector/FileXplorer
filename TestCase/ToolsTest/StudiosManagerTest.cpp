@@ -195,15 +195,25 @@ private slots:
     studioMgr.ProStudioMap().swap(initData);
 
     TNameConverterTbl increments;
-    // RealMadridXX 增量+2
+    // RealMadridXX 增量+2, stdNameSet也要同步增量+1
     QCOMPARE(studioMgr.StudioIncrement(increments, "RealMadridXX"), 2);
     const TNameConverterTbl expectIncrement1 {
                                              {"realmadridxx", "RealMadridXX"},
                                              {"real madrid xx", "RealMadridXX"},
                                              };
     QCOMPARE(increments, expectIncrement1);
+    QCOMPARE(studioMgr.ProStudioMap().stdNameSet, (TNameAllowMononymSet{"WarnerBros", "RealMadridXX"}));
+    QCOMPARE(studioMgr.ProStudioMap(), (TVendorInfoData {
+                                                        TNameConverterTbl{
+                                                                          {"warner bros", "WarnerBros"},
+                                                                          {"warnerbros", "WarnerBros"},
+                                                                          {"realmadridxx", "RealMadridXX"},
+                                                                          {"real madrid xx", "RealMadridXX"},
+                                                                          },
+                                                        TNameAllowMononymSet{"marvelfilms"},
+                                                        }));
 
-    // MarvelFilms 增量+2
+    // MarvelFilms 增量+2, stdNameSet也要同步增量+1
     QCOMPARE(studioMgr.StudioIncrement(increments, "MarvelFilms"), 2);
     const TNameConverterTbl expectTotalIncrement {
                                                  {"realmadridxx", "RealMadridXX"},
@@ -213,15 +223,18 @@ private slots:
                                                  };
     QCOMPARE(increments, expectTotalIncrement);
 
-    const TNameConverterTbl expectAllNameConverterTbl {
-                                                      {"warner bros", "WarnerBros"},
-                                                      {"warnerbros", "WarnerBros"},
-                                                      {"realmadridxx", "RealMadridXX"},
-                                                      {"real madrid xx", "RealMadridXX"},
-                                                      {"marvelfilms", "MarvelFilms"},
-                                                      {"marvel films", "MarvelFilms"},
-                                                      };
-    QCOMPARE(studioMgr.ProStudioMap().nameConverterTbl, expectAllNameConverterTbl);
+    QCOMPARE(studioMgr.ProStudioMap().stdNameSet, (TNameAllowMononymSet{"WarnerBros", "RealMadridXX", "MarvelFilms"}));
+    QCOMPARE(studioMgr.ProStudioMap(), (TVendorInfoData {
+                                                        TNameConverterTbl{
+                                                                          {"warner bros", "WarnerBros"},
+                                                                          {"warnerbros", "WarnerBros"},
+                                                                          {"realmadridxx", "RealMadridXX"},
+                                                                          {"real madrid xx", "RealMadridXX"},
+                                                                          {"marvelfilms", "MarvelFilms"},
+                                                                          {"marvel films", "MarvelFilms"},
+                                                                          },
+                                                        TNameAllowMononymSet{"marvelfilms"},
+                                                        }));
 
     QString buffer;
     const QIODevice::OpenMode mode{QIODevice::OpenModeFlag::WriteOnly | QIODevice::OpenModeFlag::Append};

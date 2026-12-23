@@ -15,9 +15,14 @@ enum Type {
   PLAIN_FLOAT,
   PLAIN_DOUBLE,
 
-  PLAINTEXTEDIT_NEED_BEGIN = PLAIN_DOUBLE,
+  LINE_EDIT_WITH_CHECKER_BEGIN = PLAIN_DOUBLE,
+  LINE_EDIT_VENDOR_CHECKER,
+  LINE_EDIT_WITH_CHECKER_END,
+
+  PLAINTEXTEDIT_NEED_BEGIN = LINE_EDIT_WITH_CHECKER_END,
   MULTI_LINE_STR = PLAINTEXTEDIT_NEED_BEGIN,
   COMMA_SEPERATED_STR_LIST,
+  COMMA_SEPERATED_STR_LIST_CAST_CHECKER,
   PLAINTEXTEDIT_NEED_END,
 
   COMBOBOX_NEED_BEGIN = PLAINTEXTEDIT_NEED_END,
@@ -48,6 +53,10 @@ enum Type {
 
 inline constexpr bool isLineEditWithActionNeededInEditor(int dataType) {
   return GeneralDataType::Type::LINEDIT_WITH_ACTION_BEGIN <= dataType && dataType < GeneralDataType::Type::LINEDIT_WITH_ACTION_END;
+}
+
+inline constexpr bool isLineEditWithCheckerNeededInEditor(int dataType) {
+  return GeneralDataType::Type::LINE_EDIT_WITH_CHECKER_BEGIN <= dataType && dataType < GeneralDataType::Type::LINE_EDIT_WITH_CHECKER_END;
 }
 
 inline constexpr bool isPathRelatedType(int dataType) {

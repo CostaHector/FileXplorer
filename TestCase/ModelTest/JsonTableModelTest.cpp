@@ -271,7 +271,6 @@ private slots:
     jtm.SetCastOrTags({ind}, JsonModelField::Cast, "");
     QCOMPARE(jtm.HintCastAndStudio({ind}, "Real Madrid - decoration - Cristiano Ronaldo, Leite Kaka"), 2);  // both cast abd studio hint succeed
     QCOMPARE(ind.siblingAtColumn(JsonModelField::Studio).data(Qt::DisplayRole).toString(), "RealMadrid");
-    QVERIFY(jtm.data(ind.siblingAtColumn(JsonModelField::Studio), Qt::ItemDataRole::ForegroundRole) != QColor{Qt::GlobalColor::darkRed});
     QCOMPARE(ind.siblingAtColumn(JsonModelField::Cast).data(Qt::DisplayRole).toString(), "Cristiano Ronaldo\nLeite Kaka");
     jtm.SetStudio({ind}, "");
     jtm.SetCastOrTags({ind}, JsonModelField::Cast, "");
@@ -299,10 +298,9 @@ private slots:
     QCOMPARE(jtm.SetCastOrTags({ind}, JsonModelField::Cast, "Muller"), 1);
     QCOMPARE(jtm.SetCastOrTags({ind}, JsonModelField::Tags, "Football"), 1);
     QCOMPARE(ind.siblingAtColumn(JsonModelField::Studio).data(Qt::DisplayRole).toString(), "Bayern");
-    // modified red->saved->studio not in dictionary(dark red)
-    QCOMPARE(jtm.data(ind.siblingAtColumn(JsonModelField::Studio), Qt::ItemDataRole::ForegroundRole), QColor{Qt::GlobalColor::red});
+    // modified green->saved->studio not in dictionary(delgate)
+    QCOMPARE(jtm.data(ind.siblingAtColumn(JsonModelField::Studio), Qt::ItemDataRole::ForegroundRole), QColor{Qt::GlobalColor::green});
     QCOMPARE(jtm.SaveCurrentChanges({ind}), 1);
-    QCOMPARE(jtm.data(ind.siblingAtColumn(JsonModelField::Studio), Qt::ItemDataRole::ForegroundRole), QColor{Qt::GlobalColor::darkRed});
     QCOMPARE(ind.siblingAtColumn(JsonModelField::Cast).data(Qt::DisplayRole).toString(), "Muller");
     QCOMPARE(ind.siblingAtColumn(JsonModelField::Tags).data(Qt::DisplayRole).toString(), "Football");
   }
@@ -696,8 +694,8 @@ private slots:
       QCOMPARE(castHintColorData.isValid(), true);
       QCOMPARE(studioHintColorData.canConvert<QColor>(), true);
       QCOMPARE(castHintColorData.canConvert<QColor>(), true);
-      QCOMPARE(studioHintColorData.value<QColor>(), QColor(Qt::red));
-      QCOMPARE(castHintColorData.value<QColor>(), QColor(Qt::red));
+      QCOMPARE(studioHintColorData.value<QColor>(), QColor(Qt::GlobalColor::green));
+      QCOMPARE(castHintColorData.value<QColor>(), QColor(Qt::GlobalColor::green));
     }
 
     // hint again nothins update now

@@ -43,24 +43,21 @@ QVariant JsonTableModel::data(const QModelIndex& index, int role) const {
     switch (col) {
       case JsonModelField::FIELD_E::Name: {
         if (!item.hintNameWithCast.isEmpty()) {
-          return QColor{Qt::GlobalColor::red};
+          return QColor{Qt::GlobalColor::green};
         }
         break;
       }
       case JsonModelField::FIELD_E::Cast: {
         if (!item.hintCast.isEmpty()) {
-          return QColor{Qt::GlobalColor::red};
+          return QColor{Qt::GlobalColor::green};
         }
         break;
       }
       case JsonModelField::FIELD_E::Studio: {
         if (!item.hintStudio.isEmpty()) {
-          return QColor{Qt::GlobalColor::red};
+          return QColor{Qt::GlobalColor::green};
         }
-        static const auto& vendorStdNameSet = StudiosManager::getInst().ProStudioMap().stdNameSet;
-        if (!item.m_Studio.isEmpty() && !vendorStdNameSet.contains(item.m_Studio)) {
-          return QColor{Qt::GlobalColor::darkRed};
-        }
+        break;
       }
       default:
         break;

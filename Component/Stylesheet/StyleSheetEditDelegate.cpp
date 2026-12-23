@@ -2,12 +2,15 @@
 #include "Logger.h"
 #include "GeneralDataType.h"
 #include "NotificatorMacro.h"
+#include "LineCheckerDisplayEffectHelper.h"
 #include "PublicCheckMacro.h"
 #include "NotificatorMacro.h"
 #include "ComboBoxGeneral.h"
 #include "LineEditGeneral.h"
+#include "LineEditChecker.h"
 #include "PlainTextEditGeneral.h"
-#include "ColorTools.h"
+#include "CastManager.h"
+#include "StudiosManager.h"
 
 #include <QPlainTextEdit>
 #include <QLineEdit>
@@ -30,6 +33,9 @@ QWidget *StyleSheetEditDelegate::createEditor(QWidget *parent, const QStyleOptio
 
   if (GeneralDataType::isComboBoxNeededInEditor(dataType)) {
     return ComboBoxGeneral::create(dataType, parent);
+  }
+  if (GeneralDataType::isLineEditWithCheckerNeededInEditor(dataType)) {
+    return LineEditChecker::create(dataType, parent);
   }
   if (GeneralDataType::isLineEditWithActionNeededInEditor(dataType)) {
     return LineEditGeneral::create(dataType, parent);
@@ -57,21 +63,35 @@ void StyleSheetEditDelegate::initStyleOption(QStyleOptionViewItem *option, const
 void StyleSheetEditDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const {
   CHECK_NULLPTR_RETURN_VOID(painter);
   // 1. plot basic image and text
-  QStyledItemDelegate::paint(painter, option, index);
   if (!mEditableColumns.contains(index.column())) {
+    QStyledItemDelegate::paint(painter, option, index);
     return;
   }
 
   const int dataType = index.data(mDataTypeRole).toInt();
-  if (dataType == GeneralDataType::Type::COMMA_SEPERATED_STR_LIST) {
-    QRect currentRateTextRect = option.rect;
-    currentRateTextRect.setHeight(20);
-    currentRateTextRect.setWidth(20);
-    painter->fillRect(currentRateTextRect, ColorTools::GRAY_AND_HALF_TRANS);
-    painter->setPen(Qt::white);
-    const int cnt = PlainTextEditGeneral::linesCount(dataType, index.model()->data(index, Qt::DisplayRole));
-    painter->drawText(currentRateTextRect, Qt::AlignCenter, QString::number(cnt));
+  if (dataType == GeneralDataType::Type::LINE_EDIT_VENDOR_CHECKER) {
+    QStyleOptionViewItem opt = option;
+    initStyleOption(&opt, index);
+    const QString oneLineText = index.data(Qt::DisplayRole).toString();
+    using namespace LineCheckerDisplayEffectHelper;
+    if (!paintLineEditWithChecker(*painter, std::move(opt), oneLineText, StudiosManager::getInst().ProStudioMap().stdNameSet)) {
+      QStyledItemDelegate::paint(painter, option, index);
+    }
+    return;
   }
+
+  if (dataType == GeneralDataType::Type::COMMA_SEPERATED_STR_LIST_CAST_CHECKER) {
+    QStyleOptionViewItem opt = option;
+    initStyleOption(&opt, index);
+    const QString textLF = index.data(Qt::DisplayRole).toString();
+    using namespace LineCheckerDisplayEffectHelper;
+    if (!paintPlainTextEditWithChecker(*painter, std::move(opt), textLF, CastManager::getInst().CastSet())) {
+      QStyledItemDelegate::paint(painter, option, index);
+    }
+    return;
+  }
+
+  QStyledItemDelegate::paint(painter, option, index);
 }
 
 // 从模型中获取指定索引（index）的数据，并将其设置到编辑器中，以便用户可以看到当前值并进行编辑。
