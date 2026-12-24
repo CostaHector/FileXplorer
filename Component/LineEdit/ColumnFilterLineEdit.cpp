@@ -1,6 +1,6 @@
 #include "ColumnFilterLineEdit.h"
 #include "QuickWhereClauseHelper.h"
-#include "CastAkasManager.h"
+#include "CastAliasManager.h"
 
 ColumnFilterLineEdit::ColumnFilterLineEdit(const QString &columnName, QWidget *parent)
   : ReturnEventConsumingLineEdit{parent}
@@ -19,7 +19,7 @@ QString ColumnFilterLineEdit::GetFilterExpression() const {
   const auto *p2AkaHash = &EMPTY_HASH;
   const bool bNeedAka{false && GetLineEditName() == "Name" || GetLineEditName() == "Cast"};
   if (bNeedAka) {
-    static auto &castAliasMgr = CastAkasManager::getInst();
+    static auto &castAliasMgr = CastAliasManager::getInst();
     p2AkaHash = &castAliasMgr.CastAkaMap();
   }
 

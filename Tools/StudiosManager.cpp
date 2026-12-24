@@ -1,162 +1,114 @@
 #include "StudiosManager.h"
+#include "FileTool.h"
 #include "JsonRenameRegex.h"
 #include "Logger.h"
 
-#include <QDir>
-#include <QTextStream>
+template class SingletonManager<StudiosManager, TVendorInfoData>;
 
-template class SingletonManager<StudiosManager, STUDIO_MGR_DATA_T>;
-
-constexpr int StudiosManager::STUDIO_HYPEN_MAX_INDEX;
-bool StudiosManager::isHypenIndexValid(const QString& sentence, int& hypenIndex) {
-  hypenIndex = sentence.indexOf('-');
-  return hypenIndex > 0 && (hypenIndex <= STUDIO_HYPEN_MAX_INDEX);
-}
-
-bool StudiosManager::isHypenIndexValidReverse(const QString& sentence, int& hypenIndex) {
-  hypenIndex = sentence.lastIndexOf('-');
-  // sentence.size() - hypenIndex <= STUDIO_HYPEN_MAX_INDEX
-  return (hypenIndex < sentence.size() - 1) && (hypenIndex >= sentence.size() - STUDIO_HYPEN_MAX_INDEX);
-}
+constexpr int StudiosManager::MAX_WORDS_IN_A_VENDOR;
 
 #ifndef RUNNING_UNIT_TESTS
 #include "SystemPath.h"
 StudiosManager::StudiosManager() {
-  InitializeImpl(SystemPath::GetVendorsTableFilePath(), SystemPath::GetMononymVendorsListFilePath());
+  InitializeImpl(SystemPath::GetVendorsNameConvertTableFilePath(), SystemPath::GetVendorsAcceptMononymListFilePath());
 }
 #else
 StudiosManager::StudiosManager() = default;
 #endif
 
-void StudiosManager::InitializeImpl(const QString& path, const QString& blackPath) {
+void StudiosManager::InitializeImpl(const QString& path, const QString& mononymPath) {
   mLocalFilePath = path;
-  mLocalBlackFilePath = blackPath;
-  std::tie(ProStudioMap(), mStudioWithSingleWordActor) = ReadOutStdStudioName();
-  UpdateStdStudioNamesStd();
+  mLocalMononymFilePath = mononymPath;
+  ProStudioMap() = ReadOut();
 }
 
-void StudiosManager::UpdateStdStudioNamesStd() {
-  const QStringList& lst = ProStudioMap().values();
-  STD_STUDIOS_SET_T tempSet{lst.cbegin(), lst.cend()};
-  mStdStudioNamesSet.swap(tempSet);
-}
-
-std::pair<STUDIO_MGR_DATA_T, STUDIOS_SET_T> StudiosManager::ReadOutStdStudioName() const {
-  STUDIOS_SET_T studiosWithSingleWordActor;
-  {
-    QFile studioWithSingleWordActorFi{mLocalBlackFilePath};
-    if (studioWithSingleWordActorFi.open(QIODevice::ReadOnly | QIODevice::Text)) {
-      QTextStream in(&studioWithSingleWordActorFi);
-      in.setCodec("UTF-8");
-      while(!in.atEnd()) {
-        studiosWithSingleWordActor.insert(in.readLine(128));
-      }
-    }
-  }
-
-  QFile studioFi{mLocalFilePath};
-  if (!studioFi.exists()) {
-    LOG_D("Studio list file[%s] not exist", qPrintable(studioFi.fileName()));
-    return {};
-  }
-  if (studioFi.size() <= 0) {
-    LOG_D("Studio list file[%s] is empty", qPrintable(studioFi.fileName()));
-    return {};
-  }
-  if (!studioFi.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    LOG_D("File[%s] open for read failed", qPrintable(studioFi.fileName()));
-    return {};
-  }
-  STUDIO_MGR_DATA_T stdStudioNameDict;
-
-  QTextStream in(&studioFi);
-  in.setCodec("UTF-8");
-  int lineIndex = 0;
-  while (!in.atEnd()) {
-    ++lineIndex;
-    QString line = in.readLine(128);
+TNameConverterTbl StudiosManager::ReadOutVendorNameConvert(const QString& contentsLF) {
+  TNameConverterTbl vendorNameConverter;
+  for (const QString& line: contentsLF.split('\n')) {
     if (line.isEmpty()) {
       continue;
     }
     int tabKeyInd = line.indexOf('\t');
     if (tabKeyInd == -1) {
-      LOG_W("The %dth line of file[%s] is invalid", lineIndex, qPrintable(studioFi.fileName()));
+      LOG_W("line[%s] invalid", qPrintable(line));
       continue;
     }
-    const QString& befName = line.left(tabKeyInd);
-    const QString& aftName = line.mid(tabKeyInd + 1);
-    stdStudioNameDict[befName] = aftName;
+    // (原名小写, 标准名大小写敏感)
+    const QString befName = line.left(tabKeyInd).toLower();
+    vendorNameConverter[befName] = line.mid(tabKeyInd + 1);
   }
-  studioFi.close();
-  LOG_D("%d studio item(s) read out from %d lines", stdStudioNameDict.size(), lineIndex);
-  return {stdStudioNameDict, studiosWithSingleWordActor};
+  return vendorNameConverter;
 }
 
-int StudiosManager::ForceReloadImpl() {
-  int befCnt = ProStudioMap().size();
-  std::tie(ProStudioMap(), mStudioWithSingleWordActor) = StudiosManager::ReadOutStdStudioName();
-  UpdateStdStudioNamesStd();
-
-  int aftCnt = ProStudioMap().size();
-  LOG_D("standard studio names rule from %d to %d", befCnt, aftCnt);
-  return aftCnt - befCnt;
+TNameAllowMononymSet StudiosManager::ReadOutVendorNameAllowMononymActor(const QString& contentsLF) {
+  TNameAllowMononymSet vendorNameAllowMononymActor;
+  for (const QString& name: contentsLF.split('\n')) {
+    if (name.isEmpty()) {
+      continue;
+    }
+    vendorNameAllowMononymActor.insert(name.toLower());
+  }
+  return vendorNameAllowMononymActor;
 }
 
-int StudiosManager::StudioIncrement(STUDIO_MGR_DATA_T& increments, const QString& stdStudioName) {
+TVendorInfoData StudiosManager::ReadOut() const {
+  return {
+      ReadOutVendorNameConvert(FileTool::StringTextReader(mLocalFilePath)),
+      ReadOutVendorNameAllowMononymActor(FileTool::StringTextReader(mLocalMononymFilePath))
+  };
+}
+
+std::pair<int, int> StudiosManager::ForceReloadImpl() {
+  const int befStudioCnt = ProStudioMap().countNameConvert(), befMononymStudioCnt = ProStudioMap().countNameAllowMononym();
+  ProStudioMap() = StudiosManager::ReadOut();
+  const int aftStudioCnt = ProStudioMap().countNameConvert(), afterMononymStudioCnt = ProStudioMap().countNameAllowMononym();
+  LOG_D("studio: %d->%d, mononym studio: %d->%d", befStudioCnt, aftStudioCnt, befMononymStudioCnt, afterMononymStudioCnt);
+  return std::make_pair(aftStudioCnt - befStudioCnt, afterMononymStudioCnt - befMononymStudioCnt);
+}
+
+int StudiosManager::StudioIncrement(TNameConverterTbl& increments, const QString& stdStudioName) {
   int cnt{0};
-  STUDIO_MGR_DATA_T& studioMap = ProStudioMap();
   for (const QString& coarseStudioName : GetCoarseStudioNames(stdStudioName)) {
     if (coarseStudioName.isEmpty()) {
       continue;
     }
-    auto it = studioMap.find(coarseStudioName);
-    if (it != studioMap.cend()) {
+    auto it = ProStudioMap().nameConverterTbl.find(coarseStudioName);
+    if (it != ProStudioMap().nameConverterTbl.cend()) {
       continue;
     }
     increments[coarseStudioName] = stdStudioName;
-    studioMap[coarseStudioName] = stdStudioName;
+    ProStudioMap().nameConverterTbl[coarseStudioName] = stdStudioName;
+    ProStudioMap().stdNameSet.insert(stdStudioName);
     ++cnt;
   }
   return cnt;
 }
 
-int StudiosManager::WriteIntoLocalDictionaryFiles(const STUDIO_MGR_DATA_T& increments) const {
+int StudiosManager::WriteIntoLocalDictionaryFiles(const TNameConverterTbl& increments) const {
   if (increments.isEmpty()) {
     LOG_D("Empty increments, skip writing.");
     return 0;
   }
-
-  QFile txtFile{mLocalFilePath};
-  if (!txtFile.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) {
-    LOG_W("Failed to open file [%s]: %s", qPrintable(txtFile.fileName()), qPrintable(txtFile.errorString()));
-    return -1;
-  }
-
-  QTextStream out(&txtFile);
-  out.setCodec("UTF-8");
-
   QString buffer;
   buffer.reserve(increments.size() * 64);
   for (auto it = increments.constBegin(); it != increments.constEnd(); ++it) {
-    buffer.append(it.key()).append('\t').append(it.value()).append('\n');
+    buffer += it.key();
+    buffer += '\t';
+    buffer += it.value();
+    buffer += '\n';
   }
-  out << buffer;
-  if (out.status() != QTextStream::Ok) {
-    LOG_W("Write error occurred: %d", out.status());
-    return -2;
-  }
-  txtFile.close();
-  LOG_D("Successfully wrote %d studio items to file %s", increments.size(), qPrintable(mLocalFilePath));
+  const bool bWriteResult = FileTool::StringTextWriter(mLocalFilePath, buffer,
+                                                       QIODevice::OpenModeFlag::WriteOnly | QIODevice::OpenModeFlag::Append /*不可用Text*/);
+  LOG_D("Write %d studio items into file[%s], bResult:%d", increments.size(), qPrintable(mLocalFilePath), bWriteResult);
   return increments.size();
 }
-
-using namespace JSON_RENAME_REGEX;
 
 QSet<QString> StudiosManager::GetCoarseStudioNames(QString standardPs) const {
   // input: "RealMadridFC"
   // output:
   // realmadridfc  =>  pslower
   // real madrid fc => psWithSpaceLower
+  using namespace JSON_RENAME_REGEX;
   const QString& pslower = standardPs.toLower();
   const QString& psWithSpaceLower = standardPs                                         //
                                         .replace(SPLIT_BY_UPPERCASE_COMP1, "\\1 \\2")  //
@@ -165,46 +117,133 @@ QSet<QString> StudiosManager::GetCoarseStudioNames(QString standardPs) const {
   return {pslower, psWithSpaceLower};
 }
 
-QString StudiosManager::FileName2StudioNameSection(QString sentence) const {
-  sentence.remove(TORRENT_LEADING_STR_COMP);   // remove [FFL], [FL], [GT]
-  sentence.remove(LEADING_OPEN_BRACKET_COMP);  // remove open braces [({
-  sentence.replace(NON_LEADING_BRACKET_COMP, "-");
-  sentence = sentence.trimmed();
-  int hypenIndex{-1};
-  if (!isHypenIndexValid(sentence, hypenIndex)) {
-    return "";
-  }
-  QString studioSection = sentence.left(hypenIndex);
-  studioSection.remove(DISCRAD_LETTER_COMP);
-  return studioSection.trimmed();
+bool IsNameWordChar(QChar ch) {
+  return ch.isLetterOrNumber() || ch == '@' || ch == '_' || ch == '\'';
 }
 
-QString StudiosManager::FileNameLastSection2StudioNameSection(QString sentence) const {
-  static const QRegularExpression DVD_PATTERN{R"( DVD$)", QRegularExpression::CaseInsensitiveOption | QRegularExpression::OptimizeOnFirstUsageOption};
-  sentence.remove(DVD_PATTERN);
-  int hypenIndex{-1};
-  if (!isHypenIndexValidReverse(sentence, hypenIndex)) {
-    return "";
+QString RmvBelongLetter(const QString& word) {
+  QString s = word.trimmed();
+  if (s.endsWith("'s")) {
+    s.chop(2);
+  } else if (s.endsWith("'")) {
+    s.chop(1);
   }
-  QString studioSection = sentence.mid(hypenIndex + 1);
-  studioSection.remove(DISCRAD_LETTER_COMP);
-  return studioSection.trimmed();
+  return s;
 }
 
-auto StudiosManager::operator()(const QString& sentence) const -> QString {
-  const QString studioNameFrontSection = FileName2StudioNameSection(sentence);
-  auto itFront = ProStudioMap().find(studioNameFrontSection.toLower());
-  if (itFront != ProStudioMap().cend()) {
-    return itFront.value();
+QString StudiosManager::DeductVendorFallback(const QString& sentence, int maxWords, std::pair<int, int>& vendorRange) const {
+  // 1) 切词，保留每个词在原文中的位置，分隔符原样不动
+  QList<QPair<int, int>> spans;   // 词 [begin, end)
+  int tokenBegin = -1;
+  for (int i = 0; i < sentence.size(); ++i) {
+    if (IsNameWordChar(sentence.at(i))) {
+      if (tokenBegin < 0) {
+        tokenBegin = i;
+      }
+    } else if (tokenBegin >= 0) {
+      spans.append(qMakePair(tokenBegin, i));
+      tokenBegin = -1;
+    }
   }
-  const QString studioNameBackSection = FileNameLastSection2StudioNameSection(sentence);
-  auto itBack = ProStudioMap().find(studioNameBackSection.toLower());
-  if (itBack != ProStudioMap().cend()) {
-    return itBack.value();
+  if (tokenBegin >= 0) {
+    spans.append(qMakePair(tokenBegin, sentence.size()));
   }
+  if (spans.isEmpty()) {
+    return sentence;
+  }
+
+  const int N = spans.size();
+  for (int i = 0; i < N; ++i) {
+    const int maxWindow = qMin(maxWords, N - i);
+    for (int window = maxWindow; window >= 1; --window) {
+      // 2) 组 key：只有末词剥所有格，其余原样；整体小写后查表
+      QString key;
+      QString belongSuffix;
+      for (int k = i; k < i + window; ++k) {
+        const QString token = sentence.mid(spans[k].first, spans[k].second - spans[k].first);
+        const bool isLast = (k == i + window - 1);
+        const QString word = isLast ? RmvBelongLetter(token) : token;
+        if (isLast) {
+          belongSuffix = token.mid(word.size());   // "'s" 或 "'"，词内无空白故 trimmed 不影响
+        }
+        if (!key.isEmpty()) {
+          key += ' ';
+        }
+        key += word;
+      }
+      const auto foundIt = ProStudioMap().nameConverterTbl.constFind(key.toLower());
+      if (foundIt == ProStudioMap().nameConverterTbl.constEnd()) {
+        continue;
+      }
+      vendorRange = std::make_pair(spans[i].first, spans[i + window - 1].second);
+      return foundIt.value();
+    }
+  }
+
   return ""; // not in table
 }
 
-bool StudiosManager::isStudioWithSingleWord(const QString& studioName) const {
-  return mStudioWithSingleWordActor.contains(studioName);
+QString StudiosManager::DeductVendorInSpecialSection(const QString& sentence, std::pair<int, int>& vendorRange) const {
+  QString fileName = sentence;
+  fileName.remove(JSON_RENAME_REGEX::TORRENT_LEADING_STR_COMP);   // remove [FFL], [FL], [GT]
+  fileName.remove(JSON_RENAME_REGEX::LEADING_OPEN_BRACKET_COMP);  // remove open braces [({
+  fileName.replace(JSON_RENAME_REGEX::NON_LEADING_BRACKET_COMP, "-");
+  fileName = fileName.trimmed();
+
+  QString stdVendor;
+  static const auto IsThisTheVendor = [] (const QString& sentence, QString vendorCoarse, const TNameConverterTbl& tbl, std::pair<int, int>& vendorRange, QString& stdVendor) -> bool {
+    const auto foundIt = tbl.constFind(vendorCoarse.toLower());
+    if (foundIt == tbl.constEnd()) {
+      return false;
+    }
+    const int start = sentence.indexOf(vendorCoarse);
+    if (start == -1) {
+      return false;
+    }
+    const int end = start + vendorCoarse.size();
+    vendorRange = std::make_pair(start, end);
+    stdVendor = foundIt.value();
+    return true;
+  };
+
+  // 尝试在首段中查找
+  const int firstHypenIndex{fileName.indexOf('-')};
+  if (firstHypenIndex != -1) {
+    const QString vendorCoarse = fileName.left(firstHypenIndex).trimmed();
+    if (IsThisTheVendor(sentence, vendorCoarse, ProStudioMap().nameConverterTbl, vendorRange, stdVendor)) {
+      return stdVendor;
+    }
+  }
+  // 尝试在DVD前查找
+  const int firstDVDIndex{fileName.indexOf("DVD", Qt::CaseInsensitive)};
+  if (firstDVDIndex != -1) {
+    int hypenBeforeDVD = fileName.lastIndexOf('-', firstDVDIndex - 1);
+    if (hypenBeforeDVD == -1) {
+      hypenBeforeDVD = 0;
+    } else {
+      hypenBeforeDVD += 1; // "- Vendor DVD"
+    }
+    const QString vendorCoarse = fileName.mid(hypenBeforeDVD, firstDVDIndex - hypenBeforeDVD).trimmed();
+    if (IsThisTheVendor(sentence, vendorCoarse, ProStudioMap().nameConverterTbl, vendorRange, stdVendor)) {
+      return stdVendor;
+    }
+  }
+  return "";
+}
+
+QString StudiosManager::operator()(const QString& sentence, std::pair<int, int>& vendorRange) const {
+  vendorRange = std::make_pair(-1, -1);
+
+  QString deductVendor;
+  // 优先从首段中获取 vendor, 其次从DVD前获取 vendor
+  deductVendor = DeductVendorInSpecialSection(sentence, vendorRange);
+  if (!deductVendor.isEmpty()) {
+    return deductVendor;
+  }
+  // 都没有找到后回退到滑窗贪心查找 优先找到词数最多的vendor
+  return DeductVendorFallback(sentence, MAX_WORDS_IN_A_VENDOR, vendorRange);
+}
+
+bool StudiosManager::isStudioAlloweMononymActor(const QString& studioName) const {
+  return ProStudioMap().nameAllowMononymSet.contains(studioName.toLower());
 }

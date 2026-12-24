@@ -14,7 +14,7 @@ QString RmvBelongLetter(const QString& word) {
 }
 
 bool IsNameWordChar(QChar ch) {
-  return ch.isLetterOrNumber() || ch == '@' || ch == '-' || ch == '_' || ch == '\'';
+  return ch.isLetterOrNumber() || ch == '@' || ch == '_' || ch == '\'';
 }
 
 QStringList SpecialDigitReplace2Char(const QStringList& replaceeList) {

@@ -58,23 +58,18 @@ inline const QString& GetLogFileAbsPath() {
   return logFilePath;
 }
 
-inline const QString& GetVendorsTableFilePath() {
-  static const QString path = SystemPath::CastStudioListPath() + "/VENDORS.txt";
+inline const QString& GetVendorsNameConvertTableFilePath() {
+  static const QString path = SystemPath::CastStudioListPath() + "/VENDORS_NAME_CONVERT.txt";
   return path;
 }
 
-inline const QString& GetMononymVendorsListFilePath() {
-  static const QString path = SystemPath::CastStudioListPath() + "/MONONYM_VENDORS.txt";
+inline const QString& GetVendorsAcceptMononymListFilePath() {
+  static const QString path = SystemPath::CastStudioListPath() + "/VENDORS_ACCEPT_MONONYM.txt";
   return path;
 }
 
 inline const QString& GetActorsListFilePath() {
   static const QString path = SystemPath::CastStudioListPath() + "/ACTORS_LIST.txt";
-  return path;
-}
-
-inline const QString& GetMononymActorsListFilePath() {
-  static const QString path = SystemPath::CastStudioListPath() + "/MONONYM_ACTORS_LIST.txt";
   return path;
 }
 

@@ -122,8 +122,9 @@ int JsonTableView::onSetStudio() {
   const auto& curInd = CurrentIndexSource();
   const QString& fileBaseName = _JsonModel->fileBaseName(curInd);
 
-  StudiosManager& sm = StudiosManager::getInst();
-  const QString defStudio = sm(fileBaseName);
+  StudiosManager& vendorMgr = StudiosManager::getInst();
+  std::pair<int, int> vendorRange{-1, -1};
+  const QString defStudio = vendorMgr(fileBaseName, vendorRange);
   int defIndex = m_studioCandidates.indexOf(defStudio);
   if (defIndex == -1) {
     m_studioCandidates.push_back(defStudio);

@@ -25,16 +25,16 @@
 USING_MOCKCPP_NS
 
 #include "JsonTestPrecoditionTools.h"
-using namespace JsonTestPrecoditionTools;
+    using namespace JsonTestPrecoditionTools;
 
 class JsonTableViewTest : public PlainTestSuite {
   Q_OBJECT
- public:
+public:
   TDir tDir;
   const QString workPath{tDir.path()};
   CastManager& castInst = CastManager::getInst();
   StudiosManager& studioInst = StudiosManager::getInst();
- private slots:
+private slots:
   void initTestCase() {
     QVERIFY(tDir.IsValid());
     const QList<FsNodeEntry> nodes{
@@ -503,16 +503,22 @@ class JsonTableViewTest : public PlainTestSuite {
     jsonView.selectionModel()->clear();
     QCOMPARE(jsonView.onExportCastStudioToDictonary(), 0);
     QVERIFY(castInst.CastSet().isEmpty());
-    QVERIFY(studioInst.ProStudioMap().isEmpty());
+    QCOMPARE(studioInst.ProStudioMap().size(), 0);
 
     // 2 row selected
     jsonView.selectAll();
     QVERIFY(jsonView.onExportCastStudioToDictonary() >= 0);
 
-    CAST_MGR_DATA_T expectCast{"chris evans", "henry cavill", "michael fassbender"};
+    TCastInfoData expectCast{"chris evans", "henry cavill", "michael fassbender"};
     QCOMPARE(castInst.CastSet(), expectCast);
 
-    STUDIO_MGR_DATA_T expectStudios{{"marvel", "Marvel"}};
+    TVendorInfoData expectStudios {
+                                  TNameConverterTbl{
+                                                    {"marvel", "Marvel"},
+                                                    },
+                                  TNameAllowMononymSet{},
+                                  };
+    // 导出时, 也要更新stdNameSet
     QCOMPARE(studioInst.ProStudioMap(), expectStudios);
   }
 

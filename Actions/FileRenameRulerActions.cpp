@@ -2,7 +2,7 @@
 #include "NotificatorMacro.h"
 #include "CastManager.h"
 #include "StudiosManager.h"
-#include "CastAkasManager.h"
+#include "CastAliasManager.h"
 #include "SystemPath.h"
 #include "FileTool.h"
 
@@ -56,7 +56,7 @@ bool FileRenameRulerActions::onEditLocalFile(const QString& rel2File) {
 }
 
 bool FileRenameRulerActions::onEditStudiosListFile() {
-  return onEditLocalFile(SystemPath::GetVendorsTableFilePath());
+  return onEditLocalFile(SystemPath::GetVendorsNameConvertTableFilePath());
 }
 bool FileRenameRulerActions::onEditActorsListFile() {
   return onEditLocalFile(SystemPath::GetActorsListFilePath());
@@ -64,23 +64,24 @@ bool FileRenameRulerActions::onEditActorsListFile() {
 bool FileRenameRulerActions::onEditActorsAliasListFile() {
   return onEditLocalFile(SystemPath::GetActorsAliasListFilePath());
 }
-int FileRenameRulerActions::onReloadStudiosListFile() {
+std::pair<int, int> FileRenameRulerActions::onReloadStudiosListFile() {
   StudiosManager& psm = StudiosManager::getInst();
-  int cntDelta = psm.ForceReloadImpl();
-  LOG_OK_P("Reload studios", "delta %d items", cntDelta);
+  std::pair<int, int> cntDelta = psm.ForceReloadImpl();
+  LOG_OK_P("Reload studios", "delta (%d, %d) items", cntDelta.first, cntDelta.second);
   return cntDelta;
 }
 
-int FileRenameRulerActions::onReloadActorsListFile() {
+std::pair<int, int> FileRenameRulerActions::onReloadActorsListFile() {
   CastManager& pm = CastManager::getInst();
-  int cntDelta = pm.ForceReloadImpl();
-  LOG_OK_P("Reload actors", "delta %d item(s)", cntDelta);
+  std::pair<int, int> cntDelta = pm.ForceReloadImpl();
+  LOG_OK_P("Reload actors", "delta (%d, %d) items", cntDelta.first, cntDelta.second);
   return cntDelta;
 }
-int FileRenameRulerActions::onReloadActorsAliasListFile() {
-  static auto& castAliasMgr = CastAkasManager::getInst();
-  int cntDelta = castAliasMgr.ForceReloadImpl();
-  LOG_OK_P("Reload actors alias", "delta %d item(s)", cntDelta);
+
+std::pair<int, int> FileRenameRulerActions::onReloadActorsAliasListFile() {
+  static auto& castAliasMgr = CastAliasManager::getInst();
+  std::pair<int, int> cntDelta = castAliasMgr.ForceReloadImpl();
+  LOG_OK_P("Reload actors alias", "delta (%d, %d) items", cntDelta.first, cntDelta.second);
   return cntDelta;
 }
 
@@ -93,7 +94,7 @@ void FileRenameRulerActions::onShowRenameRuleStatistics() {
   statisticsContent += QString::number(CastManager::getInst().count());
   statisticsContent += '\n';
   statisticsContent += "Actors Alias number\t";
-  statisticsContent += QString::number(CastAkasManager::getInst().count());
+  statisticsContent += QString::number(CastAliasManager::getInst().count());
   LOG_INFO_NP("Rename rule statistics", statisticsContent);
 }
 

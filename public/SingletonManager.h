@@ -14,7 +14,7 @@ class SingletonManager {
   const DATA_T& data() const { return mInternalData; }
   void clear() { mInternalData.clear(); }
 
-  int ForceReload() {
+  std::pair<int, int> ForceReload() {
     return static_cast<INST_T*>(this)->ForceReloadImpl();
   }
 

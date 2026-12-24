@@ -5,7 +5,7 @@
 #include "FileRenameRulerActions.h"
 #include "StudiosManager.h"
 #include "CastManager.h"
-#include "CastAkasManager.h"
+#include "CastAliasManager.h"
 #include "EndToExposePrivateMember.h"
 
 #include "FileTool.h"
@@ -35,7 +35,7 @@ class FileRenameRulerActionsTest : public PlainTestSuite {
                                       {mActorsAliasFileName, false, ""}};
   StudiosManager& studiosMgr = StudiosManager::getInst();
   CastManager& actorsMgr = CastManager::getInst();
-  CastAkasManager& actorAliasMgr = CastAkasManager::getInst();
+  CastAliasManager& actorAliasMgr = CastAliasManager::getInst();
 
  private slots:
   void initTestCase() {
@@ -45,7 +45,7 @@ class FileRenameRulerActionsTest : public PlainTestSuite {
         .stubs()                                        //
         .with(spy(mFileNameEdit))                       //
         .will(invoke(invokeOpenLocalFileUsingDesktopService));
-    MOCKER(SystemPath::GetVendorsTableFilePath).stubs().will(returnValue(mStudiosListFile));
+    MOCKER(SystemPath::GetVendorsNameConvertTableFilePath).stubs().will(returnValue(mStudiosListFile));
     MOCKER(SystemPath::GetActorsListFilePath).stubs().will(returnValue(mActorsListFile));
     MOCKER(SystemPath::GetActorsAliasListFilePath).stubs().will(returnValue(mActorsAliasListFile));
 
@@ -76,15 +76,15 @@ class FileRenameRulerActionsTest : public PlainTestSuite {
     mTDir.touch(mStudiosFileName,
                 "20th century studios\t20CenturyStudios\n"
                 "20th Century Studios\t20CenturyStudios\n");
-    QCOMPARE(FileRenameRulerActions::onReloadStudiosListFile(), 2);
-    QCOMPARE(studiosMgr.ProStudioMap().size(), 2);
+    QCOMPARE(FileRenameRulerActions::onReloadStudiosListFile(), std::make_pair(1, 0));
+    QCOMPARE(studiosMgr.ProStudioMap().size(), 1 + 1);
     mTDir.touch(mStudiosFileName,
                 "paramount pictures\tParamountPictures\n"
                 "paramountpictures\tParamountPictures\n"
                 "20th century studios\t20CenturyStudios\n"
                 "20thcenturystudios\t20CenturyStudios\n");
     emit ruleInst._RELOAD_STUDIOS->triggered();
-    QCOMPARE(studiosMgr.ProStudioMap().size(), 2 + 2);
+    QCOMPARE(studiosMgr.ProStudioMap().size(), 4 + 2);
 
     // 2. Actors edit/reload
     QCOMPARE(actorsMgr.CastSet().size(), 0);
@@ -95,7 +95,7 @@ class FileRenameRulerActionsTest : public PlainTestSuite {
                 "chris evans\n"
                 "michael fassbender\n"
                 "chris hemsworth\n");
-    QCOMPARE(FileRenameRulerActions::onReloadActorsListFile(), 3);
+    QCOMPARE(FileRenameRulerActions::onReloadActorsListFile(), std::make_pair(3, 0));
     QCOMPARE(actorsMgr.CastSet().size(), 3);
     mTDir.touch(mActorsFileName, "cristiano ronaldo\n");
     emit ruleInst._RELOAD_ACTORS->triggered();
@@ -109,7 +109,7 @@ class FileRenameRulerActionsTest : public PlainTestSuite {
     mTDir.touch(mActorsAliasFileName,
                 "Cristiano Ronaldo,CR7\n"
                 "Ricardo Leite,Kaka\n");
-    QCOMPARE(FileRenameRulerActions::onReloadActorsAliasListFile(), 2+2);
+    QCOMPARE(FileRenameRulerActions::onReloadActorsAliasListFile(), std::make_pair(2+2, 0));
     QCOMPARE(actorAliasMgr.CastAkaMap().size(), 2+2);
     mTDir.touch(mActorsAliasFileName,
                 "Chris Evans,Steve,Captain\n"

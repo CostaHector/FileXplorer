@@ -640,8 +640,9 @@ int MovieDBView::onSetStudio() {
   const auto& curInd = currentIndex();
   const QString& fileName = _dbModel->fileName(curInd);
 
-  StudiosManager& sm = StudiosManager::getInst();
-  const QString defStudio = sm(fileName);
+  std::pair<int, int> vendorRange{-1, -1};
+  StudiosManager& vendorMgr = StudiosManager::getInst();
+  const QString defStudio = vendorMgr(fileName, vendorRange);
   int defIndex = m_studioCandidates.indexOf(defStudio);
   if (defIndex == -1) {
     m_studioCandidates.push_back(defStudio);

@@ -32,13 +32,13 @@ class FileRenameRulerActions : public QObject {
   static bool onEditLocalFile(const QString& rel2File);
 
   static bool onEditStudiosListFile();
-  static int onReloadStudiosListFile();
+  static std::pair<int, int> onReloadStudiosListFile();
 
   static bool onEditActorsListFile();
-  static int onReloadActorsListFile();
+  static std::pair<int, int> onReloadActorsListFile();
 
   static bool onEditActorsAliasListFile();
-  static int onReloadActorsAliasListFile();
+  static std::pair<int, int> onReloadActorsAliasListFile();
 
   static void onShowRenameRuleStatistics();
 };

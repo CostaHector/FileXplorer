@@ -167,7 +167,7 @@ void MovieDBSearchToolBar::RemoveATable(const QString& tableName) {
 
 void MovieDBSearchToolBar::AddATable(const QString& newTableName) {
   m_tablesCB->addItem(newTableName);
-  m_tablesCB->setCurrentIndex(m_tablesCB->count() - 1); // todo this line mat can be removed
+  m_tablesCB->setCurrentIndex(m_tablesCB->count() - 1);
 }
 
 void MovieDBSearchToolBar::InitTables(const QStringList& tbls) {

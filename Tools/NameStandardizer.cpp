@@ -31,7 +31,12 @@ QString NameStandardizer::operator()(QString aFileName) {
   if (barIndex == -1 || barIndex == 0) {
     return fileName;
   }
+  std::pair<int, int> vendorNameRange{-1, -1};
   static auto& psm = StudiosManager::getInst();
-  const QString& studioName = fileName.left(barIndex - 1);
-  return psm[studioName] + fileName.mid(barIndex - 1);
+  QString stdVendorName = psm(fileName, vendorNameRange);
+  if (stdVendorName.isEmpty() ) {
+    return fileName;
+  }
+  fileName.replace(vendorNameRange.first, vendorNameRange.second - vendorNameRange.first, stdVendorName);
+  return fileName;
 }

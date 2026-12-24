@@ -52,7 +52,7 @@ private slots:
     // - ThisProject
     const QString pre{SystemPath::CastStudioListPath() + "/"};
     QString perfPath = SystemPath::GetActorsListFilePath();
-    QString stdStudioPath = SystemPath::GetVendorsTableFilePath();
+    QString stdStudioPath = SystemPath::GetVendorsNameConvertTableFilePath();
     QString akaPath = SystemPath::GetActorsAliasListFilePath();
     QVERIFY(perfPath.startsWith(pre));
     QVERIFY(stdStudioPath.startsWith(pre));

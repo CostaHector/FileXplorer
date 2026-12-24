@@ -57,8 +57,8 @@ QVariant JsonTableModel::data(const QModelIndex& index, int role) const {
         if (!item.hintStudio.isEmpty()) {
           return QColor{Qt::GlobalColor::red};
         }
-        static const auto& studiosTable = StudiosManager::getInst().StdStudiosSet();
-        if (!item.m_Studio.isEmpty() && !studiosTable.contains(item.m_Studio)) {
+        static const auto& vendorStdNameSet = StudiosManager::getInst().ProStudioMap().stdNameSet;
+        if (!item.m_Studio.isEmpty() && !vendorStdNameSet.contains(item.m_Studio)) {
           return QColor{Qt::GlobalColor::darkRed};
         }
       }
@@ -802,10 +802,10 @@ int JsonTableModel::SaveCurrentChanges(const QModelIndexList& rowIndexes) {
 
 std::pair<int, int> JsonTableModel::ExportCastStudioToLocalDictionaryFile(const QModelIndexList& rowIndexes) const {
   CastManager& castMgr = CastManager::getInst();
-  CAST_MGR_DATA_T actorsFromSelection, singleWordActorsFromSelection;
+  TCastInfoData allActorsFromSelection;
 
   StudiosManager& stdMgr = StudiosManager::getInst();
-  STUDIO_MGR_DATA_T studioIncrements;
+  TNameConverterTbl vendorIncrements;
 
   int rowCnt{0};
   int row{-1};
@@ -815,28 +815,23 @@ std::pair<int, int> JsonTableModel::ExportCastStudioToLocalDictionaryFile(const 
       LOG_W("row: %d out of range [0,%d)", row, rowCount());
       return {-1, -1};
     }
-
     const QString& stdStudioName = mCachedJsons[row].m_Studio;
-    stdMgr.StudioIncrement(studioIncrements, stdStudioName);
+    stdMgr.StudioIncrement(vendorIncrements, stdStudioName);
 
-    const CAST_MGR_DATA_T& actors = mCachedJsons[row].m_Cast.toLowerSets();
-    if (stdMgr.isStudioWithSingleWord(stdStudioName)) {
-      singleWordActorsFromSelection += actors;
-    }
-    actorsFromSelection += actors;
+    const TCastInfoData& allActors = mCachedJsons[row].m_Cast.toLowerSets();
+    allActorsFromSelection += allActors;
     ++rowCnt;
   }
-  const int studioRet = stdMgr.WriteIntoLocalDictionaryFiles(studioIncrements);
-  CAST_MGR_DATA_T actorIncrements = castMgr.ActorIncrement(actorsFromSelection);
-  CAST_MGR_DATA_T singleWordActorIncrements = castMgr.SingleWordActorIncrement(singleWordActorsFromSelection);
-  const int actorRet = castMgr.WriteIntoLocalDictionaryFiles(actorIncrements, false);
-  const int singleWordActorRet = castMgr.WriteIntoLocalDictionaryFiles(singleWordActorIncrements, true);
-  LOG_D("Increment of Actors:%d(writeRet:%d), SingleWordActors:%d(writeRet:%d), Studios:%d(writeRet:%d) from %d row(s)",  //
-        actorIncrements.size(), actorRet,                                                                                 //
-        singleWordActorIncrements.size(), singleWordActorRet,                                                             //
-        studioIncrements.size(), studioRet,                                                                               //
+  const int vendorRet = stdMgr.WriteIntoLocalDictionaryFiles(vendorIncrements);
+
+  TCastInfoData allActorIncrements = castMgr.ActorIncrement(allActorsFromSelection);
+  const int actorRet = castMgr.WriteIntoLocalDictionaryFiles(allActorIncrements);
+
+  LOG_D("Increment of allActors:%d(writeRet:%d), Studios:%d(writeRet:%d) from %d row(s)",  //
+        allActorIncrements.size(), actorRet,                                                                        //
+        vendorIncrements.size(), vendorRet,                                                                         //
         rowCnt);
-  return {actorRet, studioRet};
+  return {actorRet, vendorRet};
 }
 
 QStringList JsonTableModel::CheckMd5AndVidNameConsistency() const {

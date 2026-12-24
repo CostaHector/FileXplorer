@@ -11,7 +11,6 @@
 #include "JsonTestPrecoditionTools.h"
 #include "FileTool.h"
 #include "ModelTestHelper.h"
-#include "StudioActorManagerTestHelper.h"
 #include "JsonUpdater.h"
 
 #include "VideoDurationGetter.h"
@@ -40,9 +39,6 @@ class JsonTableModelTest : public PlainTestSuite {
 public:
   TDir mTDir;
   static constexpr int mJsonsFileCountInitial = 2;
-
-  ActorManagerTestHelper actorHelper{mTDir};
-  StudioManagerTestHelper studioHelper{mTDir};
 
   const QList<FsNodeEntry> nodes{
       //
@@ -78,9 +74,6 @@ private slots:
 
     bool readAok = false;
     QCOMPARE(FileTool::StringTextReader(mTDir.itemPath("a.json"), &readAok), JSON_CONTENTS_A_RANK_IN_MODEL);
-
-    actorHelper.init();
-    studioHelper.init();
   }
 
   void init() {
@@ -243,15 +236,17 @@ private slots:
     "ContentFixed": true,
     "Detail": ""
 })"};
-    studioHelper.setFileContents(
-        "real madrid\tRealMadrid\n"
-        "realmadrid\tRealMadrid\n",
-        "");
 
-    actorHelper.setFileContents(
-        "cristiano ronaldo\n"
-        "leite kaka\n",
-        "");
+    TVendorInfoData vendorsData {
+        TNameConverterTbl{
+                          {"real madrid", "RealMadrid"},
+                          {"real madrid", "RealMadrid"},
+                          },
+        TNameAllowMononymSet{}
+    };
+    studioMgr.ProStudioMap().swap(vendorsData);
+    TCastInfoData actorsData{"cristiano ronaldo", "leite kaka"};
+    actorMgr.CastSet().swap(actorsData);
 
     const QString rootPath{mTDir.itemPath("decoration_check")};
     mTDir.touch("decoration_check/decoration.json", decorationJson);
@@ -391,17 +386,18 @@ private slots:
   }
 
   void dataField_modify_correct() {
-    studioHelper.setFileContents(
-        "game turbo\tGameTurbo\n"
-        "gameturbo\tGameTurbo\n",
-        "");
-    QCOMPARE(studioMgr.count(), 2);
+    TVendorInfoData vendorsData {
+        TNameConverterTbl{
+                          {"game turbo", "GameTurbo"},
+                          {"gameturbo", "GameTurbo"},
+                          },
+        TNameAllowMononymSet{}
+    };
+    studioMgr.ProStudioMap().swap(vendorsData);
+    QCOMPARE(studioMgr.count(), 2 + 1 + 0);
 
-    actorHelper.setFileContents(
-        "ggg yyyyy\n"
-        "xx yy\n"
-        "zz dd ee\n",
-        "");
+    TCastInfoData actorsData{"ggg yyyyy", "xx yy", "zz dd ee"};
+    actorMgr.CastSet().swap(actorsData);
     QCOMPARE(actorMgr.count(), 3);
 
     JsonTableModel jtm;
@@ -593,21 +589,18 @@ private slots:
       QVERIFY(QFile::remove(mTDir.itemPath("2.json")));
     };
 
-    studioHelper.setFileContents(
-        "not single word studio\tNotSingleWordStudio\n"
-        "notsinglewordstudio\tNotSingleWordStudio\n"
-        "single word studio\tSingleWordStudio\n"
-        "singlewordstudio\tSingleWordStudio\n",
-        "SingleWordStudio\n");
-
-    actorHelper.setFileContents(
-        "@actor\n"
-        "actora\n"
-        "actorb\n"
-        "actor player1\n"
-        "actor player2\n",
-        "actora\n"
-        "actorb\n");
+    TVendorInfoData vendorsData {
+        TNameConverterTbl{
+                          {"not single word studio", "NotSingleWordStudio"},
+                          {"notsinglewordstudio", "NotSingleWordStudio"},
+                          {"single word studio", "SingleWordStudio"},
+                          {"singlewordstudio", "SingleWordStudio"},
+                          },
+        TNameAllowMononymSet{"singlewordstudio"}
+    };
+    studioMgr.ProStudioMap().swap(vendorsData);
+    TCastInfoData actorsData{"@actor", "actora", "actorb", "actor player1", "actor player2"};
+    actorMgr.CastSet().swap(actorsData);
 
     JsonTableModel jtm;
     QCOMPARE(jtm.setRootPath(mTDir.path()), mJsonsFileCountInitial + 3);
@@ -656,16 +649,16 @@ private slots:
     QCOMPARE(jtm.mCachedJsons[1].m_Studio, "Empty Studio B");
     QCOMPARE(jtm.mCachedJsons[1].m_Cast.toSortedList(), (QStringList{"Empty Cast B 1", "Empty Cast B 2"}));  // hintCast insert to m_Cast
 
-    actorHelper.setFileContents(
-        "ggg yyyyy\n"
-        "xx yy\n"
-        "zz dd ee\n"
-        "sentence name",
-        "");
-    studioHelper.setFileContents(
-        "game turbo\tGameTurbo\n"
-        "gameturbo\tGameTurbo\n",
-        "");
+    TVendorInfoData vendorsData {
+        TNameConverterTbl{
+                          {"game turbo", "GameTurbo"},
+                          {"gameturbo", "GameTurbo"},
+                          },
+        TNameAllowMononymSet{}
+    };
+    studioMgr.ProStudioMap().swap(vendorsData);
+    TCastInfoData actorsData{"ggg yyyyy", "xx yy", "zz dd ee", "sentence name"};
+    actorMgr.CastSet().swap(actorsData);
 
     QModelIndex firstLineIndex{jtm.index(0, JsonModelField::Name)};
     QModelIndex secondLineIndex{jtm.index(1, JsonModelField::Name)};
@@ -779,8 +772,8 @@ private slots:
     }
 
     {  // export cast/studio to dictionary
-      QVERIFY(!studioMgr.ProStudioMap().contains("gameturboa"));
-      QVERIFY(!studioMgr.ProStudioMap().contains("gameturboa"));
+      QVERIFY(!studioMgr.ProStudioMap().nameConverterTbl.contains("gameturboa"));
+      QVERIFY(!studioMgr.ProStudioMap().nameConverterTbl.contains("gameturboa"));
 
       QVERIFY(!actorMgr.CastSet().contains("cast11"));
       QVERIFY(!actorMgr.CastSet().contains("cast12"));
@@ -789,8 +782,8 @@ private slots:
 
       jtm.ExportCastStudioToLocalDictionaryFile(valid2Indexes);
 
-      QVERIFY(studioMgr.ProStudioMap().contains("gameturboa"));
-      QVERIFY(studioMgr.ProStudioMap().contains("gameturboa"));
+      QVERIFY(studioMgr.ProStudioMap().nameConverterTbl.contains("gameturboa"));
+      QVERIFY(studioMgr.ProStudioMap().nameConverterTbl.contains("gameturboa"));
       QVERIFY(actorMgr.CastSet().contains("cast11"));
       QVERIFY(actorMgr.CastSet().contains("cast12"));
       QVERIFY(actorMgr.CastSet().contains("cast21"));
