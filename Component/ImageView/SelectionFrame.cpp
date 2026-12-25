@@ -2,7 +2,6 @@
 #include <QContextMenuEvent>
 #include <QMenu>
 #include <QAction>
-#include <QPainter>
 
 SelectionFrame::SelectionFrame(QWidget *parent) : QLabel{parent} {
   setAttribute(Qt::WA_StyledBackground, true);

@@ -1,7 +1,7 @@
 <RCC>
     <qresource prefix="img">
         <!--App Icons here-->
-        <file alias="APP_ICON_PATH">AppIcons/FOLDER_OF_PICTURES.png</file>
+        <file alias="FILEXPLORER">AppIcons/FILEXPLORER.ico</file>
         <file alias="QUICK_WHERE_CLAUSE">AppIcons/QUICK_WHERE_CLAUSE.svg</file>
         <file alias="TORRENTS_VIEW">AppIcons/TORRENTS_VIEW.svg</file>
         <file alias="REVEAL_IN_EXPLORER">AppIcons/REVEAL_IN_EXPLORER.png</file>

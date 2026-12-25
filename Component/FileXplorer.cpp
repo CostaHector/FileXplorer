@@ -164,7 +164,7 @@ void FileXplorer::RestoreWindowStateAndSetupUI() {
     setGeometry(SizeTool::DEFAULT_GEOMETRY);
   }
   setWindowTitle("FileXplorer");
-  setWindowIcon(QIcon(":img/APP_ICON_PATH"));
+  setWindowIcon(QIcon(":img/FILEXPLORER"));
 }
 
 void FileXplorer::InitComponentVisibility() {

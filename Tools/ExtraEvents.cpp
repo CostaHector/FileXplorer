@@ -86,8 +86,8 @@ void ExtraEvents::subscribe() {
     msgBox.setWindowTitle("About FileXplorer");
     msgBox.setTextFormat(Qt::RichText);
     msgBox.setText(aboutText);
-    msgBox.setIconPixmap(QPixmap{":img/APP_ICON_PATH"}.scaled(64, 64));
-    msgBox.setWindowIcon(QIcon{":img/APP_ICON_PATH"});
+    msgBox.setIconPixmap(QPixmap{":img/FILEXPLORER"}.scaled(64, 64));
+    msgBox.setWindowIcon(QIcon{":img/FILEXPLORER"});
     msgBox.exec();
   });
 

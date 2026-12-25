@@ -155,6 +155,7 @@ endif()
 
 set(RESOURCES
     "resources/images.qrc"
+    "resources/AppIcons/FileXplorer.rc"
 )
 
 file(GLOB TS_FILES

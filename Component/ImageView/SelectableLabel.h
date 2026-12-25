@@ -41,7 +41,7 @@ private:
   SelectionFrame* mFrame = nullptr;
 
   void LazyUpdateRectSelectionImage();
-  bool mIsNeedUpdateRectSelectedPixmap{false};
+  bool mIsNeedUpdateRectSelectedPixmap{true};
   QRect mRelativeRect;
   QPixmap mRectSelectedPixmap;
 };

@@ -1,0 +1,2 @@
+// 只用于把图标塞进 exe：MinGW 下由 windres 编译，CMake 需要 LANGUAGES ... RC
+IDI_ICON1 ICON DISCARDABLE "FILEXPLORER.ico"

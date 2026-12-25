@@ -46,6 +46,7 @@ int main(int argc, char* argv[]) {
 
   fileExplorer.show();
 
+  app.setWindowIcon(fileExplorer.windowIcon());
   const int exitCode = app.exec();
   LOG_I("Program:[" PROJECT_NAME "] exit with code[%d].", exitCode);
   return exitCode;

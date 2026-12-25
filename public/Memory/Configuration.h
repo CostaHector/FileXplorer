@@ -4,7 +4,7 @@
 #include <QSettings>
 #include "KV.h"
 
-static inline QSettings& Configuration() {
+inline QSettings& Configuration() {
   static QSettings settings{QSettings::IniFormat, QSettings::UserScope, ORGANIZATION_NAME, APPLICATION_NAME};
   return settings;
 }

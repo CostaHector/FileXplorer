@@ -31,7 +31,7 @@ ImageViewer::ImageViewer(const QString& memoryKeyName, QWidget* parent) //
   m_selectARect = mNaviToolBar->addAction(QIcon{":img/SELECT_A_RECT"}, "Selection");
   CHECK_NULLPTR_RETURN_VOID(m_selectARect);
   m_selectARect->setCheckable(true);
-  m_selectARect->setShortcut(QKeySequence(Qt::KeyboardModifier::ControlModifier | Qt::KeyboardModifier::AltModifier | Qt::Key_A));
+  m_selectARect->setShortcut(QKeySequence(Qt::KeyboardModifier::ControlModifier | Qt::KeyboardModifier::AltModifier | Qt::Key_Z));
   m_selectARect->setShortcutVisibleInContextMenu(true);
   m_selectARect->setToolTip(QString("<b>%1 (%2)</b><br/>Select a part of the picture.")
                                 .arg(m_selectARect->text(), m_selectARect->shortcut().toString()));
