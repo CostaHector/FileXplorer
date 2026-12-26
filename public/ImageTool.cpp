@@ -194,7 +194,7 @@ int GrabFramesFromVideos(const QStringList& videosAbsPath, int startPositionMS, 
     for (int i = 0; i < framesCount; ++i) {
       const int positionMs = startPositionMS + i * intervalMs;
       const QString timeStamp = QDateTime::fromMSecsSinceEpoch(positionMs, Qt::UTC).toString("HHmmss.zzz");
-      const QString destOutputImgPath{PathTool::GetFileNameExtRemoved(vidAbsPath) + "_" + timeStamp + ".jpg"};
+      const QString destOutputImgPath{vidAbsPath + "_" + timeStamp + ".jpg"};
       if (bSkipIfExist && QFile::exists(destOutputImgPath)) {
         continue;
       }
