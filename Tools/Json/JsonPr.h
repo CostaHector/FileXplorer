@@ -48,7 +48,10 @@ struct JsonPr {
   QString FindVideoAbsPath() const;
   bool UpdateVideoSizeField(QString videoAbsPath="");
   bool UpdateDurationField(QString videoAbsPath="");
+
+  bool UpdateVideoMD5FieldCore(QString videoAbsPath="", bool bEntireFile=false);
   bool UpdateVideoMD5Field(QString videoAbsPath="");
+  bool UpdateVideoFullMD5Field(QString videoAbsPath="");
 
   bool ConstructCastStudioValue();  // contruct cast/studio
   bool ClearCastStudioValue();      // clear cast/studio

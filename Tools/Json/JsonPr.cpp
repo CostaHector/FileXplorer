@@ -170,7 +170,7 @@ bool JsonPr::UpdateDurationField(QString videoAbsPath) {
   return true;
 }
 
-bool JsonPr::UpdateVideoMD5Field(QString videoAbsPath) {
+bool JsonPr::UpdateVideoMD5FieldCore(QString videoAbsPath, bool bEntireFile) {
   if (videoAbsPath.isEmpty()) {
     videoAbsPath = FindVideoAbsPath();
   }
@@ -182,13 +182,21 @@ bool JsonPr::UpdateVideoMD5Field(QString videoAbsPath) {
   if (videoAbsPath.endsWith(".dvd", Qt::CaseInsensitive)) {
     newMD5 = DvdFileInfo::ReadTotalMD5FromDvdFile(videoAbsPath);
   } else {
-    newMD5 = MD5Calculator::GetFileMD5(videoAbsPath, BytesRangeTool::BytesRangeE::SAMPLED_128_KB);
+    newMD5 = MD5Calculator::GetFileMD5(videoAbsPath, bEntireFile ? BytesRangeTool::BytesRangeE::ENTIRE_FILE : BytesRangeTool::BytesRangeE::SAMPLED_128_KB);
   }
   if (newMD5.isEmpty() || m_MD5 == newMD5) {
     return false;
   }
   m_MD5 = newMD5;
   return true;
+}
+
+bool JsonPr::UpdateVideoFullMD5Field(QString videoAbsPath) {
+  return UpdateVideoMD5FieldCore(videoAbsPath, true);
+}
+
+bool JsonPr::UpdateVideoMD5Field(QString videoAbsPath) {
+  return UpdateVideoMD5FieldCore(videoAbsPath, false);
 }
 
 bool JsonPr::ConstructCastStudioValue() {

@@ -238,6 +238,17 @@ int JsonTableView::onUpdateFileMD5() {
   return cnt;
 }
 
+int JsonTableView::onUpdateFileFullMD5() {
+  if (!selectionModel()->hasSelection()) {
+    LOG_INFO_NP("[Skip]nothing selected", "skip file full md5 update");
+    return 0;
+  }
+  const QModelIndexList& indexes = selectedRowsSource();
+  const int cnt = _JsonModel->UpdateFullMD5Field(indexes);
+  LOG_OK_P("File full md5 field has been update", "%d/%d row(s)", cnt, indexes.size());
+  return cnt;
+}
+
 int JsonTableView::onUpdateJsonKeyValuePair() {
   const QString workPath = _JsonModel->rootPath();
   if (PathTool::isPathAtShallowDepth(workPath)) {
@@ -561,6 +572,7 @@ void JsonTableView::subscribe() {
   connect(inst._UPDATE_SIZE_FIELD, &QAction::triggered, this, &JsonTableView::onUpdateFileSize);
   connect(inst._UPDATE_DURATION_FIELD, &QAction::triggered, this, &JsonTableView::onUpdateDuration);
   connect(inst._UPDATE_MD5_FIELD, &QAction::triggered, this, &JsonTableView::onUpdateFileMD5);
+  connect(inst._UPDATE_FULL_MD5_FIELD, &QAction::triggered, this, &JsonTableView::onUpdateFileFullMD5);
   connect(inst._UPDATE_JSON_KEY_VALUE_PAIR, &QAction::triggered, this, &JsonTableView::onUpdateJsonKeyValuePair);
 
   connect(inst._INIT_STUDIO_CAST_FIELD, &QAction::triggered, this, &JsonTableView::onInitCastAndStudio);

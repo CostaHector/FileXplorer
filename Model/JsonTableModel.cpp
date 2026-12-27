@@ -652,6 +652,9 @@ int JsonTableModel::JsonFieldValueUpdateCore(const QModelIndexList& rowIndexes, 
     case JsonModelField::FIELD_E::MD5:
       func = &JsonPr::UpdateVideoMD5Field;
       break;
+    case JsonModelField::FIELD_E::FullMD5:
+      func = &JsonPr::UpdateVideoFullMD5Field;
+      break;
     default:
       LOG_W("The field[%d] no support update", field);
       return -1;
@@ -717,6 +720,10 @@ int JsonTableModel::UpdateDurationField(const QModelIndexList& rowIndexes, const
 
 int JsonTableModel::UpdateMD5Field(const QModelIndexList& rowIndexes, const int ITERATE_FOLDER_FIRST_LIMIT) {
   return JsonFieldValueUpdateCore(rowIndexes, JsonModelField::FIELD_E::MD5, ITERATE_FOLDER_FIRST_LIMIT);
+}
+
+int JsonTableModel::UpdateFullMD5Field(const QModelIndexList& rowIndexes, const int ITERATE_FOLDER_FIRST_LIMIT) {
+  return JsonFieldValueUpdateCore(rowIndexes, JsonModelField::FIELD_E::FullMD5, ITERATE_FOLDER_FIRST_LIMIT);
 }
 
 int JsonTableModel::SyncFieldNameByJsonBaseName(const QModelIndexList& rowIndexes) {

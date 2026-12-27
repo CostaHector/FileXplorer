@@ -129,7 +129,7 @@
         <translation>查看命令...</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>View Diff</source>
         <translation>显示差异</translation>
     </message>
@@ -1363,10 +1363,10 @@
     <message>
         <location line="+11"/>
         <source>Update MD5</source>
-        <translation>更新哈希字段</translation>
+        <translation>更新部分哈希</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+7"/>
         <source>Update K-V</source>
         <translation>更新键值对</translation>
     </message>
@@ -1401,7 +1401,7 @@
         <translation>清除标签</translation>
     </message>
     <message>
-        <location line="-49"/>
+        <location line="-52"/>
         <source>Update duration</source>
         <translation>更新时长字段</translation>
     </message>
@@ -1446,7 +1446,12 @@
         <translation>Cast排序&amp;&amp;去重</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+23"/>
+        <source>Update Full MD5</source>
+        <translation>更新完整哈希</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Set Studio</source>
         <translation>设置厂商</translation>
     </message>
@@ -1964,7 +1969,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>PlainTextEditGeneral</name>
     <message>
-        <location filename="../../Component/GeneralDataEditor/PlainTextEditGeneral.cpp" line="+11"/>
+        <location filename="../../Component/GeneralDataEditor/PlainTextEditGeneral.cpp" line="+14"/>
         <source>Translate</source>
         <translation>翻译</translation>
     </message>
@@ -2372,12 +2377,12 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_SecondaryName2PrimaryName</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_SecondaryName2PrimaryName.cpp" line="+22"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_SecondaryName2PrimaryName.cpp" line="+29"/>
         <source>Reload now</source>
         <translation>立刻重新加载</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+12"/>
         <source>Max words:</source>
         <translation>人名中最大单词数量:</translation>
     </message>

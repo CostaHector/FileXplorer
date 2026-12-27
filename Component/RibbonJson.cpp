@@ -83,11 +83,18 @@ RibbonJson::RibbonJson(const QString& title, QWidget* parent) //
                                                 this};
   mTagsMenu->InitDefaultActionFromQSetting(JsonOpMemoryKey::TAGS_OPERATION, true);
 
+  MenuToolButton* updateMd5Btn = new (std::nothrow) MenuToolButton{QList<QAction*>{inst._UPDATE_MD5_FIELD, inst._UPDATE_FULL_MD5_FIELD},
+                                                                   QToolButton::ToolButtonPopupMode::MenuButtonPopup,
+                                                                   Qt::ToolButtonStyle::ToolButtonTextBesideIcon,
+                                                                   IMAGE_SIZE::TABS_ICON_IN_MENU_16,
+                                                                   this};
+  updateMd5Btn->InitDefaultActionFromQSetting(JsonOpMemoryKey::UPDATE_MD5_OPERATION, true);
+
   mUpdateFieldTb = new (std::nothrow) QToolBar{"Duration/Size/Hash field update", this};
   CHECK_NULLPTR_RETURN_VOID(mUpdateFieldTb);
   mUpdateFieldTb->addAction(inst._UPDATE_DURATION_FIELD);
   mUpdateFieldTb->addAction(inst._UPDATE_SIZE_FIELD);
-  mUpdateFieldTb->addAction(inst._UPDATE_MD5_FIELD);
+  mUpdateFieldTb->addWidget(updateMd5Btn);
   mUpdateFieldTb->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextBesideIcon);
   mUpdateFieldTb->setOrientation(Qt::Orientation::Vertical);
   mUpdateFieldTb->setIconSize(QSize(IMAGE_SIZE::TABS_ICON_IN_MENU_16, IMAGE_SIZE::TABS_ICON_IN_MENU_16));

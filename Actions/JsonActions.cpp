@@ -80,8 +80,11 @@ JsonActions::JsonActions(QObject* parent) //
   _UPDATE_SIZE_FIELD->setToolTip(QString("<b>%1 (%2)</b><br/> Read the file size information from video file and write into json file") //
                                      .arg(_UPDATE_SIZE_FIELD->text(), _UPDATE_SIZE_FIELD->shortcut().toString()));
   _UPDATE_MD5_FIELD = new (std::nothrow) QAction{QIcon{":img/MD5_FILE_IDENTIFIER_PATH"}, tr("Update MD5"), this};
-  _UPDATE_MD5_FIELD->setToolTip(QString("<b>%1 (%2)</b><br/> Read the hash information from video file and write into json file") //
+  _UPDATE_MD5_FIELD->setToolTip(QString("<b>%1 (%2)</b><br/> Read the hash information from part of video file and write into json file") //
                                      .arg(_UPDATE_MD5_FIELD->text(), _UPDATE_MD5_FIELD->shortcut().toString()));
+  _UPDATE_FULL_MD5_FIELD = new (std::nothrow) QAction{QIcon{":img/ENTIRE_FILE_BYTES"}, tr("Update Full MD5"), this};
+  _UPDATE_FULL_MD5_FIELD->setToolTip(QString("<b>%1 (%2)</b><br/> Read the hash information from the entire video file and write into json file") //
+                                    .arg(_UPDATE_FULL_MD5_FIELD->text(), _UPDATE_FULL_MD5_FIELD->shortcut().toString()));
 
   _UPDATE_JSON_KEY_VALUE_PAIR = new (std::nothrow) QAction{QIcon{":img/UPDATE_JSON"}, tr("Update K-V"), this};
   _UPDATE_JSON_KEY_VALUE_PAIR->setToolTip(QString("<b>%1 (%2)</b><br/> Update the key value of \"Name/VidName/ImgName/Size\"") //
