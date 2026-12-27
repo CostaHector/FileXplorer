@@ -111,15 +111,16 @@ bool VideoStoryboard::AutoRenameVideoSourceFrame(const QString& path) const {
   while (it.hasNext()) {
     it.next();
     const QString srcFrameImgName = it.fileName();
-    // a.mp4_20260818_155313.075.jpg
+    // a.mp4_20260818_155313.075.jpg    a_000000.325.jpg
     QString imageBaseName = PathTool::GetBaseName(srcFrameImgName);
-    // a.mp4_20260818_155313.075
+    // a.mp4_20260818_155313.075        a_000000.325
     int vidFileLength = ItemsPileCategory::GetImageNoTimeStampPatternLength(imageBaseName);
     if (vidFileLength < 0) {
       continue;
     }
     const QString vidFileName = imageBaseName.left(vidFileLength);
-    const QString srcFrameVidName = PathTool::GetBaseName(vidFileName);
+    // a.mp4                            a
+    const QString srcFrameVidName{TypeFiltersNS::isPathVideo(vidFileName) ? PathTool::GetBaseName(vidFileName) : vidFileName};
     sourceFrames[srcFrameVidName].push_back(it.filePath());
   }
   if (sourceFrames.isEmpty()) {
