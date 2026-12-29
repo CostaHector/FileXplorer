@@ -59,7 +59,7 @@ QStringList LowResImgsRemover::GetLowResImgsToDel(const QStringList& imgs) const
   QHash<QString, FULL_NAME_2_RESOLUTION_LIST> imgsResGrp; // extension to AbsPath
 
   for (const auto& imgName : imgs) {
-    QRegularExpressionMatch match = JSON_RENAME_REGEX::RESOLUTION_COMP.match(imgName);
+    QRegularExpressionMatch match = JsonRenameRegex::RESOLUTION_COMP.match(imgName);
     if (!match.hasMatch()) {
       continue;
     }

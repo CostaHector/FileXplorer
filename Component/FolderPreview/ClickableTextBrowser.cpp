@@ -187,7 +187,7 @@ QString ClickableTextBrowser::FormatSearchSentence(QString text) {
     return "%";
   }
   static const QRegularExpression SPACES_AMPERSAND{R"(\s*&\s*)"};
-  text.replace(JSON_RENAME_REGEX::AND_COMP, QChar{'&'});
+  text.replace(JsonRenameRegex::AND_COMP, QChar{'&'});
   text.replace(',', QChar{'&'});
   text.replace(SPACES_AMPERSAND, QChar{'%'});
   return '%' + text + '%';

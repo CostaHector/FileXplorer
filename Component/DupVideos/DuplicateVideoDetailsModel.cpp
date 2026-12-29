@@ -144,7 +144,7 @@ int DuplicateVideoDetailsModel::onChangeDetailIndex(int newLeftSelectedRow) {
 QString DuplicateVideoDetailsModel::fileNameUsedForToolEverything(const QModelIndex& index) const {
   QString fileNameWithExt = fileName(index); // may contains FolderName
   QString fileName = PathTool::GetBaseName(fileNameWithExt);
-  fileName.replace(JSON_RENAME_REGEX::INVALID_TABLE_NAME_LETTER, " ");
+  fileName.replace(JsonRenameRegex::INVALID_TABLE_NAME_LETTER, " ");
   return fileName;
 }
 

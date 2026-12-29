@@ -438,7 +438,7 @@ int CastDbModel::MigrateCastsOriFolder(const QString& imageHostPath, const QStri
     LOG_D("Skip Migrate, Old/New Ori Name equals[%s] ", qPrintable(newOri));
     return 0;
   }
-  if (actorName.contains(JSON_RENAME_REGEX::INVALID_CHARS_IN_FILENAME)) {
+  if (actorName.contains(JsonRenameRegex::INVALID_CHARS_IN_FILENAME)) {
     LOG_W("Abort Migrate, actorName[%s] invalid", qPrintable(newOri));
     return MigrateOriErrorCode::ACTOR_NAME_CONTAINS_INVALID_CHAR;
   }
@@ -447,7 +447,7 @@ int CastDbModel::MigrateCastsOriFolder(const QString& imageHostPath, const QStri
     LOG_W("new Ori cannot be empty");
     return MigrateOriErrorCode::ORI_EMPTY;
   }
-  if (newOri.contains(JSON_RENAME_REGEX::INVALID_CHARS_IN_FILENAME)) {
+  if (newOri.contains(JsonRenameRegex::INVALID_CHARS_IN_FILENAME)) {
     LOG_W("Abort Migrate, Ori Folder Name[%s] invalid", qPrintable(newOri));
     return MigrateOriErrorCode::ORI_CONTAINS_INVALID_CHAR;
   }
@@ -507,7 +507,7 @@ int CastDbModel::MigrateCastNameFolder(const QString& imageHostPath, const QStri
     LOG_D("Actor name unchange[%s]", qPrintable(oldActorName));
     return 0;
   }
-  if (oriName.contains(JSON_RENAME_REGEX::INVALID_CHARS_IN_FILENAME)) {
+  if (oriName.contains(JsonRenameRegex::INVALID_CHARS_IN_FILENAME)) {
     LOG_W("oriName[%s] invalid should not contain invalid chars", qPrintable(newActorName));
     return MigrateCastNameErrorCode::ORI_NAME_CONTAINS_INVALID_CHAR;
   }
@@ -515,7 +515,7 @@ int CastDbModel::MigrateCastNameFolder(const QString& imageHostPath, const QStri
     LOG_W("newActorName cannot be empty");
     return MigrateCastNameErrorCode::NEW_ACTOR_NAME_EMPTY;
   }
-  if (newActorName.contains(JSON_RENAME_REGEX::INVALID_CHARS_IN_FILENAME)) {
+  if (newActorName.contains(JsonRenameRegex::INVALID_CHARS_IN_FILENAME)) {
     LOG_W("New name[%s] invalid should not contain invalid chars", qPrintable(newActorName));
     return MigrateCastNameErrorCode::NEW_ACTOR_NAME_CONTAINS_INVALID_CHAR;
   }

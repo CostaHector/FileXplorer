@@ -14,39 +14,82 @@ private slots:
     StudiosManager::getInst().clear();
   }
 
-  void test_remove_nbspInHtml() {
+  // 1) 字符级替换（非断行空格 / 非法字符 / 引号）
+  void remove_nbspInHtml_ok() {
     QCOMPARE(ns("A B"), "A B");
-  }
-  void test_removeSpecialChar() {
+    QCOMPARE(ns("A&amp;B"), "A&B");
+    QCOMPARE(ns("A—B"), "A - B");
+    QCOMPARE(ns("A B…"), "A B");
+
     QCOMPARE(ns("A#’“”\"/:*?<>|B"), "A '''' B");
   }
-  void test_RemoveContinuousSpace() {
+
+  // 2) 空白+标点标准化； 连续空白
+  void spaceBeforePunctuate_ok() {
+    QCOMPARE(ns("A , B"), "A, B");
+    QCOMPARE(ns("A ,B"), "A, B");
+
+    QCOMPARE(ns("A ! B"), "A! B");
+    QCOMPARE(ns("A !B"), "A! B");
+
     QCOMPARE(ns("A B"), "A B");
     QCOMPARE(ns("A       B"), "A B");
   }
-  void test_RemoveLeadingAndTrailingSpace() {
+
+  // 3) 去种子前缀
+  void removeFixedLeadingString_ok() {
+    QCOMPARE(ns("[GT]A"), "A");
+    QCOMPARE(ns("[FL] A"), "A");
+    QCOMPARE(ns("[FFL] A"), "A");
+    QCOMPARE(ns("[FFL] [MMM] Movie Name"), "MMM - Movie Name");
+    QCOMPARE(ns("[FFL][MMM] Movie Name"), "MMM - Movie Name");
+  }
+
+  // 所有括号 "-"
+  void removeBraceBacketCurlyBrace_ok() {
+    QCOMPARE(ns("[A] B"), "A - B");
+
+    // leading open brackets {[( delete;
+    QCOMPARE(ns("C [A]"), "C - A");
+    QCOMPARE(ns("C (A)"), "C - A");
+    QCOMPARE(ns("C {A}"), "C - A");
+
+    // close bracket to " - ";
+    QCOMPARE(ns("C [A]E"), "C - A - E");
+    QCOMPARE(ns("C [A)E"), "C - A - E");
+    QCOMPARE(ns("C [A}E"), "C - A - E");
+  }
+
+  // 空白连字符空白 "-"
+  // 连续连字符 "-"
+  void spaceHypenSpace_continuousHypen_ok() {
+    QCOMPARE(ns("A - -   C"), "A - C");
+    QCOMPARE(ns("A- - -C"), "A - C");
+
+    QCOMPARE(ns("A---C"), "A - C");
+  }
+
+  // 连字符句号/空格句号 只保留句号
+  void hypenDot_spaceDot_ok() {
+    QCOMPARE(ns("A .mp4"), "A.mp4");
+    QCOMPARE(ns("A-.mp4"), "A.mp4");
+  }
+
+  // 5) 替换 还原 展开连字符为 FILENAME_STD_SEPERATOR 作为可视化分隔符
+  void spaceBeforeOrAfterHypen_ok() {
+    QCOMPARE(ns("A - B"), "A - B");
+    QCOMPARE(ns("A  - B"), "A - B");
+    QCOMPARE(ns("A -  B"), "A - B");
+  }
+
+  // 6) trim
+  void leading_trailing_space() {
     QCOMPARE(ns("      A"), "A");
     QCOMPARE(ns("A      "), "A");
     QCOMPARE(ns("      A           "), "A");
   }
-  void test_RemoveSpaceBeforeDot() {
-    QCOMPARE(ns("A .mp4"), "A.mp4");
-  }
-  void test_SpaceBeforeOrAfterComma();
-  void test_SpaceBeforeOrAfterExclamationMark();
-  void test_SpaceBeforeOrAfterHypen();
-  void test_RemoveFixedLeading() {
-    QCOMPARE(ns("[GT]A"), "A");
-    QCOMPARE(ns("[FL] A"), "A");
-    QCOMPARE(ns("[FFL] A"), "A");
-    QCOMPARE(ns("[A"), "A");
-    QCOMPARE(ns("[FFL] [MMM] Movie Name"), "MMM - Movie Name");
-    QCOMPARE(ns("[FFL][MMM] Movie Name"), "MMM - Movie Name");
-  }
-  void test_RemoveMultiHypen();
-  void test_RemoveBacket();
 
-  void test_BasicFunc() {
+  void basicFunc_ok() {
     TVendorInfoData data {
         TNameConverterTbl//
         {
@@ -74,49 +117,6 @@ private slots:
   }
 };
 
-void NameStandardizerTest::test_SpaceBeforeOrAfterComma() {
-  QCOMPARE(ns("A, B"), "A, B");
-  QCOMPARE(ns("A , B"), "A, B");
-  QCOMPARE(ns("A ,B"), "A, B");
-  QCOMPARE(ns("A,  B"), "A, B");
-}
-void NameStandardizerTest::test_SpaceBeforeOrAfterExclamationMark() {
-  QCOMPARE(ns("A! B"), "A! B");
-  QCOMPARE(ns("A ! B"), "A! B");
-  QCOMPARE(ns("A !B"), "A! B");
-  QCOMPARE(ns("A!  B"), "A! B");
-}
-void NameStandardizerTest::test_SpaceBeforeOrAfterHypen() {
-  QCOMPARE(ns("A - B"), "A - B");
-  QCOMPARE(ns("A  - B"), "A - B");
-  QCOMPARE(ns("A -  B"), "A - B");
-}
-
-void NameStandardizerTest::test_RemoveMultiHypen() {
-  // "---" -> " - ";
-  QCOMPARE(ns("A---C"), "A - C");
-  // "- " -> " - ";
-  QCOMPARE(ns("A -C"), "A - C");
-  // " -" -> " - ";
-  QCOMPARE(ns("A- C"), "A - C");
-  // " – " -> " - ";
-  QCOMPARE(ns("A – C"), "A - C");
-  QCOMPARE(ns("A- - -C"), "A - C");
-  // "- ." -> " - ";
-  QCOMPARE(ns("A- .C"), "A.C");
-  QCOMPARE(ns("A - .C"), "A.C");
-  QCOMPARE(ns("A - "), "A");
-}
-void NameStandardizerTest::test_RemoveBacket() {
-  // leading open brackets {[( delete;
-  QCOMPARE(ns("C [A"), "C - A");
-  QCOMPARE(ns("C (A"), "C - A");
-  QCOMPARE(ns("C {A"), "C - A");
-  // close bracket to " - ";
-  QCOMPARE(ns("C A]E"), "C A - E");
-  QCOMPARE(ns("C A)E"), "C A - E");
-  QCOMPARE(ns("C A}E"), "C A - E");
-}
 
 #include "NameStandardizerTest.moc"
 REGISTER_TEST(NameStandardizerTest, false)

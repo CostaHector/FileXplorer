@@ -120,7 +120,7 @@ QStringList CastManager::SplitSentence(QString sentence) {
   if (sentence.isEmpty()) {
     return {};
   }
-  using namespace JSON_RENAME_REGEX;
+  using namespace JsonRenameRegex;
   sentence.replace(DISCRAD_LETTER_COMP, " ");
   sentence.replace(AND_COMP, " ");
   sentence.remove(RESOLUTION_COMP);

@@ -42,7 +42,7 @@ bool SceneMixed::NeedCombine2Folder(const QString& srcGrpName, const QString& ds
     return false;
   }
   QString differenceStr = srcGrpName.mid(dstGrpName.size()).toLower();
-  differenceStr.replace(JSON_RENAME_REGEX::INVALID_GOOGLE_SEARCH_LETTER, "");
+  differenceStr.replace(JsonRenameRegex::INVALID_GOOGLE_SEARCH_LETTER, "");
   return ignoreDifferenceSet.contains(differenceStr);
 }
 

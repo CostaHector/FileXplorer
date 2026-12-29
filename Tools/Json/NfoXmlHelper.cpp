@@ -220,7 +220,7 @@ QString ProcessDetailMap(const QStringList& castLst, const QString& castDetail, 
     auto plotIt = detailMap.find("plot");
     if (plotIt != detailMap.cend()) {
       plotAlphaDigitStr = plotRawStr = plotIt.value();
-      plotAlphaDigitStr.replace(JSON_RENAME_REGEX::INVALID_GOOGLE_SEARCH_LETTER, "");
+      plotAlphaDigitStr.replace(JsonRenameRegex::INVALID_GOOGLE_SEARCH_LETTER, "");
       detailMap.erase(plotIt);
     }
 
@@ -228,7 +228,7 @@ QString ProcessDetailMap(const QStringList& castLst, const QString& castDetail, 
     QString outlineRawStr, outlineAlphaDigitStr;
     if (outlineIt != detailMap.cend()) {
       outlineAlphaDigitStr = outlineRawStr = outlineIt.value();
-      outlineAlphaDigitStr.replace(JSON_RENAME_REGEX::INVALID_GOOGLE_SEARCH_LETTER, "");
+      outlineAlphaDigitStr.replace(JsonRenameRegex::INVALID_GOOGLE_SEARCH_LETTER, "");
       detailMap.erase(outlineIt);
     }
     // 只比较字母和数字是否相等

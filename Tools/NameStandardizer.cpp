@@ -2,32 +2,58 @@
 #include "StudiosManager.h"
 #include "JsonRenameRegex.h"
 
-const QRegularExpression stdCommaComp("\\s+,");
-const QRegularExpression stdExclamationComp("\\s+!");
+namespace {
+const QRegularExpression SPACE_BEFORE_PUNCT{R"(\s+([,!]))"};
+constexpr char FILENAME_STD_ORIGIN_SEPERATOR_CHAR{'-'};
+const QString FILENAME_STD_ORIGIN_SEPERATOR{"-"};
+const QString FILENAME_STD_ORIGIN_SEPERATOR_EXPAND{" - "};
+}
 
-using namespace JSON_RENAME_REGEX;
-QString NameStandardizer::operator()(QString aFileName) {
-  // non-standard character
-  aFileName.replace(QChar(0x00A0), QChar(' ')); // &nbsp in html
-  QString& noInvalidChar = aFileName.replace(INVALID_CHARS_IN_FILENAME, " ");
-  QString& noExtraSpaceComma = noInvalidChar.replace(stdCommaComp, ", ");
-  QString& noExtraExclamationComma = noExtraSpaceComma.replace(stdExclamationComp, "! ");
-  QString& noContiousSpace = noExtraExclamationComma.replace(CONTINOUS_SPACE_COMP, " ");
-  QString& noInvalidQuote = noContiousSpace.replace(INVALID_QUOTE_IN_FILENAME, "'");
+using namespace JsonRenameRegex;
+QString NameStandardizer::operator()(QString fileName) {
+  // 1) 字符级替换（非断行空格 / 非法字符 / 引号）
+  fileName.replace("&quot;",  "\'");
+  fileName.replace("&amp;", "&");
+  fileName.replace("—", FILENAME_STD_ORIGIN_SEPERATOR);
+  fileName.replace("…", "");
 
-  QString& noLeadingStr = noInvalidQuote.remove(TORRENT_LEADING_STR_COMP);
-  QString noLeadingBracket = noLeadingStr.trimmed().remove(LEADING_OPEN_BRACKET_COMP);
+  fileName.replace(INVALID_CHARS_IN_FILENAME, " ");
+  fileName.replace(INVALID_QUOTE_IN_FILENAME, "'");
+  fileName.replace(QChar(0x00A0), ' ');
+  fileName.replace(QChar(0x2007), ' ');  // FIGURE SPACE
+  fileName.replace(QChar(0x202F), ' ');  // NARROW NO-BREAK SPACE
+  fileName.replace(QChar(0x200B), "");   // ZERO WIDTH SPACE，直接删
 
-  QString& noBracket = noLeadingBracket.replace(NON_LEADING_BRACKET_COMP, "-");
-  QString& standardStr = noBracket.replace(SPACE_HYPEN_SPACE_COMP, "-");
-  QString& noContinousHypen = standardStr.replace(CONTINOUS_HYPEN_COMP, "-");
+  // 2) 空白+标点标准化； 连续空白
+  fileName.replace(SPACE_BEFORE_PUNCT, "\\1 ");    // 标点前空格去掉、后补空格
+  fileName.replace(CONTINOUS_SPACE_COMP, " ");     // 连续空格合并
 
-  QString& isloatedDot = noContinousHypen.replace(HYPEN_OR_SPACE_END_WITH_DOT_COMP, ".");
-  QString& noHypenEnds = isloatedDot.remove(TRAILING_HYPEN_COMP);
-  QString fileName = noHypenEnds.replace('-', " - ").trimmed();
+  // 3) 去种子前缀
+  fileName.remove(TORRENT_LEADING_STR_COMP);
+  fileName = fileName.trimmed();
+
+  // 4)
+  // 所有括号 "-"
+  // 空白连字符空白 "-"
+  // 连续连字符 "-"
+  // 连字符句号/空格句号 只保留句号
+  // 前导连字符直接删除
+  // 后导连字符直接删除
+  fileName.replace(NON_LEADING_BRACKET_COMP, FILENAME_STD_ORIGIN_SEPERATOR);
+  fileName.replace(SPACE_HYPEN_SPACE_COMP, FILENAME_STD_ORIGIN_SEPERATOR);
+  fileName.replace(CONTINOUS_HYPEN_COMP, FILENAME_STD_ORIGIN_SEPERATOR);
+  fileName.replace(HYPEN_OR_SPACE_END_WITH_DOT_COMP, ".");
+  fileName.remove(LEADING_HYPEN_COMP);
+  fileName.remove(TRAILING_HYPEN_COMP);
+
+  // 5) 替换 还原 展开连字符为 FILENAME_STD_SEPERATOR 作为可视化分隔符
+  fileName.replace(FILENAME_STD_ORIGIN_SEPERATOR_CHAR, FILENAME_STD_ORIGIN_SEPERATOR_EXPAND);
+
+  // 6) trim
+  fileName = fileName.trimmed();
 
   // Get standard Name
-  const int barIndex = fileName.indexOf('-');
+  const int barIndex = fileName.indexOf(FILENAME_STD_ORIGIN_SEPERATOR_CHAR);
   if (barIndex == -1 || barIndex == 0) {
     return fileName;
   }

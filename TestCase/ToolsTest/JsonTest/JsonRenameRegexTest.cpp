@@ -4,7 +4,7 @@
 // add necessary includes here
 #include "JsonRenameRegex.h"
 
-using namespace JSON_RENAME_REGEX;
+using namespace JsonRenameRegex;
 class JsonRenameRegexTest : public PlainTestSuite {
   Q_OBJECT
 

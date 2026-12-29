@@ -181,6 +181,6 @@ bool DuplicateVideoDetailsTable::on_SearchInEverything() {
   QModelIndex srcInd = currentIndexSource();
   QString fileName = m_detailsModel->fileName(srcInd);
   QString fileBaseName = PathTool::GetBaseName(fileName);
-  QString forSearch = fileBaseName.replace(JSON_RENAME_REGEX::INVALID_GOOGLE_SEARCH_LETTER, " ");
+  QString forSearch = fileBaseName.replace(JsonRenameRegex::INVALID_GOOGLE_SEARCH_LETTER, " ");
   return SystemAppHelper::SearchKeyword(forSearch, true);
 }

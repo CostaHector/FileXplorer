@@ -446,7 +446,7 @@ bool FileXplorerEvent::on_searchKeywordUsingSystemApp(bool usingEverything) cons
   QString imgFileAbsPathGuess = QDir::toNativeSeparators(noExtAbsFilePath) + ' ';
   m_clipboard->setText(imgFileAbsPathGuess, QClipboard::Mode::Clipboard);
   QString fileBaseName = PathTool::GetBaseName(absFilePath);
-  QString forSearch = fileBaseName.replace(JSON_RENAME_REGEX::INVALID_GOOGLE_SEARCH_LETTER, " ");
+  QString forSearch = fileBaseName.replace(JsonRenameRegex::INVALID_GOOGLE_SEARCH_LETTER, " ");
   return SystemAppHelper::SearchKeyword(forSearch, usingEverything);
 }
 

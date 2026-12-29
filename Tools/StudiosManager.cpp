@@ -108,7 +108,7 @@ QSet<QString> StudiosManager::GetCoarseStudioNames(QString standardPs) const {
   // output:
   // realmadridfc  =>  pslower
   // real madrid fc => psWithSpaceLower
-  using namespace JSON_RENAME_REGEX;
+  using namespace JsonRenameRegex;
   const QString& pslower = standardPs.toLower();
   const QString& psWithSpaceLower = standardPs                                         //
                                         .replace(SPLIT_BY_UPPERCASE_COMP1, "\\1 \\2")  //
@@ -251,9 +251,10 @@ QString StudiosManager::DeductVendorFallback(const QString& sentence, int minWor
 
 QString StudiosManager::DeductVendorInSpecialSection(const QString& sentence, std::pair<int, int>& vendorRange) const {
   QString fileName = sentence;
-  fileName.remove(JSON_RENAME_REGEX::TORRENT_LEADING_STR_COMP);   // remove [FFL], [FL], [GT]
-  fileName.remove(JSON_RENAME_REGEX::LEADING_OPEN_BRACKET_COMP);  // remove open braces [({
-  fileName.replace(JSON_RENAME_REGEX::NON_LEADING_BRACKET_COMP, "-");
+  using namespace JsonRenameRegex;
+  fileName.remove(TORRENT_LEADING_STR_COMP);   // remove [FFL], [FL], [GT]
+  fileName.replace(NON_LEADING_BRACKET_COMP, "-");
+  fileName.remove(LEADING_HYPEN_COMP);         // remove open braces [({
   fileName = fileName.trimmed();
 
   QString stdVendor;
