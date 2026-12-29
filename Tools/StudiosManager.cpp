@@ -131,7 +131,7 @@ QString RmvBelongLetter(const QString& word) {
   return s;
 }
 
-QString StudiosManager::DeductVendorFallback(const QString& sentence, int maxWords, std::pair<int, int>& vendorRange) const {
+QString StudiosManager::DeductVendorFallback(const QString& sentence, int minWords, int maxWords, std::pair<int, int>& vendorRange) const {
   // 1) 切词，保留每个词在原文中的位置，分隔符原样不动
   QList<QPair<int, int>> spans;   // 词 [begin, end)
   int tokenBegin = -1;
@@ -152,10 +152,73 @@ QString StudiosManager::DeductVendorFallback(const QString& sentence, int maxWor
     return sentence;
   }
 
+  static const QSet<QString> ONE_WORD_VENDOR_BLACKLIST{
+      "ad",
+      "ai",
+      "am",
+      "ba",
+      "bd",
+      "bg",
+      "cb",
+      "cc",
+      "cf",
+      "ch",
+      "ck",
+      "da",
+      "df",
+      "dl",
+      "do",
+      "ds",
+      "dt",
+      "eb",
+      "ev",
+      "ew",
+      "fm",
+      "fs",
+      "hd",
+      "hh",
+      "hs",
+      "id",
+      "im",
+      "kb",
+      "le",
+      "ll",
+      "lm",
+      "lr",
+      "ls",
+      "nd",
+      "nk",
+      "np",
+      "ns",
+      "of",
+      "pf",
+      "pn",
+      "ps",
+      "rb",
+      "rd",
+      "rr",
+      "rs",
+      "sc",
+      "sh",
+      "ss",
+      "su",
+      "sx",
+      "tf",
+      "tm",
+      "tt",
+      "wh",
+      "cam",
+      "can",
+      "his",
+      "map",
+      "men",
+      "mom",
+      "rar"};
+
   const int N = spans.size();
   for (int i = 0; i < N; ++i) {
     const int maxWindow = qMin(maxWords, N - i);
-    for (int window = maxWindow; window >= 1; --window) {
+    for (int window = maxWindow; window >= minWords; --window) {
       // 2) 组 key：只有末词剥所有格，其余原样；整体小写后查表
       QString key;
       QString belongSuffix;
@@ -170,6 +233,9 @@ QString StudiosManager::DeductVendorFallback(const QString& sentence, int maxWor
           key += ' ';
         }
         key += word;
+      }
+      if (window == 1 && ONE_WORD_VENDOR_BLACKLIST.contains(key.toLower())) {
+        continue;
       }
       const auto foundIt = ProStudioMap().nameConverterTbl.constFind(key.toLower());
       if (foundIt == ProStudioMap().nameConverterTbl.constEnd()) {
@@ -241,7 +307,7 @@ QString StudiosManager::operator()(const QString& sentence, std::pair<int, int>&
     return deductVendor;
   }
   // 都没有找到后回退到滑窗贪心查找 优先找到词数最多的vendor
-  return DeductVendorFallback(sentence, MAX_WORDS_IN_A_VENDOR, vendorRange);
+  return DeductVendorFallback(sentence, 1, MAX_WORDS_IN_A_VENDOR, vendorRange);
 }
 
 bool StudiosManager::isStudioAlloweMononymActor(const QString& studioName) const {

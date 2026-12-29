@@ -73,7 +73,7 @@ private:
   static TNameConverterTbl ReadOutVendorNameConvert(const QString& contentsLF);
   static TNameAllowMononymSet ReadOutVendorNameAllowMononymActor(const QString& contentsLF);
   QString DeductVendorInSpecialSection(const QString& sentence, std::pair<int, int>& vendorRange) const;
-  QString DeductVendorFallback(const QString& sentence, int maxWords, std::pair<int, int>& vendorRange) const;
+  QString DeductVendorFallback(const QString& sentence, int minWords, int maxWords, std::pair<int, int>& vendorRange) const;
 
   QString mLocalFilePath, mLocalMononymFilePath;
 };

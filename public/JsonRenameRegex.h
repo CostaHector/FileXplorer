@@ -12,7 +12,7 @@ const QRegularExpression LEADING_OPEN_BRACKET_COMP{R"(^[\[\{\(])"};             
 
 const QRegularExpression CONTINOUS_SPACE_COMP{R"(\s\s+)"};  //' '
 
-const QRegularExpression NON_LEADING_BRACKET_COMP{R"([\(\{\[\)\}\]–])"};  //-
+const QRegularExpression NON_LEADING_BRACKET_COMP{R"([\(\[\{\}\]\)–])"};  //-
 const QRegularExpression SPACE_HYPEN_SPACE_COMP{R"(\s*-\s*)"};            //-
 const QRegularExpression CONTINOUS_HYPEN_COMP{"--+"};                     //-
 
