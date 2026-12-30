@@ -4,7 +4,6 @@
 #include "StudiosManager.h"
 #include "NameTool.h"
 #include "StyleSheetEditDelegate.h"
-#include "RenameActions.h"
 #include "ViewHelper.h"
 #include "TagsHelper.h"
 #include "PathTool.h"
@@ -551,8 +550,6 @@ int JsonTableView::onSyncRelatedFileNameWithNameCast() {
 }
 
 void JsonTableView::subscribe() {
-  addActions(RenameActions::GetInst().m_renameActionsList);
-
   auto& inst = JsonActions::GetInst();
 
   connect(inst._SAVE_CURRENT_CHANGES, &QAction::triggered, this, &JsonTableView::onSaveCurrentChanges);

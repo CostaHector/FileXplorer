@@ -15,7 +15,6 @@
 #include "ViewHelper.h"
 #include "VideoTierTool.h"
 #include "FileOpActs.h"
-#include "RenameActions.h"
 #include "TagsHelper.h"
 #include "JsonParser.h"
 #include "InputDialogHelper.h"
@@ -78,8 +77,6 @@ bool SceneListView::onOpenCorrespondingFolder() {
 }
 
 void SceneListView::subscribe() {
-  addActions(RenameActions::GetInst().m_renameActionsList);
-
   connect(_OPEN_CORRESPONDING_FOLDER, &QAction::triggered, this, &SceneListView::onOpenCorrespondingFolder);
   connect(this, &QListView::iconSizeChanged, _sceneModel, &QAbstractListModelPub::onIconSizeChange);
 
