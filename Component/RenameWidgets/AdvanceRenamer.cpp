@@ -30,13 +30,11 @@ AdvanceRenamer::AdvanceRenamer(QWidget* parent) //
   CHECK_NULLPTR_RETURN_VOID(m_nameSeparateExtCB)
   m_nameSeparateExtCB->setToolTip("Split base name and extension into separate columns.\n"
                                   "Rename rules only apply to the base name.");
-  m_nameSeparateExtCB->setChecked(getConfig(RenamerKey::NAME_EXT_INDEPENDENT).toBool());
 
   m_recursiveCB = new (std::nothrow) QCheckBox{tr("Recursive"), this};
   CHECK_NULLPTR_RETURN_VOID(m_recursiveCB)
   m_recursiveCB->setToolTip("Recursive rename.\n"
                             "Apply rules to subfolders and their contents.");
-  m_recursiveCB->setChecked(getConfig(RenamerKey::INCLUDING_DIR).toBool());
 
   m_statusLabel = new (std::nothrow) StateLabel{tr("Regex Valid"), this};
   CHECK_NULLPTR_RETURN_VOID(m_statusLabel)
@@ -45,7 +43,6 @@ AdvanceRenamer::AdvanceRenamer(QWidget* parent) //
 
   m_includeRelatedCB = new QCheckBox{tr("Related"), this};
   m_includeRelatedCB->setToolTip("Include related associated files");
-  m_includeRelatedCB->setChecked(getConfig(RenamerKey::INCLUDING_RELATED_FILES).toBool());
 
   m_mainLayout = new (std::nothrow) QVBoxLayout{this};
   CHECK_NULLPTR_RETURN_VOID(m_mainLayout);
@@ -55,7 +52,6 @@ AdvanceRenamer::AdvanceRenamer(QWidget* parent) //
 
 AdvanceRenamer::~AdvanceRenamer() {
   saveDialogGeometry();
-  setConfig(RenamerKey::INCLUDING_RELATED_FILES, IsIncludingRelatedFiles());
 }
 
 void AdvanceRenamer::showEvent(QShowEvent* event) {
@@ -168,6 +164,19 @@ QDialogButtonBox* AdvanceRenamer::GetDlgButtonBox() {
 }
 
 void AdvanceRenamer::init() {
+  initDefaultSwitchSetting();
+
+  m_nameSeparateExtCB->setChecked(m_nameSeparateExtDefault.isChecked(getConfig(RenamerKey::NAME_EXT_INDEPENDENT).toBool()));
+  m_nameSeparateExtCB->setEnabled(m_nameSeparateExtDefault.isComponentEnabled());
+  m_nameSeparateExtCB->setHidden(m_nameSeparateExtDefault.isHidden());
+  m_recursiveCB->setChecked(m_recursiveDefault.isChecked(getConfig(RenamerKey::INCLUDING_DIR).toBool()));
+  m_recursiveCB->setEnabled(m_recursiveDefault.isComponentEnabled());
+  m_recursiveCB->setHidden(m_recursiveDefault.isHidden());
+  m_includeRelatedCB->setChecked(m_includeRelatedDefault.isChecked(getConfig(RenamerKey::INCLUDING_RELATED_FILES).toBool()));
+  m_includeRelatedCB->setEnabled(m_includeRelatedDefault.isComponentEnabled());
+  m_includeRelatedCB->setHidden(m_includeRelatedDefault.isHidden());
+  m_statusLabel->setHidden(m_statusDefault.isHidden());
+
   InitExtraCommonVariable();
   InitExtraMemberWidget();
 
@@ -277,12 +286,16 @@ bool AdvanceRenamer::onApply(const bool isOnlyHelp) {
 }
 
 void AdvanceRenamer::onIncludingSub(bool isIncludingDir) {
-  setConfig(RenamerKey::INCLUDING_DIR, isIncludingDir);
+  if (m_recursiveDefault.isCfgFileWork()) {
+    setConfig(RenamerKey::INCLUDING_DIR, isIncludingDir);
+  }
   InitTextEditContent(mWorkPath, mSelectedNames);
 }
 
 void AdvanceRenamer::onNameExtRespective(bool bNameExtSeperate) {
-  setConfig(RenamerKey::NAME_EXT_INDEPENDENT, bNameExtSeperate);
+  if (m_nameSeparateExtDefault.isCfgFileWork()) {
+    setConfig(RenamerKey::NAME_EXT_INDEPENDENT, bNameExtSeperate);
+  }
   m_oExtTE->setHidden(!bNameExtSeperate);
   m_nExtTE->setHidden(!bNameExtSeperate);
   if (bNameExtSeperate) {
@@ -296,6 +309,13 @@ void AdvanceRenamer::onNameExtRespective(bool bNameExtSeperate) {
     }
   }
   UpdateNameAndExt();
+}
+
+void AdvanceRenamer::onIncludingRelatedFilesToggled(bool bIncludeSub) {
+  if (m_includeRelatedDefault.isCfgFileWork()) {
+    setConfig(RenamerKey::INCLUDING_RELATED_FILES, bIncludeSub);
+  }
+  initItemsListNeedRename(bIncludeSub);
 }
 
 void AdvanceRenamer::setNewBaseNames(const QStringList& newCompleteBaseNames) {
@@ -314,8 +334,8 @@ void AdvanceRenamer::UpdateNameAndExt() {
   OnlyTriggerRenameCore();
 }
 
-void AdvanceRenamer::onIncludingRelatedFilesToggled(bool bInclude) {
-  const QStringList needRenames{bInclude ? FileBatchOps::ExpandRelatedFiles(mWorkPath, mSelectedNames) : mSelectedNames};
+void AdvanceRenamer::initItemsListNeedRename(bool bIncludeSub) {
+  const QStringList needRenames{bIncludeSub ? FileBatchOps::ExpandRelatedFiles(mWorkPath, mSelectedNames) : mSelectedNames};
 
   const bool bSubDir{m_recursiveCB->isChecked()};
   const bool bSuffixInsideFilename{!m_nameSeparateExtCB->isChecked()};
@@ -340,7 +360,7 @@ void AdvanceRenamer::onIncludingRelatedFilesToggled(bool bInclude) {
 void AdvanceRenamer::InitTextEditContent(const QString& workPath, const QStringList& selectedNames) {
   mWorkPath = workPath;           // will never change
   mSelectedNames = selectedNames; // will never change
-  onIncludingRelatedFilesToggled(IsIncludingRelatedFiles());
+  initItemsListNeedRename(IsIncludingRelatedFiles());
 }
 
 void AdvanceRenamer::OnlyTriggerRenameCore() {

@@ -11,8 +11,6 @@ class FileRenameRulerActions : public QObject {
 
   void subscribe();
 
-  QAction* _NAME_RULER{nullptr};
-
   QAction* _EDIT_STUDIOS{nullptr};
   QAction* _RELOAD_STUDIOS{nullptr};
 

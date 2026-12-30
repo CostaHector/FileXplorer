@@ -1,22 +1,46 @@
 #include "NameStandardizer.h"
 #include "StudiosManager.h"
 #include "JsonRenameRegex.h"
+/*
+‌ASCII码表（字典序核心区间）‌
 
-namespace {
+‌控制字符‌：0-31及127（不可见字符）14
+
+示例：退格(8)、换行(10)、回车(13)
+‌符号区间‌：
+
+基础符号：32-47（含空格、!"#$%&'()*+,-./）16
+中间符号：58-64（:;<=>?@）、91-96（[\]^_`）、123-126（{|}~）16
+‌数字区间‌：48-57
+
+对应字符：'0'(48) 至 '9'(57)35
+‌大写字母‌：65-90
+
+对应字符：'A'(65) 至 'Z'(90)35
+‌小写字母‌：97-122
+
+对应字符：'a'(97) 至 'z'(122)23
+‌特殊说明‌
+
+大小写字母差值固定为32（如'A'=65 → 'a'=97）46
+字典序优先级：控制符 < 符号 < 数字 < 大写字母 < 小写字母15
+
+ */
+
+namespace NameStandardizer {
 const QRegularExpression SPACE_BEFORE_PUNCT{R"(\s+([,!]))"};
 constexpr char FILENAME_STD_ORIGIN_SEPERATOR_CHAR{'-'};
 const QString FILENAME_STD_ORIGIN_SEPERATOR{"-"};
 const QString FILENAME_STD_ORIGIN_SEPERATOR_EXPAND{" - "};
-}
 
-using namespace JsonRenameRegex;
-QString NameStandardizer::operator()(QString fileName) {
+QString StdFileName(QString fileName) {
   // 1) 字符级替换（非断行空格 / 非法字符 / 引号）
   fileName.replace("&quot;",  "\'");
   fileName.replace("&amp;", "&");
   fileName.replace("—", FILENAME_STD_ORIGIN_SEPERATOR);
   fileName.replace("…", "");
 
+  using namespace JsonRenameRegex;
   fileName.replace(INVALID_CHARS_IN_FILENAME, " ");
   fileName.replace(INVALID_QUOTE_IN_FILENAME, "'");
   fileName.replace(QChar(0x00A0), ' ');
@@ -65,4 +89,5 @@ QString NameStandardizer::operator()(QString fileName) {
   }
   fileName.replace(vendorNameRange.first, vendorNameRange.second - vendorNameRange.first, stdVendorName);
   return fileName;
+}
 }

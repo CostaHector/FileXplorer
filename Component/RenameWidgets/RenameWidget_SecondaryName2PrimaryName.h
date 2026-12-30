@@ -11,6 +11,7 @@ public:
   ~RenameWidget_SecondaryName2PrimaryName();
 
 private:
+  void initDefaultSwitchSetting() override;
   void InitExtraCommonVariable() override;
   void InitExtraMemberWidget() override;
   QToolBar* InitControlTB() override;
@@ -18,8 +19,8 @@ private:
   void extraSubscribe() override;
   QStringList RenameCore(const QStringList& replaceeList) const override;
 
-  QSpinBox* m_maxWordsSB{nullptr};
-  QAction* m_reloadRulesNow{nullptr};
+  QSpinBox* m_minWordsSB{nullptr}, *m_maxWordsSB{nullptr};
+  QAction* m_reloadActorAliasRulesNow{nullptr};
 };
 
 

@@ -104,17 +104,17 @@
 <context>
     <name>AdvanceRenamer</name>
     <message>
-        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+35"/>
+        <location filename="../../Component/RenameWidgets/AdvanceRenamer.cpp" line="+34"/>
         <source>Recursive</source>
         <translation>穿透</translation>
     </message>
     <message>
-        <location line="-6"/>
+        <location line="-5"/>
         <source>Sep Ext</source>
         <translation>分离后缀</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>Regex Valid</source>
         <translation>正则合法</translation>
     </message>
@@ -124,7 +124,7 @@
         <translation>关联</translation>
     </message>
     <message>
-        <location line="+103"/>
+        <location line="+101"/>
         <source>See commands...</source>
         <translation>查看命令...</translation>
     </message>
@@ -1046,11 +1046,6 @@
     <name>FileRenameRulerActions</name>
     <message>
         <location filename="../../Actions/FileRenameRulerActions.cpp" line="+15"/>
-        <source>Name Ruler</source>
-        <translation>名称标准化</translation>
-    </message>
-    <message>
-        <location line="+8"/>
         <source>Edit studios list file</source>
         <translation>编辑厂商列表文件</translation>
     </message>
@@ -1081,8 +1076,8 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Rename rule statistics</source>
-        <translation>名称标准化规则统计数据</translation>
+        <source>Rule statistics</source>
+        <translation>规则统计</translation>
     </message>
 </context>
 <context>
@@ -2162,17 +2157,17 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <translation>重命名(编号)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Sections Arrange</source>
         <translation>段交换</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Reverse names list</source>
         <translation>交换</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+8"/>
         <source>Case Change</source>
         <translation>修改大小写</translation>
     </message>
@@ -2182,37 +2177,42 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <translation>插入字符串</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>String Delete</source>
         <translation>删除字符串</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>String Replace</source>
         <translation>替换字符串</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+23"/>
         <source>Secondary 2 Primary</source>
         <translation>别名转主用名</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
+        <source>Name Standardize</source>
+        <translation>名称标准化</translation>
+    </message>
+    <message>
+        <location line="-21"/>
         <source>Name Continous</source>
         <translation>名称连续化</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>Unicode Char to ASCII</source>
         <translation>转Ascii编码</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Prepend parent folder names</source>
         <translation>附带父文件夹名称</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Digit 2 Alpha</source>
         <translation>数值字符替换</translation>
     </message>
@@ -2220,7 +2220,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_ArrangeSection</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_ArrangeSection.cpp" line="+27"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_ArrangeSection.cpp" line="+29"/>
         <source>Strip Suffixes</source>
         <translation>后缀不参与</translation>
     </message>
@@ -2284,7 +2284,7 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_ConsecutiveFileNo</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_ConsecutiveFileNo.cpp" line="+40"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_ConsecutiveFileNo.cpp" line="+41"/>
         <source>Start number:</source>
         <translation>编号起点:</translation>
     </message>
@@ -2377,20 +2377,33 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RenameWidget_SecondaryName2PrimaryName</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_SecondaryName2PrimaryName.cpp" line="+29"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_SecondaryName2PrimaryName.cpp" line="+39"/>
         <source>Reload now</source>
         <translation>立刻重新加载</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
+        <source>Min words:</source>
+        <translation>人名中最小单词数量:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Max words:</source>
-        <translation>人名中最大单词数量:</translation>
+        <translation>最大:</translation>
+    </message>
+</context>
+<context>
+    <name>RenameWidget_Standardize</name>
+    <message>
+        <location filename="../../Component/RenameWidgets/RenameWidget_Standardize.cpp" line="+14"/>
+        <source>Reload now</source>
+        <translation>立刻重新加载</translation>
     </message>
 </context>
 <context>
     <name>RenameWidget_SwapFileNames</name>
     <message>
-        <location filename="../../Component/RenameWidgets/RenameWidget_SwapFileNames.cpp" line="+15"/>
+        <location filename="../../Component/RenameWidgets/RenameWidget_SwapFileNames.cpp" line="+17"/>
         <source>Reverse Name Order</source>
         <translation>反转文件名顺序</translation>
     </message>

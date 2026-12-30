@@ -20,7 +20,23 @@ class DiffApplier;
 
 class AdvanceRenamer : public QDialog {
   Q_OBJECT
- public:
+public:
+  struct DefaultSwitchSetting {
+    DefaultSwitchSetting() = default;
+    explicit DefaultSwitchSetting(bool _bValid, bool _bChecked, bool _bEnabled, bool _bHidden) :
+      bValid{_bValid}, bChecked{_bChecked}, bEnabled{_bEnabled}, bHidden{_bHidden} {
+    }
+    bool isCfgFileWork() const { return !bValid; }
+    bool isChecked(bool checkedFromCfgFile) const { return bValid ? bChecked : checkedFromCfgFile; };
+    bool isComponentEnabled() const { return !bValid || bEnabled; }
+    bool isHidden() const { return bValid && bHidden; };
+  private:
+    bool bValid {false};
+    bool bChecked {false};
+    bool bEnabled {true};
+    bool bHidden {false};
+  };
+
   static int execCore(AdvanceRenamer* self);
   explicit AdvanceRenamer(QWidget* parent = nullptr);
   ~AdvanceRenamer();
@@ -40,7 +56,8 @@ class AdvanceRenamer : public QDialog {
 
   QString windowTitleFormat = "%1 | %2";
 
- protected:
+protected:
+  virtual void initDefaultSwitchSetting() {}
   virtual void InitExtraCommonVariable() {}
   virtual void InitExtraMemberWidget() {}
   virtual QToolBar* InitControlTB() = 0;
@@ -73,8 +90,13 @@ class AdvanceRenamer : public QDialog {
   }
 
   QCheckBox* m_nameSeparateExtCB{nullptr};
+  DefaultSwitchSetting m_nameSeparateExtDefault;
   QCheckBox* m_recursiveCB{nullptr};
+  DefaultSwitchSetting m_recursiveDefault;
+  QCheckBox* m_includeRelatedCB{nullptr};
+  DefaultSwitchSetting m_includeRelatedDefault;
   StateLabel* m_statusLabel{nullptr};
+  DefaultSwitchSetting m_statusDefault;
 
   QString mWorkPath;
   QStringList mSelectedNames;
@@ -94,7 +116,7 @@ class AdvanceRenamer : public QDialog {
 
   static QStringList MultiLineStr2StrList(const KV& kv);
 
- private:
+private:
   void ReadSettings();
   void initCommonSetting();
   QHBoxLayout* GetNameEditsLayout();
@@ -105,18 +127,19 @@ class AdvanceRenamer : public QDialog {
   bool onApply(const bool isOnlyHelp = false);
   void onIncludingSub(bool isIncludingDir);
   void onNameExtRespective(bool bNameExtSeperate);
+  void onIncludingRelatedFilesToggled(bool bIncludeSub);
 
   void onHelpRequested();
   void onDiffApplyNow(bool bSkipIfLinesOverLimit);
   void SetApplyResult(bool applyResult) { m_bApplyResult = applyResult; }
 
-  void onIncludingRelatedFilesToggled(bool bInclude);
+  void initItemsListNeedRename(bool bIncludeSub);
+
   bool m_hasInitDefaultConfigAfterItemsSpecified{false};
 
   QTextBrowser* m_commandsPreview{nullptr};
   QDialogButtonBox* m_buttonBox{nullptr};
 
-  QCheckBox* m_includeRelatedCB{nullptr};
   QToolBar* m_controlBar{nullptr};
   QHBoxLayout* m_nameEditLayout{nullptr};
   QVBoxLayout* m_mainLayout{nullptr};

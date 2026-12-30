@@ -33,8 +33,10 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
                                       "Common PrefixHenry Cavill.jpg"};
 
     RenameWidget_Replace pReplace;
-    pReplace.m_nameSeparateExtCB->setChecked(true);  // file | .txt
-    pReplace.m_recursiveCB->setChecked(true);        // including sub
+    // file | .txt, including sub
+    pReplace.m_nameSeparateExtDefault = AdvanceRenamer::DefaultSwitchSetting{true, true, true, false};
+    pReplace.m_recursiveDefault = AdvanceRenamer::DefaultSwitchSetting{true, true, true, false};
+
     pReplace.init();
     pReplace.setModal(true);
     QCOMPARE(pReplace.m_regexCB->isChecked(), false);
@@ -108,9 +110,10 @@ class RenameWidget_ReplaceTest : public PlainTestSuite {
     const QStringList selectFileNames{"Common Prefixsuper",  // selection sequence decide rowSelections()
                                       "Common PrefixHenry Cavill.jpg"};
 
-    RenameWidget_Delete pDelete;
-    pDelete.m_nameSeparateExtCB->setChecked(true);  // file | .txt
-    pDelete.m_recursiveCB->setChecked(true);         // including sub
+    RenameWidget_Delete pDelete;    
+    pDelete.m_nameSeparateExtDefault = AdvanceRenamer::DefaultSwitchSetting{true, true, true, false};
+    pDelete.m_recursiveDefault = AdvanceRenamer::DefaultSwitchSetting{true, true, true, false};
+
     pDelete.init();
     pDelete.setModal(true);
     QCOMPARE(pDelete.m_regexCB->isChecked(), false);

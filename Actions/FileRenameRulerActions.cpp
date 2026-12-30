@@ -12,14 +12,6 @@ FileRenameRulerActions& FileRenameRulerActions::GetInst() {
 }
 
 FileRenameRulerActions::FileRenameRulerActions(QObject* parent) : QObject{parent} {
-  _NAME_RULER = new (std::nothrow) QAction(QIcon(":img/NAME_RULER"), tr("Name Ruler"));
-  _NAME_RULER->setToolTip(
-      "<b>Standardized Files/Folders Name under current view path</b><br/>"
-      "Given: [A..mp4, A (1).jpg, A -- 2.json]<br/>"
-      "Result: [A.mp4, A - 1.jpg, A - 2.json]");
-  NAME_RULES_ACTIONS_LIST += _NAME_RULER;
-  NAME_RULES_ACTIONS_LIST += nullptr;
-
   _EDIT_STUDIOS = new (std::nothrow) QAction(QIcon(":img/STUDIOS_LIST_FILE"), tr("Edit studios list file"), this);
   NAME_RULES_ACTIONS_LIST += _EDIT_STUDIOS;
   _RELOAD_STUDIOS = new (std::nothrow) QAction(QIcon(":/JsonEditor/RELOAD_FROM_DISK"), tr("Reload studios"), this);
@@ -38,7 +30,7 @@ FileRenameRulerActions::FileRenameRulerActions(QObject* parent) : QObject{parent
   NAME_RULES_ACTIONS_LIST += _RELOAD_ACTORS_ALIAS;
   NAME_RULES_ACTIONS_LIST += nullptr;
 
-  _RENAME_RULE_STAT = new (std::nothrow) QAction(QIcon(":img/SHOW_CAST_STUDIO_STATISTIC"), tr("Rename rule statistics"), this);
+  _RENAME_RULE_STAT = new (std::nothrow) QAction(QIcon(":img/SHOW_CAST_STUDIO_STATISTIC"), tr("Rule statistics"), this);
   NAME_RULES_ACTIONS_LIST += _RENAME_RULE_STAT;
 
   subscribe();
@@ -64,6 +56,7 @@ bool FileRenameRulerActions::onEditActorsListFile() {
 bool FileRenameRulerActions::onEditActorsAliasListFile() {
   return onEditLocalFile(SystemPath::GetActorsAliasListFilePath());
 }
+
 std::pair<int, int> FileRenameRulerActions::onReloadStudiosListFile() {
   StudiosManager& psm = StudiosManager::getInst();
   std::pair<int, int> cntDelta = psm.ForceReloadImpl();
@@ -107,5 +100,5 @@ void FileRenameRulerActions::subscribe() {
   connect(_RELOAD_ACTORS, &QAction::triggered, this, &FileRenameRulerActions::onReloadActorsListFile);
   connect(_RELOAD_ACTORS_ALIAS, &QAction::triggered, this, &FileRenameRulerActions::onReloadActorsAliasListFile);
 
-  connect(_RENAME_RULE_STAT, &QAction::triggered, this, &onShowRenameRuleStatistics);
+  connect(_RENAME_RULE_STAT, &QAction::triggered, this, &FileRenameRulerActions::onShowRenameRuleStatistics);
 }

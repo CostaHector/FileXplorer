@@ -5,10 +5,12 @@
 #include "Configuration.h"
 #include "NameSectionArrange.h"
 
+void RenameWidget_ArrangeSection::initDefaultSwitchSetting() {
+  m_nameSeparateExtDefault = DefaultSwitchSetting{true, true, false, false};
+  m_statusDefault = DefaultSwitchSetting{true, false, true, false};
+}
+
 void RenameWidget_ArrangeSection::initExclusiveSetting() {
-  m_nameSeparateExtCB->setEnabled(false);
-  m_nameSeparateExtCB->setChecked(true);
-  m_statusLabel->setHidden(false);
 }
 
 auto RenameWidget_ArrangeSection::extraSubscribe() -> void {

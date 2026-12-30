@@ -76,6 +76,7 @@ constexpr KV NUMERIAZER_NO_FORMAT{"RenamerKey/NUMERIAZER_NO_FORMAT", //
                                   GeneralBoolChecker};
 constexpr KV NUMERIAZER_NO_FORMAT_DEFAULT_INDEX{"RenamerKey/NUMERIAZER_NO_FORMAT_DEFAULT_INDEX", Var{0}, GeneralDataType::Type::PLAIN_INT, GeneralIntChecker};
 
+constexpr KV MIN_WORDS_COUNT_IN_A_NAME{"RenamerKey/MIN_WORDS_COUNT_IN_A_NAME", Var{1}, GeneralDataType::Type::RANGE_INT, GeneralIntRangeChecker<0, 10>};
 constexpr KV MAX_WORDS_COUNT_IN_A_NAME{"RenamerKey/MAX_WORDS_COUNT_IN_A_NAME", Var{3}, GeneralDataType::Type::RANGE_INT, GeneralIntRangeChecker<0, 10>};
 
 constexpr KV FULL_PATH_END_LENGTH{"RenamerKey/FULL_PATH_END_LENGTH", Var{240}, GeneralDataType::Type::RANGE_INT, GeneralIntRangeChecker<0, 255>};

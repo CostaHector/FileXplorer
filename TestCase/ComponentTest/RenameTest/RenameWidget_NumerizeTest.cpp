@@ -45,8 +45,10 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
     };
 
     RenameWidget_Numerize pNumerize;
-    pNumerize.m_nameSeparateExtCB->setChecked(true);  // file | .txt
-    pNumerize.m_recursiveCB->setChecked(true);        // including sub
+    // file | .txt
+    // including sub
+    pNumerize.m_nameSeparateExtDefault = AdvanceRenamer::DefaultSwitchSetting{true, true, true, false};
+    pNumerize.m_recursiveDefault = AdvanceRenamer::DefaultSwitchSetting{true, true, true, false};
     pNumerize.init();
     pNumerize.setModal(true);
     QCOMPARE(pNumerize.GetSelectedFilesFullPath().isEmpty(), true);
@@ -120,8 +122,10 @@ class RenameWidget_NumerizeTest : public PlainTestSuite {
     QCOMPARE(ImgReorderDialog::execCore(nullptr), -1);
 
     RenameWidget_Numerize pNumerize;
-    pNumerize.m_nameSeparateExtCB->setChecked(true);  // file | .txt
-    pNumerize.m_recursiveCB->setChecked(false);       // not include sub
+    // file | .txt
+    // not include sub
+    pNumerize.m_nameSeparateExtDefault = AdvanceRenamer::DefaultSwitchSetting{true, true, true, false};
+    pNumerize.m_recursiveDefault = AdvanceRenamer::DefaultSwitchSetting{true, false, true, false};
     pNumerize.init();
     pNumerize.setModal(true);
 

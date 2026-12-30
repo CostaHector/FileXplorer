@@ -95,7 +95,6 @@ private:
   bool on_Cut();
   bool on_Paste();
 
-  bool on_NameStandardize();
   bool on_FileClassify();
   bool on_FileUnclassify();
   bool on_RemoveDuplicateImages();

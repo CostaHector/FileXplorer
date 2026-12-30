@@ -5,7 +5,7 @@
 using namespace RenameHelper;
 
 namespace RenameHelper {
-QString SecondaryName2PrimaryName(const QString& sentence, int maxWords, const QHash<QString, QString>& secondary2primary);
+QString SecondaryName2PrimaryName(const QString& sentence, int minWords, int maxWords, const QHash<QString, QString>& secondary2primary);
 }
 
 class RenameHelperTest : public PlainTestSuite {
@@ -340,27 +340,34 @@ private slots:
                                        {"jeff lucas", "Jeff Lucas"},
                                        {"@jefflucas","Jeff Lucas"},
                                        };
-
-    QCOMPARE(SecondaryName2PrimaryName("steve", 3, sec2priTbl), "Chris Evans");
-    QCOMPARE(SecondaryName2PrimaryName("captain america", 3, sec2priTbl), "Chris Evans");
-    QCOMPARE(SecondaryName2PrimaryName("rond d'alembert", 3, sec2priTbl), "Rond D'Alembert");
-    QCOMPARE(SecondaryName2PrimaryName("@jefflucas", 3, sec2priTbl), "Jeff Lucas");
-
-    QCOMPARE(SecondaryName2PrimaryName("Steve rond d'alembert", 3, sec2priTbl), "Chris Evans Rond D'Alembert");
-    QCOMPARE(SecondaryName2PrimaryName("Steve, rond d'alembert", 3, sec2priTbl), "Chris Evans, Rond D'Alembert");
-    QCOMPARE(SecondaryName2PrimaryName("Steve. rond d'alembert", 3, sec2priTbl), "Chris Evans. Rond D'Alembert");
-    QCOMPARE(SecondaryName2PrimaryName("Steve & rond d'alembert", 3, sec2priTbl), "Chris Evans & Rond D'Alembert");
-    QCOMPARE(SecondaryName2PrimaryName("Steve and rond d'alembert", 3, sec2priTbl), "Chris Evans and Rond D'Alembert");
-    QCOMPARE(SecondaryName2PrimaryName("Steve's cat.", 3, sec2priTbl), "Chris Evans's cat.");
-    QCOMPARE(SecondaryName2PrimaryName("jeff lucas' cat.", 3, sec2priTbl), "Jeff Lucas' cat.");
-
-    QCOMPARE(SecondaryName2PrimaryName("Steve is one of my favorite movie star", 3, sec2priTbl), "Chris Evans is one of my favorite movie star");
-    QCOMPARE(SecondaryName2PrimaryName("Steve and Captain america are my favorite movie star", 3, sec2priTbl), "Chris Evans and Chris Evans are my favorite movie star");
-    QCOMPARE(SecondaryName2PrimaryName("rond d'alembert is a mathematician", 3, sec2priTbl), "Rond D'Alembert is a mathematician");
+    QCOMPARE(SecondaryName2PrimaryName("steve", 0, 3, sec2priTbl), "steve");
+    QCOMPARE(SecondaryName2PrimaryName("steve", 1, 0, sec2priTbl), "steve");
+    QCOMPARE(SecondaryName2PrimaryName("steve", 4, 3, sec2priTbl), "steve");
 
 
-    QCOMPARE(ReplaceSecondaryNameByPrimaryName({}, 3, {}), (QStringList{}));
-    QCOMPARE(ReplaceSecondaryNameByPrimaryName(QStringList{"steve", "captain america", "rond d'alembert", "@jefflucas"}, 3, sec2priTbl),
+    QCOMPARE(SecondaryName2PrimaryName("steve", 1, 3, sec2priTbl), "Chris Evans");
+    QCOMPARE(SecondaryName2PrimaryName("captain america", 1, 3, sec2priTbl), "Chris Evans");
+    QCOMPARE(SecondaryName2PrimaryName("rond d'alembert", 1, 3, sec2priTbl), "Rond D'Alembert");
+    QCOMPARE(SecondaryName2PrimaryName("@jefflucas", 1, 3, sec2priTbl), "Jeff Lucas");
+
+    QCOMPARE(SecondaryName2PrimaryName("Steve rond d'alembert", 1, 3, sec2priTbl), "Chris Evans Rond D'Alembert");
+    QCOMPARE(SecondaryName2PrimaryName("Steve, rond d'alembert", 1, 3, sec2priTbl), "Chris Evans, Rond D'Alembert");
+    QCOMPARE(SecondaryName2PrimaryName("Steve. rond d'alembert", 1, 3, sec2priTbl), "Chris Evans. Rond D'Alembert");
+    QCOMPARE(SecondaryName2PrimaryName("Steve & rond d'alembert", 1, 3, sec2priTbl), "Chris Evans & Rond D'Alembert");
+    QCOMPARE(SecondaryName2PrimaryName("Steve and rond d'alembert", 1, 3, sec2priTbl), "Chris Evans and Rond D'Alembert");
+    QCOMPARE(SecondaryName2PrimaryName("Steve's cat.", 1, 3, sec2priTbl), "Chris Evans's cat.");
+    QCOMPARE(SecondaryName2PrimaryName("jeff lucas' cat.", 1, 3, sec2priTbl), "Jeff Lucas' cat.");
+
+    QCOMPARE(SecondaryName2PrimaryName("Steve is one of my favorite movie star", 1, 3, sec2priTbl), "Chris Evans is one of my favorite movie star");
+    QCOMPARE(SecondaryName2PrimaryName("Steve and Captain america are my favorite movie star", 1, 3, sec2priTbl), "Chris Evans and Chris Evans are my favorite movie star");
+    QCOMPARE(SecondaryName2PrimaryName("rond d'alembert is a mathematician", 1, 3, sec2priTbl), "Rond D'Alembert is a mathematician");
+
+
+    QCOMPARE(ReplaceSecondaryNameByPrimaryName({}, 4, 3, {}), (QStringList{}));
+    QCOMPARE(ReplaceSecondaryNameByPrimaryName({}, 1, 0, {}), (QStringList{}));
+    QCOMPARE(ReplaceSecondaryNameByPrimaryName({}, 0, 1, {}), (QStringList{}));
+    QCOMPARE(ReplaceSecondaryNameByPrimaryName({}, 1, 3, {}), (QStringList{}));
+    QCOMPARE(ReplaceSecondaryNameByPrimaryName(QStringList{"steve", "captain america", "rond d'alembert", "@jefflucas"}, 1, 3, sec2priTbl),
              (QStringList{"Chris Evans", "Chris Evans", "Rond D'Alembert", "Jeff Lucas"}));
   }
 };

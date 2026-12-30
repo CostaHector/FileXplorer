@@ -3,11 +3,12 @@
 #include "NotificatorMacro.h"
 #include "PublicCheckMacro.h"
 
+void RenameWidget_ConsecutiveFileNo::initDefaultSwitchSetting() {
+  m_nameSeparateExtDefault = DefaultSwitchSetting{true, false, false, true};
+  m_recursiveDefault = DefaultSwitchSetting{true, false, false, true};
+}
+
 void RenameWidget_ConsecutiveFileNo::initExclusiveSetting() {
-  m_nameSeparateExtCB->setEnabled(false);
-  m_nameSeparateExtCB->setCheckState(Qt::CheckState::Unchecked);
-  m_recursiveCB->setEnabled(false);
-  m_recursiveCB->setCheckState(Qt::CheckState::Unchecked);
 }
 
 QStringList RenameWidget_ConsecutiveFileNo::RenameCore(const QStringList& replaceeList) const {

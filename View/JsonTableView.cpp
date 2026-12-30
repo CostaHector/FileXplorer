@@ -551,7 +551,7 @@ int JsonTableView::onSyncRelatedFileNameWithNameCast() {
 }
 
 void JsonTableView::subscribe() {
-  addActions(g_renameAg().GetGeneralRenameActions());
+  addActions(RenameActions::GetInst().m_renameActionsList);
 
   auto& inst = JsonActions::GetInst();
 

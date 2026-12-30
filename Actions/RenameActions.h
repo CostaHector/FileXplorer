@@ -7,9 +7,7 @@
 class RenameActions : public QObject {
   Q_OBJECT
  public:
-  explicit RenameActions(QObject* parent = nullptr);
-
-  QActionGroup* Get_Rename_Actions();
+  static RenameActions& GetInst();
 
   QList<QAction*> GetGeneralRenameActions() {
     return {_STR_INSERTER, _STR_DELETER, _STR_REPLACER};
@@ -21,13 +19,17 @@ class RenameActions : public QObject {
   QAction* _STR_INSERTER {nullptr};
   QAction* _STR_DELETER {nullptr};
   QAction* _STR_REPLACER {nullptr};
-  QAction* _SECONDARY_NAME_2_PRIMARY_NAME{nullptr};
   QAction* _CONTINUOUS_NUMBERING {nullptr};
   QAction* _CONVERT_UNICODE_TO_ASCII {nullptr};
   QAction* _PREPEND_PARENT_FOLDER_NAMES {nullptr};
-  QAction* _DIGIT_CHAR_REPLACE_TO_ALPHA{nullptr};
-  QActionGroup* RENAME_RIBBONS {nullptr};
+  QAction* _DIGIT_CHAR_REPLACE_TO_ALPHA {nullptr};
+  QAction* _SECONDARY_NAME_2_PRIMARY_NAME{nullptr};
+  QAction* _STANDARDIZE {nullptr};
+
+  QList<QAction*> m_renameActionsList;
+
+private:
+  explicit RenameActions(QObject* parent = nullptr);
 };
 
-RenameActions& g_renameAg();
 #endif  // RENAMEACTIONS_H

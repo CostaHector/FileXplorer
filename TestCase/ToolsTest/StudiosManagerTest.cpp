@@ -60,6 +60,28 @@ private slots:
     QVERIFY(!studioMgr.isStudioAlloweMononymActor("Warner Bros"));
   }
 
+  void ForceReloadImpl_ok() {
+    QCOMPARE(studioMgr.count(), 0 + 0 + 0); // 中间是标准名
+
+    // mock文件存在
+    MOCKER(FileTool::StringTextReader)
+        .expects(exactly(2))
+        .will(returnValue(QString{"warner bros\tWarnerBros\n"
+                                  "warnerbros\tWarnerBros\n"}))
+        .then(returnValue(QString{"MarvelFilms\n"}));
+    const TVendorInfoData expectData {
+                                     TNameConverterTbl{
+                                                       {"warner bros", "WarnerBros"},
+                                                       {"warnerbros", "WarnerBros"},
+                                                       },
+                                     TNameAllowMononymSet{"marvelfilms"},
+                                     };
+    std::pair<int, int> cntDelta = studioMgr.ForceReloadImpl();
+    QCOMPARE(studioMgr.count(), 2 + 1 + 1); // 中间是标准名
+    QCOMPARE(expectData.size(), 2 + 1 + 1);
+    QCOMPARE(cntDelta, std::make_pair(2 - 0, 1 - 0));
+  }
+
   void vendor_name_in_different_section_ok() {
     // precondition
     QCOMPARE(studioMgr.count(), 0);

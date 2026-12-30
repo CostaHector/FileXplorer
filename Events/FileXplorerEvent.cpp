@@ -7,6 +7,7 @@
 #include "JsonUpdater.h"
 #include "RenameActions.h"
 #include "RenameWidget_SecondaryName2PrimaryName.h"
+#include "RenameWidget_Standardize.h"
 #include "RightClickMenuActions.h"
 #include "SystemAppHelper.h"
 #include "TypeFiltersNS.h"
@@ -47,7 +48,6 @@
 #include "ItemsPacker.h"
 #include "CopyStringListToClipboard.h"
 #include "LowResImgsRemover.h"
-#include "FilesNameBatchStandardizer.h"
 #include "ViewTypeTool.h"
 #include "VideoStoryboard.h"
 
@@ -603,11 +603,6 @@ void FileXplorerEvent::subscribe() {
   }
 
   {
-    auto& rulerInst = FileRenameRulerActions::GetInst();
-    connect(rulerInst._NAME_RULER, &QAction::triggered, this, &FileXplorerEvent::on_NameStandardize);
-  }
-
-  {
     auto& rightClickMenuInst = g_rightClickActions();
     connect(rightClickMenuInst._SEARCH_IN_NET_EXPLORER, &QAction::triggered, this, [this](){ on_searchKeywordUsingSystemApp(false); });
     connect(rightClickMenuInst._SEARCH_IN_EVERYTHING, &QAction::triggered, this, [this](){ on_searchKeywordUsingSystemApp(true); });
@@ -617,7 +612,7 @@ void FileXplorerEvent::subscribe() {
   }
 
   {
-    auto& renameInst = g_renameAg();
+    auto& renameInst = RenameActions::GetInst();
     connect(renameInst._NUMERIZER, &QAction::triggered, this, [this]() -> void {
       RenameWidget_Numerize pNumerize;
       on_Rename(pNumerize);
@@ -665,6 +660,10 @@ void FileXplorerEvent::subscribe() {
     connect(renameInst._DIGIT_CHAR_REPLACE_TO_ALPHA, &QAction::triggered, this, [this]() -> void {
       RenameWidget_Digit2Alpha pDigitReplacedByAlpha;
       on_Rename(pDigitReplacedByAlpha);
+    });
+    connect(renameInst._STANDARDIZE, &QAction::triggered, this, [this]() -> void {
+      RenameWidget_Standardize pStandardize;
+      on_Rename(pStandardize);
     });
   }
 
@@ -1248,37 +1247,6 @@ bool FileXplorerEvent::on_Paste() {
     _contentPane->m_searchSrcModel->ClearCopyAndCutDict();
   }
   return dropRet;
-}
-
-bool FileXplorerEvent::on_NameStandardize() {
-  if (!_contentPane->IsCurFSView()) {
-    LOG_INFO_NP("[Skip] Current view not support NameStandardize", _contentPane->GetCurViewName());
-    return false;
-  }
-  const QString currentPath{_fileSysModel->rootPath()};
-  if (PathTool::isRootOrEmpty(currentPath)) {
-    LOG_ERR_NP("currentPath is root or empty", currentPath);
-    return false;
-  }
-
-  if (!InputDialogHelper::YesOrCancelBox(QMessageBox::Icon::Warning,
-                                         QIcon{":img/NAME_RULER"},
-                                         "Confirm Name Standardlizer?",
-                                         QString{"All item(s) under [%1] will be <b>RENAMED RECURSIVELY</b>!"}.arg(currentPath),
-                                         "", "")) {
-    LOG_INFO_NP("[Skip] User cancel", "will not rename at all");
-    return true;
-  }
-  auto* p = Notificator::progress(LOG_LVL_E::I, "Name standardlize", QString{"Start in path[%1]"}.arg(currentPath));
-  CHECK_NULLPTR_RETURN_FALSE(p);
-
-  FilesNameBatchStandardizer fnbs;
-  if (!fnbs(currentPath)) {
-    p->setProgressFailed();
-    return false;
-  }
-  p->setProgressValue(100);
-  return true;
 }
 
 bool FileXplorerEvent::on_FileClassify() {

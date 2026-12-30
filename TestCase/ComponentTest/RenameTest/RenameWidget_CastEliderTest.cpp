@@ -27,14 +27,14 @@ private slots:
       ce.init();
       QCOMPARE(ce.m_fullpathLengthEndValue, RenamerKey::FULL_PATH_END_LENGTH.v.data.i);
 
-      QVERIFY(ce.m_recursiveCB != nullptr);
-      QVERIFY(!ce.m_recursiveCB->isEnabled());
-      QVERIFY(!ce.m_recursiveCB->isChecked());
-
       // fixed: independent.
       QVERIFY(ce.m_nameSeparateExtCB != nullptr);
       QVERIFY(!ce.m_nameSeparateExtCB->isEnabled());
       QVERIFY(ce.m_nameSeparateExtCB->isChecked());
+
+      QVERIFY(ce.m_recursiveCB != nullptr);
+      QVERIFY(!ce.m_recursiveCB->isEnabled());
+      QVERIFY(!ce.m_recursiveCB->isChecked());
 
       QVERIFY(ce.m_fullpathEndLengthLE != nullptr);
       QCOMPARE(ce.m_fullpathEndLengthLE->text(), QString::number(RenamerKey::FULL_PATH_END_LENGTH.v.data.i));

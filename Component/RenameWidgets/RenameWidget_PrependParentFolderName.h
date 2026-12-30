@@ -7,6 +7,7 @@ class RenameWidget_PrependParentFolderName : public AdvanceRenamer {
   using AdvanceRenamer::AdvanceRenamer;
 
  private:
+  void initDefaultSwitchSetting() override;
   void initExclusiveSetting() override;
   void InitExtraCommonVariable() override;
   QToolBar* InitControlTB() override;

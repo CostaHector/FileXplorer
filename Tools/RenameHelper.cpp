@@ -202,8 +202,8 @@ QStringList PrependParentFolderNameToFileName(const QStringList& parentFolders, 
   return ansNames;
 }
 
-QString SecondaryName2PrimaryName(const QString& sentence, int maxWords, const QHash<QString, QString>& secondary2primary) {
-  if (sentence.isEmpty() || maxWords <= 0 || secondary2primary.isEmpty()) {
+QString SecondaryName2PrimaryName(const QString& sentence, int minWords, int maxWords, const QHash<QString, QString>& secondary2primary) {
+  if (sentence.isEmpty() || maxWords <= 0 || minWords <= 0 || minWords > maxWords || secondary2primary.isEmpty()) {
     return sentence;
   }
 
@@ -235,7 +235,7 @@ QString SecondaryName2PrimaryName(const QString& sentence, int maxWords, const Q
   while (i < N) {
     bool replaced = false;
     const int maxWindow = qMin(maxWords, N - i);
-    for (int window = maxWindow; window >= 1; --window) {
+    for (int window = maxWindow; window >= minWords; --window) {
       // 2) 组 key：只有末词剥所有格，其余原样；整体小写后查表
       QString key;
       QString belongSuffix;
@@ -278,14 +278,14 @@ QString SecondaryName2PrimaryName(const QString& sentence, int maxWords, const Q
   return out;
 }
 
-QStringList ReplaceSecondaryNameByPrimaryName(const QStringList& replaceeList, int maxWords, const QHash<QString, QString>& secondary2primary) {
-  if (replaceeList.isEmpty() || maxWords <= 0 || secondary2primary.isEmpty()) {
+QStringList ReplaceSecondaryNameByPrimaryName(const QStringList& replaceeList, int minWords, int maxWords, const QHash<QString, QString>& secondary2primary) {
+  if (replaceeList.isEmpty() || maxWords <= 0 || minWords <= 0 || minWords > maxWords || secondary2primary.isEmpty()) {
     return replaceeList;
   }
   QStringList primaryNames;
   primaryNames.reserve(replaceeList.size());
   for (const QString& replacee: replaceeList) {
-    const QString primaryName = SecondaryName2PrimaryName(replacee, maxWords, secondary2primary);
+    const QString primaryName = SecondaryName2PrimaryName(replacee, minWords, maxWords, secondary2primary);
     primaryNames.push_back(primaryName);
   }
   return primaryNames;

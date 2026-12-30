@@ -45,23 +45,27 @@ private slots:
     const CastAliasManager& castAliasMgr = CastAliasManager::getInst();
     QCOMPARE(castAliasMgr.count(), 0);
 
-    int maxWordsInAName{0};
+    int minWordsInAName{0}, maxWordsInAName{0};
     MOCKER(RenameHelper::ReplaceSecondaryNameByPrimaryName)
         .expects(exactly(2))
-        .with(eq(replaceeList), spy(maxWordsInAName), eq(castAliasMgr.data()))
+        .with(eq(replaceeList), spy(minWordsInAName), spy(maxWordsInAName), eq(castAliasMgr.data()))
         .will(returnValue(newNamesList));
 
     RenameWidget_SecondaryName2PrimaryName ce;
     ce.init();
     ce.InitTextEditContent(currentPath, relNames);
 
-    QVERIFY(ce.m_reloadRulesNow != nullptr);
+    QVERIFY(ce.m_reloadActorAliasRulesNow != nullptr);
+    QVERIFY(ce.m_minWordsSB != nullptr);
     QVERIFY(ce.m_maxWordsSB != nullptr);
     // 分离 baseName 和 extName
     QVERIFY(ce.m_nameSeparateExtCB != nullptr);
     QCOMPARE(ce.m_nameSeparateExtCB->isChecked(), true);
     QCOMPARE(ce.m_nameSeparateExtCB->isEnabled(), false);
 
+    QCOMPARE(RenamerKey::MIN_WORDS_COUNT_IN_A_NAME.v.data.i, 1);
+    QCOMPARE(ce.m_minWordsSB->value(), 1);
+    QCOMPARE(minWordsInAName, 1);
     QCOMPARE(RenamerKey::MAX_WORDS_COUNT_IN_A_NAME.v.data.i, 3);
     QCOMPARE(ce.m_maxWordsSB->value(), 3);
     QCOMPARE(maxWordsInAName, 3);

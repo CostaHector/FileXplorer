@@ -12,6 +12,7 @@ class RenameWidget_Replace : public AdvanceRenamer {
   void InitExtraCommonVariable() override;
   void initExclusiveSetting() override;
   QComboBox* m_newStrCB{nullptr};
+  DefaultSwitchSetting m_newStrDefault;
 
  private:
   QToolBar* InitControlTB() override;
@@ -36,6 +37,7 @@ class RenameWidget_Delete : public RenameWidget_Replace {
   using RenameWidget_Replace::RenameWidget_Replace;
 
  private:
+  void initDefaultSwitchSetting() override;
   void initExclusiveSetting() override;
   void InitExtraCommonVariable() override;
 };

@@ -215,10 +215,14 @@ void RenameWidget_Replace::InitExtraCommonVariable() {
   setWindowIcon(QIcon(":img/NAME_STR_REPLACER_PATH"));
 }
 
+void RenameWidget_Delete::initDefaultSwitchSetting() {
+  m_newStrDefault = DefaultSwitchSetting{true, false, false, true};
+}
+
 void RenameWidget_Delete::initExclusiveSetting() {
   m_newStrCB->setCurrentText("");
-  m_newStrCB->setEnabled(false);
-  m_newStrCB->setHidden(true);
+  m_newStrCB->setEnabled(m_newStrDefault.isComponentEnabled());
+  m_newStrCB->setHidden(m_newStrDefault.isHidden());
   m_newStrCB->setToolTip("New str is identically equal to empty str");
   RenameWidget_Replace::initExclusiveSetting();
 }

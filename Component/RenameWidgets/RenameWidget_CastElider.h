@@ -18,6 +18,7 @@ public:
   }
 
 private:
+  void initDefaultSwitchSetting() override;
   void InitExtraCommonVariable() override;
   QToolBar* InitControlTB() override;
   void extraSubscribe() override;

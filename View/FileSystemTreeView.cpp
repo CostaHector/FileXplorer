@@ -45,7 +45,7 @@ void FileSystemTreeView::subscribe() {
   addActions(FileOpActs::GetInst().MOVE_COPY_TO->actions());
   addActions(FileOpActs::GetInst().UNDO_REDO_RIBBONS->actions());
 
-  addActions(g_renameAg().RENAME_RIBBONS->actions());
+  addActions(RenameActions::GetInst().m_renameActionsList);
 
   addActions(FileOpActs::GetInst().SELECTION_RIBBONS->actions());
   addActions(FileOpActs::GetInst().GetDeleteItemsActions());

@@ -12,7 +12,7 @@ QStringList ReplaceRename(const QStringList& replaceeList, const QRegularExpress
 QStringList NumerizeRename(const QStringList& replaceeList, const QStringList& suffixs, const QString& baseName, const int startInd, const QString& namePattern, bool bCounterExtByExt = true);
 QStringList InsertRename(const QStringList& replaceeList, const QString& insertString, const int insertAt);
 QStringList PrependParentFolderNameToFileName(const QStringList& parentFolders, const QStringList& completeNames, const QStringList& suffixs);
-QStringList ReplaceSecondaryNameByPrimaryName(const QStringList& replaceeList, int maxWords, const QHash<QString, QString>& secondary2primary);
+QStringList ReplaceSecondaryNameByPrimaryName(const QStringList& replaceeList, int minWords, int maxWords, const QHash<QString, QString>& secondary2primary);
 
 int GetDigitsCount(int number);
 QString GetNameWithPatternIndex(const QString& baseName, const QString& namePattern, int index, int fieldWidth);

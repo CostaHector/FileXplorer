@@ -102,19 +102,6 @@ class JsonRenameRegexTest : public PlainTestSuite {
     }
   }
 
-  void test_leadingOpenBracketComp() {
-    QVERIFY(LEADING_OPEN_BRACKET_COMP.isValid());
-    QStringList leadingLst{"[French", "{Football", "(Jock"};
-    QStringList noleadingLst{" [French", "X {Football", "J("};
-
-    for (const QString& s : leadingLst) {
-      QVERIFY2(LEADING_OPEN_BRACKET_COMP.match(s).hasMatch(), qPrintable(s));
-    }
-    for (const QString& s : noleadingLst) {
-      QVERIFY2(!LEADING_OPEN_BRACKET_COMP.match(s).hasMatch(), qPrintable(s));
-    }
-  }
-
   void test_continuousSpaceComp() {
     QVERIFY(AT_LEAST_1_SPACE_COMP.isValid());
     QVERIFY(CONTINOUS_SPACE_COMP.isValid());

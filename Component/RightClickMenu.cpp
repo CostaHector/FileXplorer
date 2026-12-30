@@ -19,7 +19,7 @@ QList<QAction*> GetRightClickMenuActions(QWidget* parent) {
   {
     QMenu* renameMenu = new QMenu("Rename", parent);
     renameMenu->setIcon(QIcon(":img/RENAME"));
-    renameMenu->addActions(g_renameAg().RENAME_RIBBONS->actions());
+    renameMenu->addActions(RenameActions::GetInst().m_renameActionsList);
     actions.push_back(renameMenu->menuAction());
   }
   {

@@ -236,7 +236,7 @@ QToolBar* RibbonMenu::LeafHome() const {
   CHECK_NULLPTR_RETURN_NULLPTR(compressToolBar);
   SetLayoutAlightment(compressToolBar->layout(), Qt::AlignmentFlag::AlignLeft);
 
-  auto* renameItemsTB = new MenuToolButton(g_renameAg().RENAME_RIBBONS->actions(),
+  auto* renameItemsTB = new MenuToolButton(RenameActions::GetInst().m_renameActionsList,
                                            QToolButton::MenuButtonPopup,
                                            Qt::ToolButtonStyle::ToolButtonTextUnderIcon,
                                            IMAGE_SIZE::TABS_ICON_IN_MENU_48,
@@ -353,14 +353,14 @@ QToolBar* RibbonMenu::LeafMediaTools() const {
                                                                        Qt::ToolButtonStyle::ToolButtonTextUnderIcon,
                                                                        IMAGE_SIZE::TABS_ICON_IN_MENU_16);
   CHECK_NULLPTR_RETURN_NULLPTR(nameRulerToolButton);
-  nameRulerToolButton->setDefaultAction(rulerInst._NAME_RULER);
+  nameRulerToolButton->setDefaultAction(rulerInst._RENAME_RULE_STAT);
 
   QToolBar* archiveVidsTB{new (std::nothrow) QToolBar{"Leaf Arrange Files"}};
   CHECK_NULLPTR_RETURN_NULLPTR(archiveVidsTB);
   archiveVidsTB->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextUnderIcon);
-  archiveVidsTB->addWidget(nameRulerToolButton);
   archiveVidsTB->addAction(fileOpAgInst._PACK_FOLDERS);
   archiveVidsTB->addAction(fileOpAgInst._UNPACK_FOLDERS);
+  archiveVidsTB->addWidget(nameRulerToolButton);
   archiveVidsTB->addSeparator();
   archiveVidsTB->addAction(fileOpAgInst._RETURN_ERROR_CODE_UPON_ANY_FAILURE);
   archiveVidsTB->addSeparator();

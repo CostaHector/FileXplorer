@@ -3,9 +3,8 @@
 
 #include <QString>
 
-class NameStandardizer {
- public:
-  QString operator()(QString aFileName);
+namespace NameStandardizer {
+  QString StdFileName(QString aFileName);
 };
 
 #endif // NAMESTANDARDIZER_H

@@ -3,9 +3,11 @@
 #include "RenameHelper.h"
 #include "SpacerWidget.h"
 
+void RenameWidget_PrependParentFolderName::initDefaultSwitchSetting() {
+  m_recursiveDefault = DefaultSwitchSetting{true, true, true, false};
+}
+
 void RenameWidget_PrependParentFolderName::initExclusiveSetting() {
-  m_recursiveCB->setEnabled(true);
-  m_recursiveCB->setChecked(true);
 }
 
 void RenameWidget_PrependParentFolderName::InitExtraCommonVariable() {

@@ -10,12 +10,12 @@ RenameWidget_CastElider::~RenameWidget_CastElider() {
   setConfig(RenamerKey::FULL_PATH_END_LENGTH, m_fullpathLengthEndValue);
 }
 
-void RenameWidget_CastElider::initExclusiveSetting() {
-  m_recursiveCB->setEnabled(false);
-  m_recursiveCB->setChecked(false);
+void RenameWidget_CastElider::initDefaultSwitchSetting() {
+  m_nameSeparateExtDefault = DefaultSwitchSetting{true, true, false, false};
+  m_recursiveDefault = DefaultSwitchSetting{true, false, false, false};
+}
 
-  m_nameSeparateExtCB->setEnabled(false);
-  m_nameSeparateExtCB->setChecked(true);
+void RenameWidget_CastElider::initExclusiveSetting() {
 }
 
 QToolBar* RenameWidget_CastElider::InitControlTB() {
