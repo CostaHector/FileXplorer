@@ -2,7 +2,9 @@
 #include "PublicCheckMacro.h"
 
 void RenameWidget_SwapFileNames::initDefaultSwitchSetting() {
-  m_nameSeparateExtDefault = DefaultSwitchSetting{true, false, false, false};
+  m_nameSeparateExtDefault = DefaultSwitchSetting{true, true, false, false};
+  m_recursiveDefault = DefaultSwitchSetting{true, false, false, false};
+  m_includeRelatedDefault = DefaultSwitchSetting{true, false, false, false};
 }
 
 void RenameWidget_SwapFileNames::initExclusiveSetting() {
