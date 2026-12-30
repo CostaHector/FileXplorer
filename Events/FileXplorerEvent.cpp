@@ -2,7 +2,6 @@
 
 #include "ArchiveFilesActions.h"
 #include "DiskInfoTrendViewer.h"
-#include "FileRenameRulerActions.h"
 #include "FileOpActs.h"
 #include "JsonUpdater.h"
 #include "RenameActions.h"
@@ -485,12 +484,12 @@ bool FileXplorerEvent::on_properties() const {
 }
 
 void FileXplorerEvent::subsribeCompress() {
-  connect(g_AchiveFilesActions().COMPRESSED_HERE, &QAction::triggered, this, &FileXplorerEvent::on_compress);
-  connect(g_AchiveFilesActions().DECOMPRESSED_HERE, &QAction::triggered, this, &FileXplorerEvent::on_deCompress);
-  connect(g_AchiveFilesActions().COMPRESSED_IMAGES, &QAction::triggered, this, &FileXplorerEvent::on_compressImgsByGroup);
+  connect(g_achiveFilesActions().COMPRESSED_HERE, &QAction::triggered, this, &FileXplorerEvent::on_compress);
+  connect(g_achiveFilesActions().DECOMPRESSED_HERE, &QAction::triggered, this, &FileXplorerEvent::on_deCompress);
+  connect(g_achiveFilesActions().COMPRESSED_IMAGES, &QAction::triggered, this, &FileXplorerEvent::on_compressImgsByGroup);
 
-  m_archivePreview = new (std::nothrow) PopupWidgetManager<Archiver>{g_AchiveFilesActions().ARCHIVE_PREVIEW, _contentPane};
-  connect(g_AchiveFilesActions().ARCHIVE_PREVIEW, &QAction::toggled, this, &FileXplorerEvent::on_archivePreview);
+  m_archivePreview = new (std::nothrow) PopupWidgetManager<Archiver>{g_achiveFilesActions().ARCHIVE_PREVIEW, _contentPane};
+  connect(g_achiveFilesActions().ARCHIVE_PREVIEW, &QAction::toggled, this, &FileXplorerEvent::on_archivePreview);
 }
 
 void FileXplorerEvent::subscribeThumbnailActions() {
@@ -603,7 +602,7 @@ void FileXplorerEvent::subscribe() {
   }
 
   {
-    auto& rightClickMenuInst = g_rightClickActions();
+    auto& rightClickMenuInst = RightClickMenuActions::GetInst();
     connect(rightClickMenuInst._SEARCH_IN_NET_EXPLORER, &QAction::triggered, this, [this](){ on_searchKeywordUsingSystemApp(false); });
     connect(rightClickMenuInst._SEARCH_IN_EVERYTHING, &QAction::triggered, this, [this](){ on_searchKeywordUsingSystemApp(true); });
     connect(rightClickMenuInst._CALC_MD5_ACT, &QAction::triggered, this, &FileXplorerEvent::on_calcMD5);

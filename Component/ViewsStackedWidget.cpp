@@ -237,7 +237,7 @@ auto ViewsStackedWidget::on_cellDoubleClicked(const QModelIndex& clickedIndex) -
     if (TypeFiltersNS::isPathImage(absItemPath)) {
       return FileTool::OpenLocalImageFile(absItemPath);
     } else if (ArchiveFilesReader::isQZFile(fi)) {
-      emit g_AchiveFilesActions().ARCHIVE_PREVIEW->toggled(true);
+      emit g_achiveFilesActions().ARCHIVE_PREVIEW->toggled(true);
       return true;
     } else if (HarFiles::IsHarFile(fi)) {
       ViewActions::GetInst()._HAR_VIEW->trigger();

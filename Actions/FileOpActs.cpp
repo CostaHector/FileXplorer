@@ -84,8 +84,6 @@ FileOpActs::FileOpActs(QObject* parent)
     m_convertFileActs.push_back(m_mergeTextFileContentIntoJsonDetailFieldAct);
   }
 
-
-
   _MOVE_TO = new (std::nothrow) QAction(QIcon(":img/MV_TO_COMMAND_PATH"), tr("Move to"), this);
   _COPY_TO = new (std::nothrow) QAction(QIcon(":img/CP_TO_COMMAND_PATH"), tr("Copy to"), this);
   MOVE_COPY_TO = GetMOVE_COPY_TOActions();
@@ -234,7 +232,6 @@ QActionGroup* FileOpActs::Get_UNDO_REDO_OPERATIONS_Actions() {
 }
 
 QActionGroup* FileOpActs::Get_SELECTION_RIBBON_Action() {
-  //        SELECT_ALL->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_A));
   SELECT_ALL->setShortcutVisibleInContextMenu(true);
   SELECT_ALL->setToolTip(QString("<b>%1 (%2)</b><br/> Select all item(s) in this view.").arg(SELECT_ALL->text(), SELECT_ALL->shortcut().toString()));
 
@@ -255,7 +252,7 @@ QActionGroup* FileOpActs::Get_SELECTION_RIBBON_Action() {
   return actionGroup;
 }
 
-auto FileOpActs::GetOPENActions() -> QActionGroup* {
+QActionGroup* FileOpActs::GetOPENActions() {
   _REVEAL_IN_EXPLORER->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_O));
   _REVEAL_IN_EXPLORER->setShortcutVisibleInContextMenu(true);
   _REVEAL_IN_EXPLORER->setToolTip(QString("<b>%1 (%2)</b><br/> Reveal items in system file explorer")
@@ -279,7 +276,7 @@ auto FileOpActs::GetOPENActions() -> QActionGroup* {
 }
 
 QActionGroup* FileOpActs::GetCOPY_PATHActions() {
-  COPY_FULL_PATH->setShortcut(QKeySequence(Qt::Modifier::CTRL | Qt::Modifier::SHIFT | Qt::Key::Key_Insert));
+  COPY_FULL_PATH->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key::Key_Insert));
   COPY_FULL_PATH->setToolTip(
       QString("<b>%1 (%2)</b><br/>. <b>path/name</b> <br/>Copy the absolute file name of the selected item(s) to the clipboard.")
           .arg(COPY_FULL_PATH->text(), COPY_FULL_PATH->shortcut().toString()));
@@ -289,12 +286,12 @@ QActionGroup* FileOpActs::GetCOPY_PATHActions() {
                             .arg(COPY_PATH->text(), COPY_PATH->shortcut().toString()));
   COPY_PATH->setShortcutVisibleInContextMenu(true);
 
-  COPY_NAME->setShortcut(QKeySequence(Qt::Modifier::CTRL | Qt::Key::Key_Insert));
+  COPY_NAME->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key::Key_Insert));
   COPY_NAME->setToolTip(QString("<b>%1 (%2)</b><br/> path/<b>name</b> <br/>Copy the name of the selected item(s) to the clipboard.")
                             .arg(COPY_NAME->text(), COPY_NAME->shortcut().toString()));
   COPY_NAME->setShortcutVisibleInContextMenu(true);
 
-  COPY_RECORDS->setShortcut(QKeySequence(Qt::Modifier::CTRL | Qt::Modifier::SHIFT | Qt::Key::Key_C));
+  COPY_RECORDS->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key::Key_C));
   COPY_RECORDS->setToolTip(QString("<b>%1 (%2)</b><br/> Copy the selected records, especially name, size, and prepath")
                                .arg(COPY_RECORDS->text(), COPY_RECORDS->shortcut().toString()));
   COPY_RECORDS->setShortcutVisibleInContextMenu(true);
@@ -313,11 +310,11 @@ QActionGroup* FileOpActs::GetCOPY_PATHActions() {
 }
 
 QActionGroup* FileOpActs::FolderMergeActions() {
-  MERGE->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_M));
+  MERGE->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_K, Qt::Key_M));
   MERGE->setShortcutVisibleInContextMenu(true);
   MERGE->setToolTip(QString("<b>%1 (%2)</b><br/> Given folderA and folderB, B+=A").arg(MERGE->text(), MERGE->shortcut().toString()));
 
-  MERGE_REVERSE->setShortcut(QKeySequence(Qt::AltModifier | Qt::ShiftModifier | Qt::Key_M));
+  MERGE_REVERSE->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_K, Qt::ShiftModifier + Qt::Key_M));
   MERGE_REVERSE->setShortcutVisibleInContextMenu(true);
   MERGE_REVERSE->setToolTip(
       QString("<b>%1 (%2)</b><br/> Given folderA and folderB, B+=A").arg(MERGE_REVERSE->text(), MERGE_REVERSE->shortcut().toString()));

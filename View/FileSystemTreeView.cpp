@@ -1,9 +1,7 @@
 ﻿#include "FileSystemTreeView.h"
 #include "ViewHelper.h"
 #include "StyleSheet.h"
-
 #include "RightClickMenuActions.h"
-#include "RightClickMenu.h"
 #include "FileOpActs.h"
 #include "RenameActions.h"
 #include "ViewActions.h"
@@ -17,7 +15,7 @@ FileSystemTreeView::FileSystemTreeView(FileSystemModel* fsmModel, QWidget* paren
     : CustomTreeView{"FILE_SYSTEM_TREE", parent}, _fsModel{fsmModel}                                         //
 {
   CHECK_NULLPTR_RETURN_VOID(_fsModel);
-  PushFrontExclusiveActions(GetRightClickMenuActions(this));
+  PushFrontExclusiveActions(RightClickMenuActions::GetInst().m_actionsList);
   setModel(fsmModel);
 
   setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -33,8 +31,8 @@ FileSystemTreeView::FileSystemTreeView(FileSystemModel* fsmModel, QWidget* paren
 }
 
 void FileSystemTreeView::subscribe() {
-  addAction(g_rightClickActions()._CALC_MD5_ACT);
-  addAction(g_rightClickActions()._PROPERTIES);
+  addAction(RightClickMenuActions::GetInst()._CALC_MD5_ACT);
+  addAction(RightClickMenuActions::GetInst()._PROPERTIES);
 
   addAction(ViewActions::GetInst()._NAVIGATION_PANE);
   addActions(FileOpActs::GetInst().OPEN_AG->actions());

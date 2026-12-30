@@ -16,7 +16,6 @@ void RenameWidget_Standardize::InitExtraMemberWidget() {
 }
 
 void RenameWidget_Standardize::initDefaultSwitchSetting() {
-  m_includeRelatedDefault = DefaultSwitchSetting{true, false, false, false};
 }
 
 void RenameWidget_Standardize::initExclusiveSetting() {

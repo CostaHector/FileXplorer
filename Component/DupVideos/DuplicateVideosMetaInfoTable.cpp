@@ -4,7 +4,7 @@
 #include "NotificatorMacro.h"
 #include "PublicCheckMacro.h"
 #include "FileTool.h"
-#include "AddableMenu.h"
+#include "SpacerWidget.h"
 #include "Configuration.h"
 
 #include <QFileDialog>
@@ -50,11 +50,11 @@ DuplicateVideosMetaInfoTable::DuplicateVideosMetaInfoTable(QWidget* parent) : Cu
 
   QList<QAction*> exclusiveActs {
       m_AnalyseTheseTables, m_ClearAnalysisList,
-      NewSeperatorAction(this),
+      SpacerWidget::NewSeperatorAction(this),
       m_ScanAPath,       m_ScanARecordFile,
-      NewSeperatorAction(this),
+      SpacerWidget::NewSeperatorAction(this),
       m_ForceReloadTables, m_AuditTheseTables,
-      NewSeperatorAction(this),
+      SpacerWidget::NewSeperatorAction(this),
       m_DropTheseTables,
   };
   PushFrontExclusiveActions(exclusiveActs);

@@ -2,7 +2,6 @@
 #include "FileOpActs.h"
 #include "RenameActions.h"
 #include "RightClickMenuActions.h"
-#include "RightClickMenu.h"
 
 #include "ViewActions.h"
 #include "ViewHelper.h"
@@ -18,7 +17,7 @@ FileSystemTableView::FileSystemTableView(FileSystemModel* fsmModel, QWidget* par
   , _fsModel{fsmModel} { //
   CHECK_NULLPTR_RETURN_VOID(_fsModel);
   setProperty("showBackgroundImageFlag", true);
-  PushFrontExclusiveActions(GetRightClickMenuActions(this));
+  PushFrontExclusiveActions(RightClickMenuActions::GetInst().m_actionsList);
   setModel(_fsModel);
 
   setDragDropMode(QAbstractItemView::DragDrop);
@@ -32,8 +31,8 @@ FileSystemTableView::FileSystemTableView(FileSystemModel* fsmModel, QWidget* par
 }
 
 void FileSystemTableView::subscribe() {
-  addAction(g_rightClickActions()._CALC_MD5_ACT);
-  addAction(g_rightClickActions()._PROPERTIES);
+  addAction(RightClickMenuActions::GetInst()._CALC_MD5_ACT);
+  addAction(RightClickMenuActions::GetInst()._PROPERTIES);
 
   addAction(ViewActions::GetInst()._NAVIGATION_PANE);
   addAction(ViewActions::GetInst()._SYS_VIDEO_PLAYERS);

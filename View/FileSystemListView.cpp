@@ -3,7 +3,6 @@
 #include "FileOpActs.h"
 #include "RenameActions.h"
 #include "RightClickMenuActions.h"
-#include "RightClickMenu.h"
 #include "ViewActions.h"
 
 #include "FileSystemListView.h"
@@ -29,14 +28,14 @@ FileSystemListView::FileSystemListView(FileSystemModel* fsmModel, QWidget* paren
   setDropIndicatorShown(true);
   setSelectionRectVisible(true);
 
-  PushFrontExclusiveActions(GetRightClickMenuActions(this));
+  PushFrontExclusiveActions(RightClickMenuActions::GetInst().m_actionsList);
 
   subscribe();
 }
 
 void FileSystemListView::subscribe() {
-  addAction(g_rightClickActions()._CALC_MD5_ACT);
-  addAction(g_rightClickActions()._PROPERTIES);
+  addAction(RightClickMenuActions::GetInst()._CALC_MD5_ACT);
+  addAction(RightClickMenuActions::GetInst()._PROPERTIES);
 
   addAction(ViewActions::GetInst()._NAVIGATION_PANE);
   addActions(FileOpActs::GetInst().OPEN_AG->actions());

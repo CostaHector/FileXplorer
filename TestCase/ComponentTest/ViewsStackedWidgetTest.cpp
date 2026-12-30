@@ -468,7 +468,7 @@ private slots:
       }
 
       {
-        QSignalSpy qzViewSpy{g_AchiveFilesActions().ARCHIVE_PREVIEW, &QAction::toggled};
+        QSignalSpy qzViewSpy{g_achiveFilesActions().ARCHIVE_PREVIEW, &QAction::toggled};
         m_fsPanel.on_cellDoubleClicked(qzIndex);
         QCOMPARE(qzViewSpy.count(), 1);
         QCOMPARE(qzViewSpy.takeLast(), (QVariantList{true}));

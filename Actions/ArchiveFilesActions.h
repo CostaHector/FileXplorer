@@ -24,6 +24,6 @@ class ArchiveFilesActions : public QObject {
 
   QToolBar* GetArchiveTooBar(QWidget* parent);
 };
-ArchiveFilesActions& g_AchiveFilesActions();
+ArchiveFilesActions& g_achiveFilesActions();
 
 #endif  // ARCHIVEFILESACTIONS_H

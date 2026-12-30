@@ -9,6 +9,4 @@ class AddableMenu : public QMenu {
   void push_back(const QList<QAction*>& acts);
 };
 
-QAction* NewSeperatorAction(QWidget* parent);
-
 #endif  // ADDABLEMENU_H

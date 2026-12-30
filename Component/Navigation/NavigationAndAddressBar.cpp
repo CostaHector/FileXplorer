@@ -44,7 +44,7 @@ NavigationAndAddressBar::NavigationAndAddressBar(const QString& title, QWidget* 
   addSeparator();
 
   addWidget(m_addressLine);
-  addAction(g_rightClickActions()._FORCE_REFRESH_FILESYSTEMMODEL);
+  addAction(RightClickMenuActions::GetInst()._FORCE_REFRESH_FILESYSTEMMODEL);
   mOpenMovieWall = addAction(QIcon{":img/OPEN_MOVIE_WALL"}, tr("Open Movie Wall"));
   CHECK_NULLPTR_RETURN_VOID(mOpenMovieWall);
   mOpenMovieWall->setCheckable(true);

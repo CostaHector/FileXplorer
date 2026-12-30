@@ -87,8 +87,8 @@ QToolBar* RibbonMenu::GetMenuRibbonCornerWid(QWidget* attached) {
     menuRibbonCornerWid->addWidget(p);
   }
   menuRibbonCornerWid->addSeparator();
-  menuRibbonCornerWid->addAction(g_rightClickActions()._SEARCH_IN_NET_EXPLORER);
-  menuRibbonCornerWid->addAction(g_rightClickActions()._SEARCH_IN_EVERYTHING);
+  menuRibbonCornerWid->addAction(RightClickMenuActions::GetInst()._SEARCH_IN_NET_EXPLORER);
+  menuRibbonCornerWid->addAction(RightClickMenuActions::GetInst()._SEARCH_IN_EVERYTHING);
   menuRibbonCornerWid->addSeparator();
   menuRibbonCornerWid->addSeparator();
   menuRibbonCornerWid->addAction(g_LogActions()._LOG_FILE);
@@ -176,8 +176,8 @@ QToolBar* RibbonMenu::LeafHome() const {
                                       propertiesTB);
     copyTB->InitDefaultActionFromQSetting(BehaviorKey::COPY_CHOICE, true);
     propertiesTB->addWidget(copyTB);
-    propertiesTB->addAction(g_rightClickActions()._CALC_MD5_ACT);
-    propertiesTB->addAction(g_rightClickActions()._PROPERTIES);
+    propertiesTB->addAction(RightClickMenuActions::GetInst()._CALC_MD5_ACT);
+    propertiesTB->addAction(RightClickMenuActions::GetInst()._PROPERTIES);
     propertiesTB->setOrientation(Qt::Orientation::Vertical);
     propertiesTB->setIconSize(QSize(IMAGE_SIZE::TABS_ICON_IN_MENU_16, IMAGE_SIZE::TABS_ICON_IN_MENU_16));
     propertiesTB->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextBesideIcon);
@@ -218,7 +218,7 @@ QToolBar* RibbonMenu::LeafHome() const {
   QToolBar* archievePreviewToolBar = new (std::nothrow) QToolBar{"ArchievePreview", leafHomeWid};
   CHECK_NULLPTR_RETURN_NULLPTR(archievePreviewToolBar);
   {
-    archievePreviewToolBar->addAction(g_AchiveFilesActions().ARCHIVE_PREVIEW);
+    archievePreviewToolBar->addAction(g_achiveFilesActions().ARCHIVE_PREVIEW);
     archievePreviewToolBar->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextUnderIcon);
   }
 
@@ -232,7 +232,7 @@ QToolBar* RibbonMenu::LeafHome() const {
     SetLayoutAlightment(selectionToolBar->layout(), Qt::AlignmentFlag::AlignLeft);
   }
 
-  QToolBar* compressToolBar = g_AchiveFilesActions().GetArchiveTooBar(leafHomeWid);
+  QToolBar* compressToolBar = g_achiveFilesActions().GetArchiveTooBar(leafHomeWid);
   CHECK_NULLPTR_RETURN_NULLPTR(compressToolBar);
   SetLayoutAlightment(compressToolBar->layout(), Qt::AlignmentFlag::AlignLeft);
 
@@ -348,19 +348,25 @@ QToolBar* RibbonMenu::LeafMediaTools() const {
   SetLayoutAlightment(mediaDupFinder->layout(), Qt::AlignmentFlag::AlignLeft);
 
   auto& rulerInst = FileRenameRulerActions::GetInst();
-  QToolButton* nameRulerToolButton = new (std::nothrow) MenuToolButton(rulerInst.NAME_RULES_ACTIONS_LIST,
+  QList<QAction*> nameRuleActions;
+  {
+    nameRuleActions.reserve(1 + rulerInst.NAME_RULES_ACTIONS_LIST.size());
+    nameRuleActions.push_back(RenameActions::GetInst()._STANDARDIZE);
+    nameRuleActions += rulerInst.NAME_RULES_ACTIONS_LIST;
+  }
+  QToolButton* nameRulerToolButton = new (std::nothrow) MenuToolButton(nameRuleActions,
                                                                        QToolButton::MenuButtonPopup,
                                                                        Qt::ToolButtonStyle::ToolButtonTextUnderIcon,
                                                                        IMAGE_SIZE::TABS_ICON_IN_MENU_16);
   CHECK_NULLPTR_RETURN_NULLPTR(nameRulerToolButton);
-  nameRulerToolButton->setDefaultAction(rulerInst._RENAME_RULE_STAT);
+  nameRulerToolButton->setDefaultAction(RenameActions::GetInst()._STANDARDIZE);
 
   QToolBar* archiveVidsTB{new (std::nothrow) QToolBar{"Leaf Arrange Files"}};
   CHECK_NULLPTR_RETURN_NULLPTR(archiveVidsTB);
   archiveVidsTB->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonTextUnderIcon);
+  archiveVidsTB->addWidget(nameRulerToolButton);
   archiveVidsTB->addAction(fileOpAgInst._PACK_FOLDERS);
   archiveVidsTB->addAction(fileOpAgInst._UNPACK_FOLDERS);
-  archiveVidsTB->addWidget(nameRulerToolButton);
   archiveVidsTB->addSeparator();
   archiveVidsTB->addAction(fileOpAgInst._RETURN_ERROR_CODE_UPON_ANY_FAILURE);
   archiveVidsTB->addSeparator();

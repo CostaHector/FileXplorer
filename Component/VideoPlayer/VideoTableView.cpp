@@ -2,9 +2,7 @@
 #include "NotificatorMacro.h"
 #include "RateActions.h"
 #include "FileBatchOps.h"
-#include "FileOperatorPub.h"
-#include "UndoRedo.h"
-#include "RecycleCfmDlg.h"
+#include "SpacerWidget.h"
 #include <random>
 
 VideoTableView::VideoTableView(QWidget* parent) : CustomTableView{"VIEDO_TABLE_VIEW", parent} {
@@ -54,9 +52,9 @@ VideoTableView::VideoTableView(QWidget* parent) : CustomTableView{"VIEDO_TABLE_V
     QList<QAction*> acts;
     acts.reserve(20);
     acts += rateInst.GetRateActionsList();
-    acts.push_back(NewSeperatorAction(this));
+    acts.push_back(SpacerWidget::NewSeperatorAction(this));
     acts += rateInst.GetAdjustRateActions();
-    acts.push_back(NewSeperatorAction(this));
+    acts.push_back(SpacerWidget::NewSeperatorAction(this));
     acts.push_back(mRenameVideoRelatedFilesReplace);
     acts.push_back(mRenameVideoRelatedFilesInsert);
     acts.push_back(mUpdateDurations);
@@ -200,7 +198,7 @@ int VideoTableView::onAdjustSelectedMoviesRate(int delta) {
   }
   const int succeedCnt{mVideoModel->adjustRateSelectedMovies(srcIndexes, delta)};
   const int totalRow{srcIndexes.size()};
-  LOG_OE_P(succeedCnt == totalRow, "Adjust rate selection", "%d/%d row(s) succeed adjust[%1]", succeedCnt, totalRow, delta);
+  LOG_OE_P(succeedCnt == totalRow, "Adjust rate selection", "%d/%d row(s) succeed adjust[%d]", succeedCnt, totalRow, delta);
   return succeedCnt;
 }
 

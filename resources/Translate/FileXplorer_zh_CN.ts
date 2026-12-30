@@ -2447,7 +2447,27 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
 <context>
     <name>RightClickMenuActions</name>
     <message>
-        <location filename="../../Actions/RightClickMenuActions.cpp" line="+7"/>
+        <location filename="../../Actions/RightClickMenuActions.cpp" line="+10"/>
+        <source>Rename</source>
+        <translation>重命名</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>New</source>
+        <translation>新建</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copy Path</source>
+        <translation>复制路径</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Convert</source>
+        <translation>转换</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Search in Net Explorer</source>
         <translation>在浏览器中搜索</translation>
     </message>
@@ -2462,12 +2482,12 @@ You may need &apos;Sync PAR2 Built-in Source File List&apos; instead.</source>
         <translation>哈希</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Properties</source>
         <translation>属性</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>

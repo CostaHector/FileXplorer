@@ -32,7 +32,7 @@ QToolBar* ArchiveFilesActions::GetArchiveTooBar(QWidget* parent) {
   return compressToolBar;
 }
 
-ArchiveFilesActions& g_AchiveFilesActions() {
+ArchiveFilesActions& g_achiveFilesActions() {
   static ArchiveFilesActions ins;
   return ins;
 }

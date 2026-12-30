@@ -57,7 +57,7 @@ RenameActions::RenameActions(QObject* parent) : QObject{parent} {
   _SECONDARY_NAME_2_PRIMARY_NAME->setToolTip("Replace secondary name 2 primary name");
 
   _STANDARDIZE = new (std::nothrow) QAction(QIcon(":img/NAME_RULER"), tr("Name Standardize"));
-  _STANDARDIZE->setShortcut(QKeySequence(Qt::ShiftModifier | Qt::Key_F2));
+  _STANDARDIZE->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_K, Qt::Key_F2));
   _STANDARDIZE->setToolTip(
       QString{"<b>%1 (%2)</b><br/>"
               "Given: [A..mp4, A (1).jpg, A -- 2.json]<br/>"

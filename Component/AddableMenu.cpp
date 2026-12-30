@@ -15,9 +15,3 @@ void AddableMenu::push_back(const QList<QAction*>& acts) {
   }
   addActions(acts);
 }
-
-QAction* NewSeperatorAction(QWidget* parent) {
-  QAction* sep = new (std::nothrow) QAction(parent);
-  sep->setSeparator(true);
-  return sep;
-}
