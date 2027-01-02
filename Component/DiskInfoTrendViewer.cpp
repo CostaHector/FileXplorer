@@ -374,7 +374,7 @@ void DiskInfoTrendViewer::drawPlot() {
     if (ts <= tsXMin) {
       tsXMin = ts;
     }
-    if (m.current >= tsXMax) {
+    if (ts >= tsXMax) {
       tsXMax = ts;
     }
 
